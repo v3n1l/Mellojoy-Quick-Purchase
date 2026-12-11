@@ -1024,3 +1024,86 @@ Code/test head: `a12e08b8793b2483935feb506662d76fc0082a11`
 - AUD-005 validate.mjs検査グループ分割の静的調査。
 - P2-2 / P2-3 / P1-3 / P1-4 / P1-5 / P1-7の実利用効果はユーザーPCの次回ログ待ち。
 - A041公式Variantデータ、AUD-002 PC別バックアップ作業はユーザー待ち。
+
+
+## 2026-12-11 — 商品発見候補UIの照合リスク別表示優先順位（PR #257 / Draft）
+
+- Base main: `4689c61dc434103e5872251d1d3c3c993aa283c1`（PR #256 Squash Merge後）。main Run #2196 / `48777588688` のValidate・Chromium E2E・Package Extension成功を確認して着手。
+- Branch: `ui/discovery-risk-priority-display-20261211`。
+- PR #257: https://github.com/v3n1l/Mellojoy-Quick-Purchase/pull/257 （Draft / Open）。実装commit: `578a201ca26b0b13e2498e4dfd72df85048de6d3`。
+- `popup-discovery-view-utils.js`に、既存の照合リスク判定を使うリストViewModelを追加。商品コード衝突 → 名称一致 → 既存一致候補なしの順に安定ソートし、同一区分内の元順序を維持。区分別件数も算出。
+- `popup-discovery-ui.js`に確認順・件数・表示専用の注記と、カードごとのリスクラベルを追加。最大40件表示は維持。
+- `popup.css`に表示専用スタイルを追加。
+- `scripts/test-popup-discovery-view-utils.mjs`で順位・件数・同一区分内の安定順序を追加検証。`scripts/test-popup-discovery-ui.mjs`でサマリー表示・表示専用注記・既存callback境界を確認するfixtureへ更新。
+- `docs/improvement-roadmap.md`の旧「残るオフライン候補」を、今回の独立UIタスク着手内容へ更新。
+
+### 検証状態
+- ソース差分の直接確認: 表示用ViewModel/UI/CSS・2専用fixture・roadmapのみの6ファイル変更。Storage / Runtime / fetch / 購入処理・監視・通信・Variant判定への変更はない。
+- PR #257 Push Run #2198 / `48787292930`、PR Run #2199 / `48787390087` は作業記録更新時点でin progress。Node.js 24のCI Validate / Chromium E2E結果待ち。テストPASSとはまだ記録しない。
+- 未実施: ローカルNodeテスト（GitHub上のCIで実行中）、実機Popup表示確認。
+- 商品カタログ・画像・Variant ID・既存ログ・バックアップ・Storage schemaは変更なし。実ショップ・カート・Checkout・注文・決済への通信なし。
+- PRはDraftのまま。CI・最終diffの確認後も、Squash Mergeはユーザーの明示承認を待つ。
+
+### 次の手順
+1. PR #257のValidate / Chromium E2Eと変更差分を独立確認する。PRイベント条件でskipされたjobはsuccess扱いしない。
+2. CI成功後、表示順がコード衝突・名称一致・その他であり、同一区分内の順序が保持され、登録・購入callback境界が従来どおりであることを再確認する。
+3. ユーザー承認後にSquash Mergeを判断する。実機待ち項目は引き続き保留。
+
+
+## 2026-12-11 — PR #257 CI修正・再検証結果
+
+- PR #257: https://github.com/v3n1l/Mellojoy-Quick-Purchase/pull/257。Base main `4689c61dc434103e5872251d1d3c3c993aa283c1`。機能実装commit `578a201ca26b0b13e2498e4dfd72df85048de6d3`。
+- 初回Push Run #2198 / `48787292930` とPR Run #2199 / `48787390087` はValidateの「Validate manifest and product catalog」で失敗。Node.js `v24.22.3` / npm `11.19.1`。ログで `scripts/validate.mjs` が旧 `viewUtils.buildDiscoveryCardViewModel` 直接呼び出しを要求していることを確認。
+- Validate契約を `buildDiscoveryListViewModel` と `priorityLabel` を確認する内容へ更新（commit `dc090f52f55c703f2d8cf94ed41605101a94cf55`）。このheadのPR Run #2201 / `48787944798` ではValidate契約は通過したが、専用UI testが空候補renderでもview utilityを必要とするfixture境界で失敗。ログで `viewUtils.buildDiscoveryListViewModel is not a function` を確認。
+- 空配列の場合はhostをclearした後に早期returnし、空候補描画でViewModel依存を呼ばない従来境界を維持（commit `85b50a3acedfbc75f2dc5660b9f6eef9e6b59fe7`）。
+- 最終機能commitのPush Run #2204 / `48788216648`: Validate / Chromium E2E / Package Extensionすべてsuccess。PR Run #2205 / `48788224783`: Validate / Chromium E2E success、Package Extension skipped（PR event条件）。Node.js `v24.22.3` / npm `11.19.1`。
+- Validateは77 stepsすべてsuccess。Popup discovery ViewModelテスト、UI / callback boundaryテスト、既存Discovery utility・Storage orchestrationテストもsuccess。
+- PRはDraft / Open / mergeable。ユーザー承認前のSquash Mergeは行わない。
+- 非変更: 商品カタログ、画像、Variant ID、Storage schema、ログ・バックアップ、monitor/network/purchase flow。実ショップ・カート・Checkout・注文・決済への通信なし。実機表示確認は未実施。
+
+
+## 2026-12-11 — PR #257 Chromium E2E再実行結果
+
+- PR #257のCI対象head: `f1911f0913544b42aff68d08f6dcfca8ae03cfcf`（共有handoff / progress記録更新前）。
+- Push Run #2206 / `48788908169`: Validate / Chromium E2E / Package Extensionすべてsuccess。
+- PR Run #2207 / `48788920429`: Validate success。Package Extension skipped（PR event条件）。Chromium E2E attempt 1は `scripts/test-chromium-e2e.mjs:88` の既存購入進捗パネルに対する30秒waitForFunction timeoutでfailure。
+- 同一headのPush Run #2206でChromium E2Eがsuccessしていることを確認し、PR Run #2207のchromium-e2e jobだけをrerun。attempt 2はsuccess。したがってPR Run #2207の最終job状態はValidate success / Chromium E2E success（attempt 2） / Package Extension skipped。
+- 失敗原因は未確定。今回変更した発見候補UIとは別の既存購入進捗パネル待機箇所で発生したが、タイミング依存等の原因を確定したわけではない。
+- 共有文書を最新CI結果へ更新。PR #257はDraft / Openのまま。ユーザー承認前のSquash Mergeは行わない。
+
+ 
+## 2026-12-12 — PR #257 discovery ranking index optimization
+
+担当: ChatGPT  
+状態: 実装・テスト追加済み、CI再実行待ち。PR #257 Draft / Open / 未マージ。
+
+### 実装
+- `extension/discovery-utils.js`: 既存の全走査照合は維持し、`createCatalogMatchIndex` と `assessCatalogCandidateWithIndex` を追加。商品コード・正規化URL・正規化名称の索引を一度構築し、候補ごとに一致キーのrecord集合だけを照合する。結果のcandidate参照・reason配列・match分類・元カタログ順を維持する。インデックス内部はWeakMapに保持。
+- `extension/popup-discovery-view-utils.js`: リスト単位でindexを1回だけ作り、全候補ViewModel生成で再利用。空候補ではindexを作らず即時return。単体カードViewModelの既存APIは維持。
+- 購入処理・監視・通信・Storage・Variant照合・カタログ・画像・ログ・backupは変更していない。
+
+### テスト追加
+- `scripts/test-discovery-utils.mjs`: index版と従来全走査版のmatch / reason / status / 順序の同値性、200カタログの一致ケースを追加。
+- `scripts/test-popup-discovery-view-utils.mjs`: 0 / 1 / 40 / 41 / 200候補の順位・件数同値性を追加。200候補×200カタログを12 roundで測るローカル比較ベンチマークを追加（性能値は実行時出力。固定速度閾値は置かない）。
+- `scripts/validate.mjs`: indexed APIが存在し、List ViewModelから使用される静的契約を追加。
+- CI workflowは既に discovery utility / ViewModel / UI専用テストを実行するため、workflow step追加は不要。
+
+### 検証状態
+- GitHub上のファイル更新・差分は反映済み。GitHub Actionsの最新headに対するValidate / Chromium E2E / Package Extension結果は未確認。
+- この環境ではNode/npmを使ったローカル実行はまだ行っていない。CI結果を取得し、benchmarkの実測出力と専用テスト結果を確認する。
+- 実機Popup表示は未実施。A041公式Variant照合・AUD-002 PCバックアップ等の実機待ち項目は保留のまま。
+- PR #257はDraft / Open。Squash Mergeは行っていない。
+
+
+ 
+## 2026-12-12 — PR #257 indexed discovery ranking CI結果
+
+- 対象head: `455da74f9f729d9f1890f84cf26d683492d5d880`。
+- Push Run #2225 / run ID `48809526650`: Validate success、Chromium E2E success、Package Extension success。
+- PR Run #2226 / run ID `48809538686`: Validate success、Chromium E2E success、Package Extension skipped（PRイベント条件）。
+- Node.js `v24.22.3` / npm `11.19.1`。
+- Discovery ViewModel testの200候補×200カタログ照合を12 roundで比較: indexed 47.20ms / full-scan 5910.36ms / 125.23x。合成fixture内の処理時間であり、実機Popup・実利用カタログの速度保証ではない。
+- 0 / 1 / 40 / 41 / 200候補の順位・件数境界、従来全走査とのmatch / reason / status / order同値性、Popup UI callback boundary、Storage orchestration専用テストがsuccess。
+- 初回追加テストはVM realm配列とNode realm配列をdeepStrictEqual比較したため空配列fixtureで失敗。test側をArray.fromで正規化し、最新headのValidateでsuccess。照合ロジックの差異ではない。
+- Package ExtensionはPush eventでsuccess。PR event側はworkflow条件でskippedであり、successとは扱わない。
+- PR #257はDraft / Open / 未マージ。実機Popup表示は未実施。A041公式Variant照合・AUD-002 PC別バックアップ等は保留。
