@@ -238,6 +238,7 @@ Actionsの枠が戻るまでは、無意味な再実行を繰り返さない。P
 - [x] PR #221のValidate・Chromium E2E・差分監査を確認する（PR run #1795成功）。
 - [x] mainのValidate / Package Extensionとv0.1.8 artifactを確認する（main run #1796、Artifact ZIP integrity PASS、Manifest V3 / version 0.1.8）。
 - [x] main run #1796のChromium E2E完了を確認する（Validate / Chromium E2E / Package Extensionすべて成功）。
+- [x] 2026-12-12コード監査で、Background保存済みのP1-7項目（queueMeasurementStatus / purchaseSessionStartedAt / stage / queue入退場時刻 / 単調時計区間 / queue診断 / Navigation trace分類）が性能CSV列から欠落していることを特定。実利用ログの同一セッション分析を阻害するため、CSV出力と回帰テストを追加（専用PRで検証中）。
 - [ ] ユーザーPCでv0.1.9を読み込み、次回の実利用ログでqueue measurement statusと各区間を検証する。旧12/11ログは新しい単調時計列を持たないため再利用しない。
 - [ ] 実利用ログでp50 / p95 / maxを算出できるだけの複数セッションを蓄積し、販売開始直後と通常時を分けて比較する。
 - [ ] 拡張機能側の遷移前処理・二重待機・不要な再描画・余分な通信を調べ、改善可能な時間だけを削減する。
@@ -310,6 +311,7 @@ Actionsの枠が戻るまでは、無意味な再実行を繰り返さない。P
 
 ### 監視・実行制御
 - [x] 日本時間11:55から監視し、毎日の作動はユーザーが明示的に確定する（Popupの明示ボタンがCONFIRM_DAILY_RUN / CANCEL_DAILY_RUNを送り、Backgroundは当日dailyConfirmedDateが一致しない限り監視しない。`test-monitor-control-utils.mjs`で11:55境界・12:10終了、`test-monitor-ownership.mjs`で当日確認済み条件を検証）。
+- [x] 商品検知・トップ/一覧ページの定期通信は11:55〜12:10で終了する一方、12:10時点で購入セッションが進行中ならCheckout/キュー/準備完了/結果のセッション追跡だけは購入完了・失敗・手動停止まで継続する。`test-monitor-control-utils.mjs`で各進行状態とterminal状態を検証。
 - [x] 監視所有者タブを一つに保ち、複数タブによる通信重複を避ける（`test-monitor-ownership.mjs`で複数タブ選択・古いイベント・購入中の所有者固定・直列化を検証）。
 - [x] 1秒ポーリング＋MutationObserverを維持し、不要な再読み込み・画面遷移を避ける（`test-monitor-control-utils.mjs` / `test-dom-mutation-scheduler.mjs`で1秒間隔・Observer・フレーム重複抑止を検証）。
 - [x] 通信キャンセル・generation管理で古い処理が新しい状態を上書きしない（`test-monitor-network-cancellation.mjs` / Product JSON retry・handoff testsでAbort・旧応答破棄・再開後の世代分離を検証）。
@@ -323,7 +325,7 @@ Actionsの枠が戻るまでは、無意味な再実行を繰り返さない。P
 ### UI・通知
 - [x] 希望商品最大3枠・優先順位・選択商品だけ購入対象。
 - [x] 商品別に進行可能／要確認／停止の状態を表示。
-- [x] Discord通知イベント・重複抑止・イベント別ON/OFF・Webhook URLをバックアップに含めない設計（PR #114〜#116）。
+- [x] Discord通知イベント・重複抑止・イベント別ON/OFF・Webhook URLをバックアップに含めない設計（PR #114〜#116）。 購入セッションが完了／失敗に確定した時点で、セッション単位の重複抑止付きDiscord通知を即時キュー送信する。購入完了はCheckout-ready後に公式サイトの結果をユーザーが確認・記録した時点で確定し、Checkout到達や順番待ち通過だけでは完了扱いにしない。
 - [ ] 商品別の検知・JSON取得・Variant・カート検証・Checkout・停止理由を一貫して表示する。
 - [ ] Chrome Service WorkerでWebhook設定値・utility読み込み・接続テストを実機再確認する。
 - [ ] Discordチャンネルとスマートフォンへの実通知到達を確認する。

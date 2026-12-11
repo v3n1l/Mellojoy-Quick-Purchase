@@ -3,6 +3,7 @@
 ## 目的
 
 公式サイトの監視時間（日本時間 11:55:00以上・12:10:00未満）に取得した実測値を使い、トップページHTML方式とShopify Ajax Product JSON方式の役割・処理時間・データの完全性を確認する。
+新商品検知・定期HTML取得・公開Product JSONスナップショットの取得窓は11:55〜12:10。購入セッションがこの時間をまたいだ場合、Checkout/キュー/準備完了/結果の記録は購入完了・購入失敗・手動停止のいずれかが確定するまで継続する。12:10以降に新しい購入候補を検知・開始することはない。
 
 **現時点の位置づけ:** 計測コードと一括購入コードは実装済み。公式サイトの実測値はまだ取得していない。比較用JSON診断（1商品だけの性能観測）は購入判定に使用しない。購入候補のProduct JSON照合は別系統で実行する。.js取得失敗時のみ通常商品ページHTMLを代替取得し、Variant IDを確認できない場合は停止する。選択Variant自身の`available === true`を必須とする。SKUはVariant ID未登録時の一意な識別に利用し、登録済みVariant IDで照合できる場合はSKU・variant title/optionsを取得状況の診断情報として扱う。
 
@@ -126,6 +127,8 @@
 照合成功時のみチェックアウトへ自動遷移する。注文確定・決済や本人認証は自動実行しない。Checkout計測の `checkoutPreparationMs` / `checkoutNavigationDispatchMs` / `checkoutRequestToArrivalMs` / `checkoutRequestToReadyMs` / `queueWaitMs` / `checkoutReadyAfterQueueMs` / `cartVerifiedToCheckoutReadyMs` とNavigation Timing値はJSON・CSVへ出力し、未計測nullと実測0msを区別する。
 
 待機時間はCheckout専用Content Script内の `performance.now()` 差分で計測する。`queueMeasurementStatus` は `complete`（queue enter/releaseの両方と単調時計差分あり） / `incomplete`（開始または単調時計差分が欠落） / `not-observed`（待機表示を検知しなかった）を示す。壁時計の `queueEnteredAt` / `queueReleasedAt` はイベント照合用で、待機時間の算出には使わない。`checkout-ready` を待機終了イベントの代わりにせず、通過イベントが欠けた場合の `queueWaitMs` はnullのままにする。`checkoutReadyAfterQueueMs` は待機通過から準備完了までの同一document内の単調時計差分。`checkoutRequestToReadyMs` と `cartVerifiedToCheckoutReadyMs` はセッションをまたぐ壁時計の総区間であり、キューのみの時間とは解釈しない。`purchaseSessionStartedAt` は同一セッションのログ行を関連付けるための時刻キーで、sessionIdやCheckout URLは保存しない。CSVには `cartItemCount`、`cartSku`、`cartQuantity`、`cartVerified`、`expectedBatchCount`、`batchCount`、`batchSkus`、`skippedCandidates`、`cartAddStatus` に加え、`detectionToCartMs`（検知からカート確認まで）と `cartProcessMs`（並列商品照合から一括追加要求まで）を保存する。これらは購入フロー段階の実測候補であり、チェックアウト表示・通信待ちなどを含む総時間とは区別する。
+
+**P1-7のCSV分析:** `purchaseSessionStartedAt` をキーに同一購入セッションの行をまとめ、`stage` ごとに `navigation-dispatched` → `checkout-arrived` → `queue-waiting` → `queue-passed` → `checkout-ready` の順で確認する。`queueMeasurementStatus` が `complete` の場合のみ `queueWaitMs` をキュー滞在時間として扱う。`incomplete` / `not-observed` はキュー時間不明として残し、`checkoutReadyAfterQueueMs` もqueue releaseが確認できた場合だけ評価する。Navigation traceの `type` / `elapsedFromRequestMs` と `checkoutNavigationDispatchMs` を合わせ、要求からdispatch・navigation start・response・commit・arrivalのどこで時間が経過したかを分ける。
 
 ## 6. 明日の実測手順
 
