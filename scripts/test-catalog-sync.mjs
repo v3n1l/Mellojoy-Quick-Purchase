@@ -92,4 +92,81 @@ const newEntry = catalog.find(item => !localCandidates.some(local => local.code 
 assert.equal(merged.find(item => item.code === newEntry.code).enabledForPurchase, newEntry.enabledForPurchase,
   "新規候補はカタログ側の初期購入設定を使うこと");
 
+
+const recoveredVariantIds = {
+  A028: 48632480399600, A032: 49015389946096, A036: 49831452737776,
+  A038: 50041823101168, Z002: 47712223985904, "Z048-8": 49487400534256,
+  "Z072-13": 50358908748016,
+  "Z001-1": 47712222806256, "Z001-2": 47712222839024, "Z001-3": 47712222871792,
+  "Z001-4": 48086199894256, "Z001-5": 48086199927024, "Z001-6": 48086199959792,
+  "Z078-1": 49968294854896, "Z078-2": 50368876839152, "Z078-3": 50647964614896,
+  "Z079-3": 50408637661424, "Z079-4": 50408637694192
+};
+for (const [code, id] of Object.entries(recoveredVariantIds)) {
+  const item = catalog.find(candidate => candidate.code === code);
+  assert.ok(item, code + " recovered catalog entry exists");
+  assert.equal(item.variantId, id, code + " must use the exact saved official Product JSON Variant ID");
+  assert.ok(item.productUrl?.startsWith("https://www.mellojoyjapan.com/products/"), code + " official URL is retained");
+  assert.ok(item.officialTitle, code + " official title is retained");
+  assert.ok(item.variantName, code + " official variant name is retained");
+  assert.equal(item.enabledForPurchase, false, code + " remains purchase-OFF after recovery");
+}
+assert.equal(catalog.some(item => item.code === "Z072-5"), false, "retired Z072-5 must not be reintroduced");
+const heldA041 = catalog.find(item => item.code === "A041");
+assert.ok(heldA041 && !heldA041.variantId && !heldA041.productUrl && !heldA041.officialTitle,
+  "A041 remains untouched and held pending the user's explicit official verification");
+assert.ok(!catalog.some(item => ["Z001-10", "Z001-13", "Z001-14"].includes(item.code)),
+  "unmapped large-size Z001 variants remain unregistered rather than being inferred");
+
+const officialImageCodes = [
+  "A028", "A032", "A036", "A037", "A038", "A039", "A040", "A042", "A043", "B002", "D002",
+  "Z001", "Z001-1", "Z001-2", "Z001-3", "Z001-4", "Z001-5", "Z001-6", "Z002", "Z048-8",
+  "Z072-2", "Z072-12", "Z078-1", "Z078-2", "Z078-3", "Z079", "Z079-3", "Z079-4",
+  "Z087-1", "Z087-2", "Z094", "Z095-1", "Z095-2"
+];
+for (const code of officialImageCodes) {
+  const item = catalog.find(candidate => candidate.code === code);
+  assert.ok(item?.imageUrl?.startsWith("https://www.mellojoyjapan.com/cdn/shop/files/"),
+    code + " official image URL is persisted in the canonical catalog");
+}
+for (const code of ["A032", "A042", "D002", "Z078-1"]) {
+  const item = catalog.find(candidate => candidate.code === code);
+  assert.equal(item.manualImageUrl, item.imageUrl, code + " manual image assignment is preserved");
+  assert.equal(item.thumbnailSource, "manual-library", code + " remains protected from automatic overwrite");
+}
+const freshCatalogCandidates = mergeCatalogCandidates([], catalog);
+for (const code of officialImageCodes) {
+  assert.equal(freshCatalogCandidates.find(item => item.code === code).imageUrl,
+    catalog.find(item => item.code === code).imageUrl, code + " image seeds a new PC from canonical catalog");
+}
+const localManualImage = "https://cdn.shopify.com/local-manual-override.jpg";
+const refreshedManual = mergeCatalogCandidates([
+  { code: "A032", imageUrl: localManualImage, manualImageUrl: localManualImage }
+], catalog).find(item => item.code === "A032");
+assert.equal(refreshedManual.imageUrl, localManualImage, "catalog refresh must not overwrite an existing local manual image");
+assert.equal(refreshedManual.manualImageUrl, localManualImage, "catalog refresh must retain an existing local manual image");
+assert.equal(catalog.find(item => item.code === "A041")?.imageUrl, undefined, "A041 image remains untouched while its official verification is held");
+
+
+const emptyLocalImage = mergeCatalogCandidates([
+  { code: "A028", imageUrl: "", autoImageUrl: "" }
+], catalog).find(item => item.code === "A028");
+assert.equal(emptyLocalImage.imageUrl, catalog.find(item => item.code === "A028").imageUrl,
+  "canonical official image fills an empty image slot on an existing local candidate");
+
+const existingLocalAuto = "https://cdn.shopify.com/existing-local-auto.jpg";
+const localAutoImage = mergeCatalogCandidates([
+  { code: "A037", imageUrl: existingLocalAuto, autoImageUrl: existingLocalAuto }
+], catalog).find(item => item.code === "A037");
+assert.equal(localAutoImage.imageUrl, existingLocalAuto, "existing local auto-image must not be overwritten by canonical image data");
+
+const staleLocalAuto = "https://cdn.shopify.com/stale-a042-auto.jpg";
+const canonicalManualA042 = mergeCatalogCandidates([
+  { code: "A042", imageUrl: staleLocalAuto, autoImageUrl: staleLocalAuto }
+], catalog).find(item => item.code === "A042");
+assert.equal(canonicalManualA042.imageUrl, catalog.find(item => item.code === "A042").manualImageUrl,
+  "canonical manual assignment must replace a stale local automatic image");
+assert.equal(canonicalManualA042.manualImageUrl, catalog.find(item => item.code === "A042").manualImageUrl,
+  "canonical manual assignment must be seeded into an existing local candidate");
+
 console.log("Canonical catalog/local merge: PASS (official identity precedence, user settings preservation, custom candidates, stale field removal, idempotency)");
