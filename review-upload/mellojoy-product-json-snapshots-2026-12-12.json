@@ -1,0 +1,543 @@
+{
+  "exportedAt": "2026-12-12T03:03:35.977Z",
+  "schemaVersion": 1,
+  "summary": {
+    "products": 9,
+    "versions": 9,
+    "bytes": 44643
+  },
+  "products": [
+    {
+      "handle": "mellojoy-melloya-誕生石ぬいぐるみマスコットシリーズ-b002-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+      "productId": 10435913285872,
+      "title": "Mellojoy - Melloya 誕生石ぬいぐるみマスコットシリーズ【B002】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-12-09T15:26:32+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_e28f8f3d-ef76-4d48-aaa2-fca4b55ae534.jpg?v=1796801257",
+          "fetchedAt": 1797044452168,
+          "fingerprint": "{\"productId\":10435913285872,\"handle\":\"mellojoy-melloya-誕生石ぬいぐるみマスコットシリーズ-b002-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象\",\"title\":\"Mellojoy - Melloya 誕生石ぬいぐるみマスコットシリーズ【B002】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】\",\"price\":374000,\"available\":true,\"variants\":[{\"id\":51331910271216,\"title\":\"1*ボックス\",\"options\":[\"1*ボックス\"],\"sku\":\"\",\"available\":true,\"price\":374000}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_e28f8f3d-ef76-4d48-aaa2-fca4b55ae534.jpg?v=1796801257\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2044a354129adc1c5725569cad5cb956.png?v=1796801259\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/d5760d9e9f5291636ab02050648c4f03.png?v=1796801258\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9dbab306bc4b41370b09896f4f6ae58a.png?v=1796801259\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8c54be65ca448d60b7a46a2a07854938.png?v=1796801259\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9f151c3ef8ad93d35083e18a155559ea.png?v=1796801260\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8c867e14a852c18b11baf4b22950e634.png?v=1796801259\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_e28f8f3d-ef76-4d48-aaa2-fca4b55ae534.jpg?v=1796801257\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"1*ボックス\"]}]}",
+          "handle": "mellojoy-melloya-誕生石ぬいぐるみマスコットシリーズ-b002-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_e28f8f3d-ef76-4d48-aaa2-fca4b55ae534.jpg?v=1796801257",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2044a354129adc1c5725569cad5cb956.png?v=1796801259",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/d5760d9e9f5291636ab02050648c4f03.png?v=1796801258",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9dbab306bc4b41370b09896f4f6ae58a.png?v=1796801259",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8c54be65ca448d60b7a46a2a07854938.png?v=1796801259",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9f151c3ef8ad93d35083e18a155559ea.png?v=1796801260",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8c867e14a852c18b11baf4b22950e634.png?v=1796801259"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "1*ボックス"
+              ]
+            }
+          ],
+          "price": 374000,
+          "productId": 10435913285872,
+          "publishedAt": "2026-12-12T11:00:05+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-melloya-%E8%AA%95%E7%94%9F%E7%9F%B3%E3%81%AC%E3%81%84%E3%81%90%E3%82%8B%E3%81%BF%E3%83%9E%E3%82%B9%E3%82%B3%E3%83%83%E3%83%88%E3%82%B7%E3%83%AA%E3%83%BC%E3%82%BA-b002-%E9%96%8B%E5%B0%81%E5%BE%8C%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93-%E3%83%96%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%81%AE%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1",
+          "title": "Mellojoy - Melloya 誕生石ぬいぐるみマスコットシリーズ【B002】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】",
+          "variants": [
+            {
+              "available": true,
+              "id": 51331910271216,
+              "options": [
+                "1*ボックス"
+              ],
+              "price": 374000,
+              "sku": "",
+              "title": "1*ボックス"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-ムースクリーム-ラージサイズlメロジョイスフレ-z001-開封後のキャンセルができません-12歳以上対象",
+      "productId": 10424863719664,
+      "title": "Mellojoy - ムースクリーム——ラージサイズ(L)メロジョイスフレ【Z001】【 開封後のキャンセルができません】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-12-03T17:54:41+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_bd21c679-5b71-4f96-9b38-05d8911a2dc9.jpg?v=1796292217",
+          "fetchedAt": 1797044452057,
+          "fingerprint": "{\"productId\":10424863719664,\"handle\":\"mellojoy-ムースクリーム-ラージサイズlメロジョイスフレ-z001-開封後のキャンセルができません-12歳以上対象\",\"title\":\"Mellojoy - ムースクリーム——ラージサイズ(L)メロジョイスフレ【Z001】【 開封後のキャンセルができません】\",\"price\":259900,\"available\":true,\"variants\":[{\"id\":51268920148208,\"title\":\"【 注文後、開封せず、発送致します 】\",\"options\":[\"【 注文後、開封せず、発送致します 】\"],\"sku\":\"\",\"available\":false,\"price\":259900},{\"id\":51268935155952,\"title\":\"【Z001-10】贅沢スフレ-ムースクリーム\",\"options\":[\"【Z001-10】贅沢スフレ-ムースクリーム\"],\"sku\":\"\",\"available\":false,\"price\":259900},{\"id\":51332797595888,\"title\":\"【Z001-12】チョコレート-ムースクリーム\",\"options\":[\"【Z001-12】チョコレート-ムースクリーム\"],\"sku\":\"\",\"available\":false,\"price\":259900},{\"id\":51268935188720,\"title\":\"【Z001-13】いちごスフレ-ムースクリーム\",\"options\":[\"【Z001-13】いちごスフレ-ムースクリーム\"],\"sku\":\"\",\"available\":false,\"price\":259900},{\"id\":51268935221488,\"title\":\"【Z001-14】タロ芋スフレ-ムースクリーム\",\"options\":[\"【Z001-14】タロ芋スフレ-ムースクリーム\"],\"sku\":\"\",\"available\":false,\"price\":259900},{\"id\":51332796514544,\"title\":\"【Z001-15】抹茶スフレ-ムースクリーム\",\"options\":[\"【Z001-15】抹茶スフレ-ムースクリーム\"],\"sku\":\"\",\"available\":true,\"price\":259900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_bd21c679-5b71-4f96-9b38-05d8911a2dc9.jpg?v=1796292217\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_f576a73e-9a7b-46cf-b8bc-f9ea75bc035e.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_c1d220d4-9791-4c5f-aab5-15d1781f2b52.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_78767952-8426-4885-82a7-387880f320f6.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_cf940ee0-3cd6-474c-b157-7a619f031222.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_de02bcab-9bb2-4a00-9732-7ac14280dfec.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/6_6ea52788-4dbd-48ef-ae07-2db65f56bb0f.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/11_136cf296-9d28-4a49-9508-6a23b66edd47.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/22_c0829ea5-1f50-4189-b0ff-c7c282b38fc8.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/33_2676de44-b430-4109-ad91-0bc961209fb9.jpg?v=1796292156\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/44_8a57fe79-7986-4f85-95db-3eb0c60c4f5b.jpg?v=1796292156\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_bd21c679-5b71-4f96-9b38-05d8911a2dc9.jpg?v=1796292217\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"【 注文後、開封せず、発送致します 】\",\"【Z001-10】贅沢スフレ-ムースクリーム\",\"【Z001-12】チョコレート-ムースクリーム\",\"【Z001-13】いちごスフレ-ムースクリーム\",\"【Z001-14】タロ芋スフレ-ムースクリーム\",\"【Z001-15】抹茶スフレ-ムースクリーム\"]}]}",
+          "handle": "mellojoy-ムースクリーム-ラージサイズlメロジョイスフレ-z001-開封後のキャンセルができません-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_bd21c679-5b71-4f96-9b38-05d8911a2dc9.jpg?v=1796292217",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_f576a73e-9a7b-46cf-b8bc-f9ea75bc035e.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_c1d220d4-9791-4c5f-aab5-15d1781f2b52.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_78767952-8426-4885-82a7-387880f320f6.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_cf940ee0-3cd6-474c-b157-7a619f031222.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_de02bcab-9bb2-4a00-9732-7ac14280dfec.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/6_6ea52788-4dbd-48ef-ae07-2db65f56bb0f.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/11_136cf296-9d28-4a49-9508-6a23b66edd47.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/22_c0829ea5-1f50-4189-b0ff-c7c282b38fc8.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/33_2676de44-b430-4109-ad91-0bc961209fb9.jpg?v=1796292156",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/44_8a57fe79-7986-4f85-95db-3eb0c60c4f5b.jpg?v=1796292156"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "【 注文後、開封せず、発送致します 】",
+                "【Z001-10】贅沢スフレ-ムースクリーム",
+                "【Z001-12】チョコレート-ムースクリーム",
+                "【Z001-13】いちごスフレ-ムースクリーム",
+                "【Z001-14】タロ芋スフレ-ムースクリーム",
+                "【Z001-15】抹茶スフレ-ムースクリーム"
+              ]
+            }
+          ],
+          "price": 259900,
+          "productId": 10424863719664,
+          "publishedAt": "2026-12-12T11:00:05+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%83%A0%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0-%E3%83%A9%E3%83%BC%E3%82%B8%E3%82%B5%E3%82%A4%E3%82%BAl%E3%83%A1%E3%83%AD%E3%82%B8%E3%83%A7%E3%82%A4%E3%82%B9%E3%83%95%E3%83%AC-z001-%E9%96%8B%E5%B0%81%E5%BE%8C%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=51332796514544",
+          "title": "Mellojoy - ムースクリーム——ラージサイズ(L)メロジョイスフレ【Z001】【 開封後のキャンセルができません】",
+          "variants": [
+            {
+              "available": false,
+              "id": 51268920148208,
+              "options": [
+                "【 注文後、開封せず、発送致します 】"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【 注文後、開封せず、発送致します 】"
+            },
+            {
+              "available": false,
+              "id": 51268935155952,
+              "options": [
+                "【Z001-10】贅沢スフレ-ムースクリーム"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z001-10】贅沢スフレ-ムースクリーム"
+            },
+            {
+              "available": false,
+              "id": 51332797595888,
+              "options": [
+                "【Z001-12】チョコレート-ムースクリーム"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z001-12】チョコレート-ムースクリーム"
+            },
+            {
+              "available": false,
+              "id": 51268935188720,
+              "options": [
+                "【Z001-13】いちごスフレ-ムースクリーム"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z001-13】いちごスフレ-ムースクリーム"
+            },
+            {
+              "available": false,
+              "id": 51268935221488,
+              "options": [
+                "【Z001-14】タロ芋スフレ-ムースクリーム"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z001-14】タロ芋スフレ-ムースクリーム"
+            },
+            {
+              "available": true,
+              "id": 51332796514544,
+              "options": [
+                "【Z001-15】抹茶スフレ-ムースクリーム"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z001-15】抹茶スフレ-ムースクリーム"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-もちもちもち-ダブルブレッド-極厚仕立て-ココナッツアイル-z060-2-ブラインドボックスのおもちゃ-12歳以上対象",
+      "productId": 10024745074928,
+      "title": "Mellojoy - もちもちもち - ダブルブレッド·極厚仕立て - ココナッツアイル【Z060-2】【ブラインドボックスのおもちゃ】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-05-16T18:03:03+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/cf3164d764ca30d790b435ab3bda742f.jpg?v=1778925848",
+          "fetchedAt": 1797044451770,
+          "fingerprint": "{\"productId\":10024745074928,\"handle\":\"mellojoy-もちもちもち-ダブルブレッド-極厚仕立て-ココナッツアイル-z060-2-ブラインドボックスのおもちゃ-12歳以上対象\",\"title\":\"Mellojoy - もちもちもち - ダブルブレッド·極厚仕立て - ココナッツアイル【Z060-2】【ブラインドボックスのおもちゃ】\",\"price\":249900,\"available\":true,\"variants\":[{\"id\":49734474694896,\"title\":\"1 * ボックス\",\"options\":[\"1 * ボックス\"],\"sku\":\"\",\"available\":true,\"price\":249900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/cf3164d764ca30d790b435ab3bda742f.jpg?v=1778925848\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/b93b4c950f82528b88059162854418ea.jpg?v=1778925849\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01_990ecf14-ed79-4d0e-8bca-5fb3324e8094.jpg?v=1778925848\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02_ad09409d-6794-4f63-91c0-3a34e41462c7.jpg?v=1778925848\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03_632fe4ed-8351-4f86-8b6d-5b455a3a4bda.jpg?v=1778925848\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04_1b11e801-5a36-46f9-aef4-089e84126f4e.jpg?v=1778925848\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/cf3164d764ca30d790b435ab3bda742f.jpg?v=1778925848\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"1 * ボックス\"]}]}",
+          "handle": "mellojoy-もちもちもち-ダブルブレッド-極厚仕立て-ココナッツアイル-z060-2-ブラインドボックスのおもちゃ-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/cf3164d764ca30d790b435ab3bda742f.jpg?v=1778925848",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/b93b4c950f82528b88059162854418ea.jpg?v=1778925849",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01_990ecf14-ed79-4d0e-8bca-5fb3324e8094.jpg?v=1778925848",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02_ad09409d-6794-4f63-91c0-3a34e41462c7.jpg?v=1778925848",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03_632fe4ed-8351-4f86-8b6d-5b455a3a4bda.jpg?v=1778925848",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04_1b11e801-5a36-46f9-aef4-089e84126f4e.jpg?v=1778925848"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "1 * ボックス"
+              ]
+            }
+          ],
+          "price": 249900,
+          "productId": 10024745074928,
+          "publishedAt": "2026-12-12T11:00:06+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%82%82%E3%81%A1%E3%82%82%E3%81%A1%E3%82%82%E3%81%A1-%E3%83%80%E3%83%96%E3%83%AB%E3%83%96%E3%83%AC%E3%83%83%E3%83%89-%E6%A5%B5%E5%8E%9A%E4%BB%95%E7%AB%8B%E3%81%A6-%E3%82%B3%E3%82%B3%E3%83%8A%E3%83%83%E3%83%84%E3%82%A2%E3%82%A4%E3%83%AB-z060-2-%E3%83%96%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%81%AE%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1",
+          "title": "Mellojoy - もちもちもち - ダブルブレッド·極厚仕立て - ココナッツアイル【Z060-2】【ブラインドボックスのおもちゃ】",
+          "variants": [
+            {
+              "available": true,
+              "id": 49734474694896,
+              "options": [
+                "1 * ボックス"
+              ],
+              "price": 249900,
+              "sku": "",
+              "title": "1 * ボックス"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-ムースクリームもこもこ山の野菜-フルーツパーティー-a040-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+      "productId": 10171964129520,
+      "title": "Mellojoy - ムースクリーム - もこもこ山の野菜＆フルーツパーティー【A040】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-07-30T16:43:50+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_4a385d48-34be-49f0-87c5-1c3dfd2f73c9.jpg?v=1785401118",
+          "fetchedAt": 1797044451684,
+          "fingerprint": "{\"productId\":10171964129520,\"handle\":\"mellojoy-ムースクリームもこもこ山の野菜-フルーツパーティー-a040-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象\",\"title\":\"Mellojoy - ムースクリーム - もこもこ山の野菜＆フルーツパーティー【A040】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】\",\"price\":279900,\"available\":true,\"variants\":[{\"id\":50159556395248,\"title\":\"1 * ボックス\",\"options\":[\"1 * ボックス\"],\"sku\":\"\",\"available\":true,\"price\":279900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_4a385d48-34be-49f0-87c5-1c3dfd2f73c9.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/7_dcbd33ee-6431-4372-8737-d5df262b8177.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8_5d4fa24d-23c6-4062-8e4c-b8080b9b2bf4.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9_9bc61851-1893-4ee5-aad1-4a2e740a9fe4.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_dd8916f3-238e-471d-8985-6a515ba66220.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_161f3556-e5bf-458c-85fe-6e7367d3b272.jpg?v=1785401119\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_b784e9e4-966c-46d0-a7ec-eece2d6efdb5.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_73ce53dd-30b3-4723-b920-208a1620db44.jpg?v=1785401119\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/6_59462bb6-87dd-4e1a-8f84-eabf5b7e62f1.jpg?v=1785401118\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_3ee0327e-0cfd-464c-90f7-ef59a2fda40e.jpg?v=1785401118\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_4a385d48-34be-49f0-87c5-1c3dfd2f73c9.jpg?v=1785401118\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"1 * ボックス\"]}]}",
+          "handle": "mellojoy-ムースクリームもこもこ山の野菜-フルーツパーティー-a040-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_4a385d48-34be-49f0-87c5-1c3dfd2f73c9.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/7_dcbd33ee-6431-4372-8737-d5df262b8177.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8_5d4fa24d-23c6-4062-8e4c-b8080b9b2bf4.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9_9bc61851-1893-4ee5-aad1-4a2e740a9fe4.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_dd8916f3-238e-471d-8985-6a515ba66220.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_161f3556-e5bf-458c-85fe-6e7367d3b272.jpg?v=1785401119",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_b784e9e4-966c-46d0-a7ec-eece2d6efdb5.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_73ce53dd-30b3-4723-b920-208a1620db44.jpg?v=1785401119",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/6_59462bb6-87dd-4e1a-8f84-eabf5b7e62f1.jpg?v=1785401118",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_3ee0327e-0cfd-464c-90f7-ef59a2fda40e.jpg?v=1785401118"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "1 * ボックス"
+              ]
+            }
+          ],
+          "price": 279900,
+          "productId": 10171964129520,
+          "publishedAt": "2026-12-12T11:00:05+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%83%A0%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0%E3%82%82%E3%81%93%E3%82%82%E3%81%93%E5%B1%B1%E3%81%AE%E9%87%8E%E8%8F%9C-%E3%83%95%E3%83%AB%E3%83%BC%E3%83%84%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%E3%83%BC-a040-%E9%96%8B%E5%B0%81%E5%BE%8C%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93-%E3%83%96%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%81%AE%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=50159556395248",
+          "title": "Mellojoy - ムースクリーム - もこもこ山の野菜＆フルーツパーティー【A040】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】",
+          "variants": [
+            {
+              "available": true,
+              "id": 50159556395248,
+              "options": [
+                "1 * ボックス"
+              ],
+              "price": 279900,
+              "sku": "",
+              "title": "1 * ボックス"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-ムースクリーム-メロジョイ極み-鮨-a039-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+      "productId": 10253442941168,
+      "title": "Mellojoy - ムースクリーム - メロジョイ極み・鮨【A039】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-09-08T14:41:57+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_adc29ab4-cd5d-479e-829e-fde77db75eef.jpg?v=1788861274",
+          "fetchedAt": 1797044451357,
+          "fingerprint": "{\"productId\":10253442941168,\"handle\":\"mellojoy-ムースクリーム-メロジョイ極み-鮨-a039-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象\",\"title\":\"Mellojoy - ムースクリーム - メロジョイ極み・鮨【A039】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】\",\"price\":289900,\"available\":true,\"variants\":[{\"id\":50407719010544,\"title\":\"1 * ボックス\",\"options\":[\"1 * ボックス\"],\"sku\":\"\",\"available\":true,\"price\":289900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_adc29ab4-cd5d-479e-829e-fde77db75eef.jpg?v=1788861274\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/333_4c16d3b4-3132-4f5e-8ad2-3083a831c2bc.jpg?v=1788849916\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/222_b6ae4b5f-e800-4bd5-af24-cca20fbd9f0f.jpg?v=1788849889\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/111_3590f870-6289-4d72-a5e9-be86852172f5.jpg?v=1788849888\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/444_a0f0ac37-888e-4d09-9a41-1c8f3209bdc5.jpg?v=1788849886\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03-2.png?v=1788849900\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01-2_6b27cfc5-9319-4096-bba5-3fca27188888.png?v=1788849901\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02-2.png?v=1788849901\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04-2.png?v=1788849881\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/05-2.png?v=1788849881\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/06-2.png?v=1788849881\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/07-2.png?v=1788849881\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_adc29ab4-cd5d-479e-829e-fde77db75eef.jpg?v=1788861274\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"1 * ボックス\"]}]}",
+          "handle": "mellojoy-ムースクリーム-メロジョイ極み-鮨-a039-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_adc29ab4-cd5d-479e-829e-fde77db75eef.jpg?v=1788861274",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/333_4c16d3b4-3132-4f5e-8ad2-3083a831c2bc.jpg?v=1788849916",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/222_b6ae4b5f-e800-4bd5-af24-cca20fbd9f0f.jpg?v=1788849889",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/111_3590f870-6289-4d72-a5e9-be86852172f5.jpg?v=1788849888",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/444_a0f0ac37-888e-4d09-9a41-1c8f3209bdc5.jpg?v=1788849886",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03-2.png?v=1788849900",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01-2_6b27cfc5-9319-4096-bba5-3fca27188888.png?v=1788849901",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02-2.png?v=1788849901",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04-2.png?v=1788849881",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/05-2.png?v=1788849881",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/06-2.png?v=1788849881",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/07-2.png?v=1788849881"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "1 * ボックス"
+              ]
+            }
+          ],
+          "price": 289900,
+          "productId": 10253442941168,
+          "publishedAt": "2026-12-12T11:00:04+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%83%A0%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0-%E3%83%A1%E3%83%AD%E3%82%B8%E3%83%A7%E3%82%A4%E6%A5%B5%E3%81%BF-%E9%AE%A8-a039-%E9%96%8B%E5%B0%81%E5%BE%8C%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93-%E3%83%96%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%81%AE%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=50407719010544",
+          "title": "Mellojoy - ムースクリーム - メロジョイ極み・鮨【A039】【 開封後のキャンセルができません】【 ブラインドボックスのおもちゃ】",
+          "variants": [
+            {
+              "available": true,
+              "id": 50407719010544,
+              "options": [
+                "1 * ボックス"
+              ],
+              "price": 289900,
+              "sku": "",
+              "title": "1 * ボックス"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-12歳以上対象",
+      "productId": 9523683393776,
+      "title": "Mellojoy-もちもちもち -バター【Z002】【 開封後のキャンセルができません】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2025-06-13T18:07:56+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/11_56d0c324-a718-4624-bbb3-221e9a6c7728.jpg?v=1793089272",
+          "fetchedAt": 1797044451319,
+          "fingerprint": "{\"productId\":9523683393776,\"handle\":\"mellojoy-12歳以上対象\",\"title\":\"Mellojoy-もちもちもち -バター【Z002】【 開封後のキャンセルができません】\",\"price\":159900,\"available\":true,\"variants\":[{\"id\":47712223985904,\"title\":\"1 * ボックス\",\"options\":[\"1 * ボックス\"],\"sku\":\"\",\"available\":true,\"price\":159900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/11_56d0c324-a718-4624-bbb3-221e9a6c7728.jpg?v=1793089272\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/b45e97f9b49c102000cf7e866f37117c.png?v=1793236885\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01_b8ad3d83-87ff-481e-a3e1-3ef53b7df59e.png?v=1793236883\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02_9cad1150-32a0-46fe-bc82-42d8cd5fa4fd.png?v=1793236883\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04_4c55ebc6-9964-4511-af2e-2f935506ee58.png?v=1793236883\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03_695aa420-04ea-410e-9c9e-39b36388adc6.png?v=1793236883\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/11_56d0c324-a718-4624-bbb3-221e9a6c7728.jpg?v=1793089272\",\"options\":[{\"name\":\"款式\",\"values\":[\"1 * ボックス\"]}]}",
+          "handle": "mellojoy-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/11_56d0c324-a718-4624-bbb3-221e9a6c7728.jpg?v=1793089272",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/b45e97f9b49c102000cf7e866f37117c.png?v=1793236885",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01_b8ad3d83-87ff-481e-a3e1-3ef53b7df59e.png?v=1793236883",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02_9cad1150-32a0-46fe-bc82-42d8cd5fa4fd.png?v=1793236883",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04_4c55ebc6-9964-4511-af2e-2f935506ee58.png?v=1793236883",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03_695aa420-04ea-410e-9c9e-39b36388adc6.png?v=1793236883"
+          ],
+          "options": [
+            {
+              "name": "款式",
+              "values": [
+                "1 * ボックス"
+              ]
+            }
+          ],
+          "price": 159900,
+          "productId": 9523683393776,
+          "publishedAt": "2026-12-12T11:00:06+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=47712223985904",
+          "title": "Mellojoy-もちもちもち -バター【Z002】【 開封後のキャンセルができません】",
+          "variants": [
+            {
+              "available": true,
+              "id": 47712223985904,
+              "options": [
+                "1 * ボックス"
+              ],
+              "price": 159900,
+              "sku": "",
+              "title": "1 * ボックス"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-ムースクリーム-もちもちもち-メロジョイチョコレコード-z089-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+      "productId": 10369844969712,
+      "title": "Mellojoy - ムースクリーム&もちもちもち - メロジョイチョコレコード【Z089】【 開封後のキャンセルができません】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-10-27T17:23:32+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_b33aab06-aa20-4b9a-bc48-d05f65632cc5.jpg?v=1793959311",
+          "fetchedAt": 1797044424428,
+          "fingerprint": "{\"productId\":10369844969712,\"handle\":\"mellojoy-ムースクリーム-もちもちもち-メロジョイチョコレコード-z089-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象\",\"title\":\"Mellojoy - ムースクリーム&もちもちもち - メロジョイチョコレコード【Z089】【 開封後のキャンセルができません】\",\"price\":279900,\"available\":true,\"variants\":[{\"id\":50667291476208,\"title\":\"【Z089-1】もちもちもち- メロジョイチョコレコード\",\"options\":[\"【Z089-1】もちもちもち- メロジョイチョコレコード\"],\"sku\":\"\",\"available\":false,\"price\":279900},{\"id\":50740929528048,\"title\":\"【Z089-2】ムースクリーム- メロジョイチョコレコード\",\"options\":[\"【Z089-2】ムースクリーム- メロジョイチョコレコード\"],\"sku\":\"\",\"available\":true,\"price\":279900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_b33aab06-aa20-4b9a-bc48-d05f65632cc5.jpg?v=1793959311\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02_f8413b87-8598-49cd-bbcd-0de29ebecd16.png?v=1793175917\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01-2_e3b89442-2fde-4664-8c8c-c5ce5da37123.png?v=1793175920\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_35cfbd74-002e-4825-bd42-2263adc7d838.jpg?v=1793092902\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02-2_ed663a78-13eb-436b-844c-b4aabbb07cdf.png?v=1793175918\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04-2_b6d0268f-eb30-44ef-a51c-7dbb8d531c7f.png?v=1793175918\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03-2_4ebb9a61-a471-45d0-b2c7-3827bede8b97.png?v=1793175917\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_07b0d77d-da4e-487a-9fb7-66a12212ff9a.jpg?v=1793092901\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2a68f3e3e34881fa59736b5671d59281.jpg?v=1793959331\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_b33aab06-aa20-4b9a-bc48-d05f65632cc5.jpg?v=1793959311\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"【Z089-1】もちもちもち- メロジョイチョコレコード\",\"【Z089-2】ムースクリーム- メロジョイチョコレコード\"]}]}",
+          "handle": "mellojoy-ムースクリーム-もちもちもち-メロジョイチョコレコード-z089-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_b33aab06-aa20-4b9a-bc48-d05f65632cc5.jpg?v=1793959311",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02_f8413b87-8598-49cd-bbcd-0de29ebecd16.png?v=1793175917",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/01-2_e3b89442-2fde-4664-8c8c-c5ce5da37123.png?v=1793175920",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_35cfbd74-002e-4825-bd42-2263adc7d838.jpg?v=1793092902",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/02-2_ed663a78-13eb-436b-844c-b4aabbb07cdf.png?v=1793175918",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/04-2_b6d0268f-eb30-44ef-a51c-7dbb8d531c7f.png?v=1793175918",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/03-2_4ebb9a61-a471-45d0-b2c7-3827bede8b97.png?v=1793175917",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/42e78b1dc0e8d98b74897a7dd81df23e_07b0d77d-da4e-487a-9fb7-66a12212ff9a.jpg?v=1793092901",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2a68f3e3e34881fa59736b5671d59281.jpg?v=1793959331"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "【Z089-1】もちもちもち- メロジョイチョコレコード",
+                "【Z089-2】ムースクリーム- メロジョイチョコレコード"
+              ]
+            }
+          ],
+          "price": 279900,
+          "productId": 10369844969712,
+          "publishedAt": "2026-12-12T11:00:08+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%83%A0%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0-%E3%82%82%E3%81%A1%E3%82%82%E3%81%A1%E3%82%82%E3%81%A1-%E3%83%A1%E3%83%AD%E3%82%B8%E3%83%A7%E3%82%A4%E3%83%81%E3%83%A7%E3%82%B3%E3%83%AC%E3%82%B3%E3%83%BC%E3%83%89-z089-%E9%96%8B%E5%B0%81%E5%BE%8C%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93-%E3%83%96%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%81%AE%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=50740929528048",
+          "title": "Mellojoy - ムースクリーム&もちもちもち - メロジョイチョコレコード【Z089】【 開封後のキャンセルができません】",
+          "variants": [
+            {
+              "available": false,
+              "id": 50667291476208,
+              "options": [
+                "【Z089-1】もちもちもち- メロジョイチョコレコード"
+              ],
+              "price": 279900,
+              "sku": "",
+              "title": "【Z089-1】もちもちもち- メロジョイチョコレコード"
+            },
+            {
+              "available": true,
+              "id": 50740929528048,
+              "options": [
+                "【Z089-2】ムースクリーム- メロジョイチョコレコード"
+              ],
+              "price": 279900,
+              "sku": "",
+              "title": "【Z089-2】ムースクリーム- メロジョイチョコレコード"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-ムースクリーム-特濃牛乳アイス-z079-ブラインドボックスのおもちゃ-12歳以上対象",
+      "productId": 10253757153520,
+      "title": "Mellojoy -ムースクリーム-アイス【Z079】【 開封後のキャンセルができません】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-09-08T16:58:59+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/429b565c4419098bb232c1c97c626b86_96a8cff3-9a40-4014-a787-2b137787e28f.png?v=1788858089",
+          "fetchedAt": 1797044423988,
+          "fingerprint": "{\"productId\":10253757153520,\"handle\":\"mellojoy-ムースクリーム-特濃牛乳アイス-z079-ブラインドボックスのおもちゃ-12歳以上対象\",\"title\":\"Mellojoy -ムースクリーム-アイス【Z079】【 開封後のキャンセルができません】\",\"price\":259900,\"available\":true,\"variants\":[{\"id\":50408637661424,\"title\":\"【Z079-3】ムースクリーム- 特濃牛乳アイス\",\"options\":[\"【Z079-3】ムースクリーム- 特濃牛乳アイス\"],\"sku\":\"\",\"available\":false,\"price\":259900},{\"id\":50408637694192,\"title\":\"【Z079-4】ムースクリーム -プレミアム抹茶アイス\",\"options\":[\"【Z079-4】ムースクリーム -プレミアム抹茶アイス\"],\"sku\":\"\",\"available\":true,\"price\":259900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/429b565c4419098bb232c1c97c626b86_96a8cff3-9a40-4014-a787-2b137787e28f.png?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/7_bd65a050-47c2-4075-af7f-ab8dbbc1499b.jpg?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/6_13f0f917-07d0-4c07-ad0f-6172a06b3b75.jpg?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_f6e11857-9ee7-477b-91e7-b8e6c876cabe.jpg?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_5ad7c627-8a12-474b-a3a8-0c5ce8defd66.jpg?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_eaa5c804-60bd-459f-99a6-72699ecaccc1.jpg?v=1788858090\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_957b9c27-a543-4f67-850a-2e865acaff55.jpg?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_ae490aaf-f941-4cb1-9bed-2051d61d1cca.jpg?v=1788858089\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8_2d173270-2d59-4f16-bf0e-8149b3e69904.png?v=1788858333\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9_fd31bab6-f842-4c21-954d-ca1417488b50.png?v=1788858357\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/429b565c4419098bb232c1c97c626b86_96a8cff3-9a40-4014-a787-2b137787e28f.png?v=1788858089\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"【Z079-3】ムースクリーム- 特濃牛乳アイス\",\"【Z079-4】ムースクリーム -プレミアム抹茶アイス\"]}]}",
+          "handle": "mellojoy-ムースクリーム-特濃牛乳アイス-z079-ブラインドボックスのおもちゃ-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/429b565c4419098bb232c1c97c626b86_96a8cff3-9a40-4014-a787-2b137787e28f.png?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/7_bd65a050-47c2-4075-af7f-ab8dbbc1499b.jpg?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/6_13f0f917-07d0-4c07-ad0f-6172a06b3b75.jpg?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_f6e11857-9ee7-477b-91e7-b8e6c876cabe.jpg?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_5ad7c627-8a12-474b-a3a8-0c5ce8defd66.jpg?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_eaa5c804-60bd-459f-99a6-72699ecaccc1.jpg?v=1788858090",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_957b9c27-a543-4f67-850a-2e865acaff55.jpg?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_ae490aaf-f941-4cb1-9bed-2051d61d1cca.jpg?v=1788858089",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/8_2d173270-2d59-4f16-bf0e-8149b3e69904.png?v=1788858333",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/9_fd31bab6-f842-4c21-954d-ca1417488b50.png?v=1788858357"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "【Z079-3】ムースクリーム- 特濃牛乳アイス",
+                "【Z079-4】ムースクリーム -プレミアム抹茶アイス"
+              ]
+            }
+          ],
+          "price": 259900,
+          "productId": 10253757153520,
+          "publishedAt": "2026-12-12T11:00:07+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%83%A0%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0-%E7%89%B9%E6%BF%83%E7%89%9B%E4%B9%B3%E3%82%A2%E3%82%A4%E3%82%B9-z079-%E3%83%96%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%89%E3%83%9C%E3%83%83%E3%82%AF%E3%82%B9%E3%81%AE%E3%81%8A%E3%82%82%E3%81%A1%E3%82%83-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=50408637694192",
+          "title": "Mellojoy -ムースクリーム-アイス【Z079】【 開封後のキャンセルができません】",
+          "variants": [
+            {
+              "available": false,
+              "id": 50408637661424,
+              "options": [
+                "【Z079-3】ムースクリーム- 特濃牛乳アイス"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z079-3】ムースクリーム- 特濃牛乳アイス"
+            },
+            {
+              "available": true,
+              "id": 50408637694192,
+              "options": [
+                "【Z079-4】ムースクリーム -プレミアム抹茶アイス"
+              ],
+              "price": 259900,
+              "sku": "",
+              "title": "【Z079-4】ムースクリーム -プレミアム抹茶アイス"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "handle": "mellojoy-ムースクリーム-ミディアムサイズ中号メロジョイタロ芋スフレ-z072-12-開封後のキャンセルができません-12歳以上対象",
+      "productId": 10383969976560,
+      "title": "Mellojoy - ムースクリーム——ミディアムサイズ(中号)メロジョイタロ芋スフレ【Z072-12】【 開封後のキャンセルができません】",
+      "versions": [
+        {
+          "available": true,
+          "createdAt": "2026-11-10T18:27:01+08:00",
+          "featuredImage": "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/eceee4ba0917ce2e7e570da248b73717.png?v=1794306485",
+          "fetchedAt": 1797044423987,
+          "fingerprint": "{\"productId\":10383969976560,\"handle\":\"mellojoy-ムースクリーム-ミディアムサイズ中号メロジョイタロ芋スフレ-z072-12-開封後のキャンセルができません-12歳以上対象\",\"title\":\"Mellojoy - ムースクリーム——ミディアムサイズ(中号)メロジョイタロ芋スフレ【Z072-12】【 開封後のキャンセルができません】\",\"price\":239900,\"available\":true,\"variants\":[{\"id\":50755623289072,\"title\":\"1 * ボックス\",\"options\":[\"1 * ボックス\"],\"sku\":\"\",\"available\":true,\"price\":239900}],\"images\":[\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/eceee4ba0917ce2e7e570da248b73717.png?v=1794306485\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_7e989ca2-0560-45d7-9629-122eb2de468f.jpg?v=1789717738\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_3526a2bb-1ace-429d-a996-64749d61c13a.png?v=1789717738\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_c286b193-97f5-4586-a9b7-10a727b7c8ef.png?v=1789717738\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_4c387a79-e66d-49e9-9b18-79fc2a890d27.png?v=1789717738\",\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_c3bd9181-094d-4e56-bac8-9c81dd56be16.png?v=1789717738\"],\"featuredImage\":\"https://cdn.shopify.com/s/files/1/0694/6580/0944/files/eceee4ba0917ce2e7e570da248b73717.png?v=1794306485\",\"options\":[{\"name\":\"尺寸\",\"values\":[\"1 * ボックス\"]}]}",
+          "handle": "mellojoy-ムースクリーム-ミディアムサイズ中号メロジョイタロ芋スフレ-z072-12-開封後のキャンセルができません-12歳以上対象",
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/eceee4ba0917ce2e7e570da248b73717.png?v=1794306485",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/5_7e989ca2-0560-45d7-9629-122eb2de468f.jpg?v=1789717738",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/1_3526a2bb-1ace-429d-a996-64749d61c13a.png?v=1789717738",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/2_c286b193-97f5-4586-a9b7-10a727b7c8ef.png?v=1789717738",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/4_4c387a79-e66d-49e9-9b18-79fc2a890d27.png?v=1789717738",
+            "https://cdn.shopify.com/s/files/1/0694/6580/0944/files/3_c3bd9181-094d-4e56-bac8-9c81dd56be16.png?v=1789717738"
+          ],
+          "options": [
+            {
+              "name": "尺寸",
+              "values": [
+                "1 * ボックス"
+              ]
+            }
+          ],
+          "price": 239900,
+          "productId": 10383969976560,
+          "publishedAt": "2026-12-12T11:00:07+08:00",
+          "sourceUrl": "https://www.mellojoyjapan.com/products/mellojoy-%E3%83%A0%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0-%E3%83%9F%E3%83%87%E3%82%A3%E3%82%A2%E3%83%A0%E3%82%B5%E3%82%A4%E3%82%BA%E4%B8%AD%E5%8F%B7%E3%83%A1%E3%83%AD%E3%82%B8%E3%83%A7%E3%82%A4%E3%82%BF%E3%83%AD%E8%8A%8B%E3%82%B9%E3%83%95%E3%83%AC-z072-12-%E9%96%8B%E5%B0%81%E5%BE%8C%E3%81%AE%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93-12%E6%AD%B3%E4%BB%A5%E4%B8%8A%E5%AF%BE%E8%B1%A1?variant=50755623289072",
+          "title": "Mellojoy - ムースクリーム——ミディアムサイズ(中号)メロジョイタロ芋スフレ【Z072-12】【 開封後のキャンセルができません】",
+          "variants": [
+            {
+              "available": true,
+              "id": 50755623289072,
+              "options": [
+                "1 * ボックス"
+              ],
+              "price": 239900,
+              "sku": "",
+              "title": "1 * ボックス"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
