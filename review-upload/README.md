@@ -1,30 +1,28 @@
-# Review Upload（ローカル一時領域）
+# Review upload evidence
 
-このフォルダは、レビュー用ログ・スクリーンショット等を**ローカルで一時整理するための場所**です。生ログ・全データバックアップ・個人環境の設定をGitへcommit / pushしないでください。
+This directory intentionally contains **no raw backups, browser/session exports, full request logs, or unredacted performance dumps**.
 
-## 共有方法
+Those files were removed from the current public tree because raw exports can contain private browsing/session state, checkout URLs, identifiers, request metadata, and other data that is not required for maintaining the extension.
 
-1. 共有する前に、必要な時間帯・エラー周辺だけを切り出してください。
-2. Cookie、Authorization、セッショントークン、Discord Webhook URL、APIキー、パスワード、氏名、住所、メールアドレス、電話番号、注文番号、その他個人情報を除去またはマスキングしてください。
-3. 最小限のサンプルだけを、このChatGPT会話へのファイル添付など、Git管理外の方法で共有してください。
-4. 共有後も、生ログ・バックアップは手元の安全な場所に保管してください。
+## Retained evidence
 
-## Git管理してよいもの
+Use the curated, non-sensitive summaries in:
 
-- 秘密情報・個人情報が含まれない、再現に必要な最小のテストfixture
-- リポジトリのテストやドキュメントに恒久的に必要な、レビュー済みサンプル
+- `docs/repository-audit-2026-12-17.md`
+- `docs/improvement-roadmap.md`
+- `docs/ai-progress-log.md`
 
-恒久的なfixtureは、用途に応じて `scripts/fixtures/` または `docs/` などの専用ディレクトリに置き、内容と必要性をレビューしてください。生ログやユーザーデータをfixtureとして登録しないでください。
+These records preserve the engineering conclusions, issue classifications, test outcomes, and performance questions without publishing raw session material.
 
-## 絶対にアップロードしないもの
+## Handling future diagnostic exports
 
-- Discord Webhook URL、APIキー、パスワード、Cookie、Authorizationヘッダー、セッショントークン
-- 氏名、住所、メールアドレス、電話番号、注文番号などの個人・注文情報
-- 未加工のHAR、ブラウザプロファイル、Chromeストレージ、全データバックアップ
-- 購入・決済に関わる認証情報や秘密情報
+Before adding diagnostics to this public repository:
 
-HARはCookieや認証情報を含み得るため、そのまま共有しないでください。秘密情報がGit履歴に含まれていたと判明した場合、ファイル削除だけでは不十分です。該当キー／Webhook等を失効・再発行し、履歴対応を別途検討してください。
+1. Keep the original export in a private, access-controlled location outside this repository.
+2. Produce a minimal, redacted derivative containing only fields required to reproduce or explain a defect.
+3. Remove checkout/cart URLs, cookies, authorization headers, tokens, customer or account identifiers, session IDs, and unrelated browser state.
+4. Check both the file contents and filenames for personal or operationally sensitive information.
+5. Prefer aggregate timings and event codes over full request/response bodies.
+6. Never add full backups or raw browser exports to this directory.
 
-## 既存の追跡済みファイルについて
-
-既にGitで追跡されているファイルは、`.gitignore` を追加しても自動では追跡解除されません。この改善では既存バックアップ・ログの削除、追跡解除、Git履歴の書き換えを行いません。内容の機密性とローカル保管状況を確認し、データ保全の合意を得たうえで別作業として扱います。
+Removing files from the current tree does not erase copies in existing Git history, forks, clones, caches, or previously downloaded artifacts. Historical cleanup and invalidation of any exposed live session URL are tracked separately in the security audit.
