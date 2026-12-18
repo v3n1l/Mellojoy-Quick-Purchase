@@ -2331,3 +2331,12 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - Chromium mocked E2E added full 1 / 2 / 3-product flows. First run showed all three scenarios reached Checkout and verified their full cart; only a downstream aggregate assertion still expected the old three Cart Add POSTs. That assertion was corrected to account for the three new successful fixtures.
 - Version bumped to 0.1.19 for the runtime change. No live shop request, order submission, or payment request was performed.
 - Security follow-up remains user action: clear the official shop cart and establish a new Cart / Checkout session; ask GitHub Support to purge the cached/orphan raw export without including token values.
+
+
+## 2026-12-18 — P0-G merged and CI verified
+
+- PR #384 was squash-merged to main: `49e46d8bbffdbcff082b9dcb504066f21f23daac`. Extension version: 0.1.19.
+- Final PR head `d4e36fd94cdfec9859994c668005ca94d9e6e19b`: Validate, Chromium E2E, Package Extension, CodeQL, and Windows Chrome for Testing all succeeded. Official Product JSON audit was skipped by workflow policy.
+- Chromium logs explicitly reported PASS for the 1-product, 2-product, and 3-product flows, followed by `Chromium extension E2E: PASS`. Each flow used one Cart Add POST, exact Variant IDs, full Cart read-back, and stopped at Checkout; order/payment submission count remained zero.
+- A flaky E2E dispatch after Checkout→home navigation was stabilized by waiting for the MAIN-world page-state bridge before sending the next batch message.
+- Remaining security actions are still user-side: clear the existing official-shop cart and use a new Cart / Checkout session; ask GitHub Support to purge cached/orphan raw files without including token values. No claim of raw-object purge is made.
