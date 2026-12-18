@@ -208,7 +208,7 @@
 - 複数候補は最新取得・照合を並列実行し、available=trueの確認済み商品をまとめてカートへ追加する。最新取得で売り切れと確認できた候補だけ除外し、通信失敗・在庫不明・識別不一致があれば一括追加を停止する。
 - カート全体のVariant ID・商品名・数量をread-back検証してからCheckoutへ進む。注文確定・決済は自動化しない。
 - Validate / Chromium E2Eと実機ログで、候補選別・再取得開始時刻・重複GET抑止・一括カート照合を確認する。
-- **PR #355 main反映:** 選択済みpriority候補のraw detection後に専用の `cache: no-store` Product JSON GETを開始し、最大3 unique Handlesへ制限。同一Handleは共有し、request start / response timestampと既存freshness windowを満たす場合だけ最終購入sessionへhandoff。first-seen monitor snapshotは購入根拠にしない。
+- **PR #355 main反映:** 選択済みpriority候補のraw detection後に専用の `cache: no-store` Product JSON GETを開始し、最大3 unique Handlesへ制限。同一Handleは共有。成功済みJSONはrequest start / response timestampが検知時刻以降かつ未来時刻でない場合、5秒超でも最終購入sessionへhandoff可能。pending / failed結果の期限は維持し、first-seen monitor snapshotは購入根拠にしない。
 - **PR #356 main反映:** 1秒HTML / DOM pollingで同一Handleが繰り返し観測されても、pending / completed / failedの先行GETを再起動しない。最終merge時に古い場合はhandoffを拒否し、通常の購入preflightで新しいGETを行う。再取得ループを避けつつ最新在庫ゲートを維持。
 - PR #355 / #356のValidate・Chromium E2E・Package Extensionは成功。PR #356で拡張機能versionを0.1.16へ更新。main Run #49740828488のValidate / Chromium E2E / Package Extension、およびWindows Chrome for Testing Run #49740828496もすべてsuccess。Artifact `Mellojoy-Quick-Purchase-0.1.16` ID `16972032628`（192,094 bytes）。実サイト効果は許可監視窓のログで確認する。
 
