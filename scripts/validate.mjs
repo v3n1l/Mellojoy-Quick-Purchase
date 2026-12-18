@@ -85,7 +85,8 @@ assert.ok(
   contentScript.includes("invalidateMonitorRequests({ preservePostDetectionProductJsonByHandle: postDetectionHandoff })") &&
   preflightScript.includes("postDetectionProductJsonByHandle?.get(handle)") &&
   preflightScript.includes("requestStartedWallAt >= detectedAt") &&
-  preflightScript.includes("fetchedAt >= detectedAt") &&
+  preflightScript.includes("MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable") &&
+  purchasePreflightHandoffUtils.includes("function isPostDetectionSuccessUsable") &&
   backgroundDetectionDecisionUtils.includes("match.page.firstDetectedAt || match.page.detectedAt") &&
   detectionAggregationUtils.includes("firstDetectedAt"),
   "購入候補の最初のraw detection後に開始したProduct JSONだけをmerge後の購入preflightへhandoffすること");

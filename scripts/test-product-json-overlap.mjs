@@ -131,7 +131,8 @@ assert.ok(content.includes("canPrefetchForRetryableStoppedSession") &&
   "a new priority candidate can prefetch during a retryable stopped session without reusing prior candidate requests");
 assert.ok(preflight.includes("postDetectionProductJsonByHandle?.get(handle)") &&
   preflight.includes("requestStartedWallAt >= detectedAt") &&
-  preflight.includes("fetchedAt >= detectedAt") &&
+  preflight.includes("MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable") &&
+  handoffUtils.includes("fetchedAt >= detectedAt") &&
   !preflight.includes("inFlightProductJsonByHandle?.get(handle)") &&
   !preflight.includes("recentProductJsonByHandle.get(handle)"),
   "purchase preflight reuses only a fresh post-detection request, never first-seen monitor cache");
@@ -140,5 +141,5 @@ assert.ok(content.includes("inFlightProductJsonByHandle.set(task.handle, entry)"
   content.includes("invalidateMonitorRequests(options = {})"),
   "ordinary first-seen monitoring snapshots remain separate and are invalidated on purchase start");
 console.log("Post-detection Product JSON overlap: PASS");
-console.log("only fresh selected-candidate GETs started after raw detection can be handed into batch preflight.");
+console.log("only selected-candidate GETs started and completed after raw detection can be handed into batch preflight.");
 console.log("実ショップ・実カート・Checkout・注文・決済への通信なし。");

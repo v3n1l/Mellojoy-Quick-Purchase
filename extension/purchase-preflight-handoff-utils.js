@@ -101,6 +101,17 @@
     return !attempted.some(value => String(value || "").trim().toUpperCase() === code);
   }
 
+  function isPostDetectionSuccessUsable(result, inventoryDetectedAt, now = Date.now()) {
+    const detectedAt = Number(inventoryDetectedAt);
+    const currentTime = Number(now);
+    const requestStartedAt = Number(result?.requestStartedAt);
+    const fetchedAt = Number(result?.fetchedAt);
+    return result?.ok === true && Number.isFinite(detectedAt) && detectedAt > 0 &&
+      Number.isFinite(currentTime) && Number.isFinite(requestStartedAt) &&
+      requestStartedAt >= detectedAt && Number.isFinite(fetchedAt) &&
+      fetchedAt >= requestStartedAt && fetchedAt >= detectedAt && currentTime >= fetchedAt;
+  }
+
   function canHandoff(entry, inventoryDetectedAt, now = Date.now(), freshnessWindowMs = 5000) {
     const detectedAt = Number(inventoryDetectedAt);
     const currentTime = Number(now);
@@ -114,9 +125,7 @@
       return currentTime >= requestStartedAt && currentTime - requestStartedAt <= maxAge;
     }
     if (entry.state === "completed") {
-      const fetchedAt = Number(entry.result?.fetchedAt);
-      return entry.result?.ok === true && Number.isFinite(fetchedAt) &&
-        fetchedAt >= detectedAt && currentTime >= fetchedAt && currentTime - fetchedAt <= maxAge;
+      return isPostDetectionSuccessUsable(entry.result, detectedAt, currentTime);
     }
     if (entry.state === "failed") {
       const failedAt = Number(entry.result?.failedAt);
@@ -138,6 +147,7 @@
     selectPriorityDetectionTargets,
     shouldStartPostDetectionPreflight,
     canHandoff,
+    isPostDetectionSuccessUsable,
     matchesBatchPurchaseSession,
     canPrefetchForRetryableStoppedSession,
     canUseCompletedResult
