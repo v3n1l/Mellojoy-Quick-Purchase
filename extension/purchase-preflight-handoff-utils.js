@@ -81,6 +81,41 @@
   }
 
 
+  // Preserve only post-detection requests that belong to the exact batch session
+  // written to storage before START_BATCH_PURCHASE reaches the content script.
+  // This is a read-only selector: it never marks a request as handed off.
+  function selectAuthorizedStorageTransitionPrefetches(entries, session, parseHandle, context = {}) {
+    const preserved = new Map();
+    const officialOrigin = String(context.officialOrigin || "https://www.mellojoyjapan.com");
+    if (context.isOwner !== true || context.enabled !== true ||
+        context.origin !== officialOrigin || context.pathname !== "/" ||
+        !session || session.status !== "adding-to-cart" || session.mode !== "batch" ||
+        !Array.isArray(session.batchCandidates) || session.batchCandidates.length < 1 ||
+        session.batchCandidates.length > 3) return preserved;
+
+    const detectedAtByHandle = new Map();
+    for (const candidate of session.batchCandidates) {
+      const rawUrl = candidate?.url || candidate?.productUrl || candidate?.registeredProductUrl || "";
+      let handle = "";
+      try { handle = parseHandle(rawUrl); } catch {}
+      const detectedAt = Number(candidate?.inventoryDetectedAt);
+      if (!handle || !Number.isFinite(detectedAt) || detectedAt <= 0) continue;
+      detectedAtByHandle.set(handle, Math.max(detectedAtByHandle.get(handle) || 0, detectedAt));
+    }
+
+    const now = Number(context.now) || Date.now();
+    const freshnessWindowMs = Number.isFinite(Number(context.freshnessWindowMs))
+      ? Math.max(0, Number(context.freshnessWindowMs)) : 5000;
+    for (const [handle, entry] of entries instanceof Map ? entries : []) {
+      const detectedAt = detectedAtByHandle.get(handle);
+      if (!detectedAt || String(entry?.handle || "") !== String(handle) ||
+          !matchesBatchPurchaseSession(session, entry, parseHandle, officialOrigin) ||
+          !canHandoff(entry, detectedAt, now, freshnessWindowMs)) continue;
+      preserved.set(handle, entry);
+    }
+    return preserved;
+  }
+
   function canPrefetchForRetryableStoppedSession(session, entry, maxRetries = 2, officialOrigin = "https://www.mellojoyjapan.com") {
     if (!session || session.status !== "stopped" || session.mode !== "batch" ||
         session.preflightRetryEligible !== true || session.cartAddAttempted === true ||
@@ -149,6 +184,7 @@
     canHandoff,
     isPostDetectionSuccessUsable,
     matchesBatchPurchaseSession,
+    selectAuthorizedStorageTransitionPrefetches,
     canPrefetchForRetryableStoppedSession,
     canUseCompletedResult
   });

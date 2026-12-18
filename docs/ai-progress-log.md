@@ -2322,3 +2322,12 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - mainのreachable historyからraw upload commitを除外した後も、確認時点で古いraw fileのdirect URLが応答することを確認。
 - GitHubのorphan object / cacheはGit ref更新だけではpurgeできない。公開済みとして扱い、GitHub Supportへrepository / file pathのpurge可否を相談する。token値はSupport ticketへ記載しない。
 - 発行元のCart / Checkout sessionを無効化・更新する。GitHub Support対応完了まではraw dataが再取得可能な可能性を前提とする。
+
+## 2026-12-18 — P0-G storage transition fix and multi-product E2E
+
+- PR #384: `fix/p0-g-storage-transition-prefetch`. The confirmed source-level failure was that `storage.onChanged` called `invalidateMonitorRequests()` on the persisted `adding-to-cart` session before the subsequent `START_BATCH_PURCHASE` message could prepare its exact post-detection handoff.
+- Implemented a read-only selector that preserves only fresh post-detection GETs matching the stored batch session's official origin/homepage, owner state, enabled monitor, candidate code, official Handle, and detection timestamp. The request is not marked handed-off until the existing message path validates sessionId / startedAt.
+- Deterministic tests cover storage-first and message-first order, 1 / 2 / 3 candidates, owner loss, disabled monitoring, non-official origin/page, invalid session identity/tab ownership, more than 3 candidates, stale requests, and requests started before detection.
+- Chromium mocked E2E added full 1 / 2 / 3-product flows. First run showed all three scenarios reached Checkout and verified their full cart; only a downstream aggregate assertion still expected the old three Cart Add POSTs. That assertion was corrected to account for the three new successful fixtures.
+- Version bumped to 0.1.19 for the runtime change. No live shop request, order submission, or payment request was performed.
+- Security follow-up remains user action: clear the official shop cart and establish a new Cart / Checkout session; ask GitHub Support to purge the cached/orphan raw export without including token values.

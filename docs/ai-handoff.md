@@ -1,3 +1,14 @@
+## Current status — 2026-12-18 P0-G
+
+- Latest work is PR #384, branch `fix/p0-g-storage-transition-prefetch`, based on main `cdacd08dcc1ce8bda6d607dd7fe7ad4b461a42f9`.
+- P0-G fixes the storage-first race by preserving only fresh, exact selected-candidate Product JSON prefetches while Background's `adding-to-cart` session is written before `START_BATCH_PURCHASE` is delivered. It does not relax the empty-Cart gate, latest Product JSON / exact Variant ID / available=true checks, uncertainty lock, single Cart Add POST, or full Cart read-back.
+- Deterministic tests cover storage-first / message-first and 1 / 2 / 3 candidates plus ownership/session/Handle/freshness rejection.
+- Chromium mock E2E now exercises 1 / 2 / 3 product purchase flows and asserts one Cart Add POST per flow, exact Variant IDs, full Cart read-back, and zero order/payment submissions. First run confirmed all three flows pass; an aggregate count assertion was then updated.
+- Extension version is 0.1.19. Final CI on the latest PR head is required before merge. No live store access has been performed.
+- User action remains for security: empty the official shop's existing cart, establish a new Cart / Checkout session (do not reuse the old Checkout URL), and contact GitHub Support about purging cached/orphan raw files without sending token values.
+
+---
+
 # Current handoff — 2026-12-18 Chrome実機ログ監査（v0.1.18）
 
 ## Source of truth

@@ -1184,9 +1184,29 @@
         else monitorConfigurationChanged = true;
       }
     }
-    // 購入中のセッション進行更新は監視世代の変更ではない。
-    // 監視設定の変更・監視所有権喪失は引き続き読み取り通信を無効化する。
-    if (monitorConfigurationChanged || (purchaseSessionChanged && !purchaseBusy)) invalidateMonitorRequests();
+    // Background writes adding-to-cart before START_BATCH_PURCHASE is delivered.
+    // Preserve only fresh post-detection GETs authorized by that exact batch session;
+    // all unrelated prefetches and monitor requests are still invalidated.
+    if (monitorConfigurationChanged || (purchaseSessionChanged && !purchaseBusy)) {
+      const session = changes.purchaseSession?.newValue || null;
+      const preservePostDetectionProductJsonByHandle =
+        purchaseSessionChanged && session?.status === "adding-to-cart"
+          ? globalThis.MellojoyPurchasePreflightHandoffUtils.selectAuthorizedStorageTransitionPrefetches(
+            postDetectionProductJsonByHandle, session,
+            rawUrl => parseOfficialProductHandle(rawUrl, "https://www.mellojoyjapan.com"),
+            {
+              isOwner: monitorControl.isOwner(),
+              enabled: monitorControl.getState().enabled === true,
+              origin: location.origin,
+              pathname: location.pathname,
+              now: Date.now(),
+              freshnessWindowMs: INVENTORY_FRESHNESS_WINDOW_MS,
+              officialOrigin: "https://www.mellojoyjapan.com"
+            }
+          )
+          : new Map();
+      invalidateMonitorRequests({ preservePostDetectionProductJsonByHandle });
+    }
     scheduleScan(true);
   });
   if (/\/cart(?:\/|$)/.test(location.pathname) && location.origin === "https://www.mellojoyjapan.com") {

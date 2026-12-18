@@ -27,6 +27,8 @@ let variantMismatchCartReadCount = 0;
 const a035Handle = "mellojoy-メロージョイ-ミニランド-a035-開封後のキャンセルができません-ブラインドボックスのおもちゃ-12歳以上対象";
 const a035OfficialTitle = "Mellojoy - もちもちもち - メロージョイ ミニランド【A035】【 開封後のキャンセルができません】【ブラインドボックスのおもちゃ】";
 const cartAddPayloads = [];
+const batchFixtureProductsByHandle = new Map();
+const batchFixtureProductsByVariantId = new Map();
 let cartSnapshot = [];
 let cartScenario = "valid";
 const fixtureHtml = `<!doctype html>
@@ -212,6 +214,17 @@ try {
         })}</script></head><body><h1>${title}</h1></body></html>`;
       return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html });
     }
+    if (requestUrl.pathname.startsWith("/products/e2e-batch-") &&
+        requestUrl.pathname.endsWith(".js") && route.request().method() === "GET") {
+      const handle = decodeURIComponent(requestUrl.pathname.slice("/products/".length, -".js".length));
+      const product = batchFixtureProductsByHandle.get(handle);
+      if (product) {
+        productJsonRequestCount += 1;
+        return route.fulfill({
+          status: 200, contentType: "application/json", body: JSON.stringify(product)
+        });
+      }
+    }
     if (requestUrl.pathname === "/products/e2e-initial-product.js" && route.request().method() === "GET") {
       productJsonRequestCount += 1;
       return route.fulfill({
@@ -231,7 +244,16 @@ try {
       const payload = route.request().postDataJSON();
       cartAddPayloads.push(payload);
       cartSnapshot = (Array.isArray(payload?.items) ? payload.items : []).map(item => {
+        const batchProduct = batchFixtureProductsByVariantId.get(Number(item.id));
         const isA035 = Number(item.id) === 49705257763056;
+        if (batchProduct) return {
+          sku: batchProduct.code,
+          product_title: batchProduct.title,
+          title: batchProduct.variantTitle,
+          variant_title: batchProduct.variantTitle,
+          variant_id: Number(item.id),
+          quantity: Number(item.quantity)
+        };
         return {
           sku: isA035 ? "A035" : "Z999-1",
           product_title: isA035 ? a035OfficialTitle : "Mellojoy - E2E Cart Product 【Z999-1】",
@@ -510,6 +532,93 @@ try {
     "The successful batch flow must verify /cart.js in the active tab without loading the /cart document");
   const cartVerifiedCandidate = { ...expectedCandidate, variantId: 700001 };
 
+  // Exercise the complete mocked purchase flow with 1, 2, and 3 selected products.
+  // Each scenario starts with an empty cart, resolves every Product JSON, sends one
+  // Cart Add POST, verifies the full cart, and stops at the Checkout page.
+  for (const count of [1, 2, 3]) {
+    await page.goto("https://www.mellojoyjapan.com/", { waitUntil: "domcontentloaded" });
+    // domcontentloaded can precede Content Script injection after a Checkout→home
+    // navigation. Wait for the MAIN-world bridge before sending the batch message.
+    await page.waitForFunction(() => window.__mellojoyPageStateBridgeLoaded === true, null, { timeout: 10000 });
+    cartSnapshot = [];
+    cartScenario = "valid";
+    batchFixtureProductsByHandle.clear();
+    batchFixtureProductsByVariantId.clear();
+
+    const startedAt = Date.now();
+    const sessionId = `e2e-batch-${count}-${startedAt}`;
+    const batchCandidates = Array.from({ length: count }, (_, index) => {
+      const code = `Z998-${index + 1}`;
+      const handle = `e2e-batch-${count}-${index + 1}`;
+      const variantId = 710000 + count * 10 + index;
+      const title = `Mellojoy - E2E Batch ${count} Product ${index + 1} 【${code}】`;
+      const url = `https://www.mellojoyjapan.com/products/${handle}`;
+      const candidate = {
+        code, name: `E2E Batch ${count} Product ${index + 1}`,
+        variantName: "Default", variantId: null, sku: code,
+        url, productUrl: url, registeredProductUrl: url,
+        status: "未確認", inventoryDetectedAt: startedAt - 10
+      };
+      batchFixtureProductsByHandle.set(handle, {
+        id: variantId, handle, title, available: true,
+        variants: [{ id: variantId, sku: code, title: "Default", available: true }]
+      });
+      batchFixtureProductsByVariantId.set(variantId, {
+        code, title, variantTitle: "Default"
+      });
+      return candidate;
+    });
+    const batchSession = {
+      sessionId, status: "adding-to-cart", mode: "batch",
+      code: batchCandidates[0].code, batchCandidates,
+      batchSize: count, tabId, startedAt,
+      sourceUrl: "https://www.mellojoyjapan.com/",
+      cartAddAttempted: false
+    };
+    await popup.evaluate(({ batchSession, batchCandidates }) => new Promise(resolve => {
+      chrome.storage.local.set({
+        purchaseSession: batchSession,
+        candidates: batchCandidates,
+        variantMappings: {}
+      }, resolve);
+    }), { batchSession, batchCandidates });
+
+    const postsBefore = cartPostCount;
+    const jsonBefore = productJsonRequestCount;
+    await popup.evaluate(({ tabId, batchCandidates, batchSession }) =>
+      chrome.tabs.sendMessage(tabId, {
+        type: "START_BATCH_PURCHASE",
+        candidates: batchCandidates,
+        sessionStartedAt: batchSession.startedAt,
+        sessionId: batchSession.sessionId,
+        purchaseSession: batchSession,
+        detectionTiming: { detectionObservedAt: batchSession.startedAt - 10 }
+      }), { tabId, batchCandidates, batchSession });
+
+    await page.waitForURL("**/checkout", { timeout: 10000 });
+    await popup.waitForFunction(async sessionId => {
+      const state = await new Promise(resolve => chrome.storage.local.get("purchaseSession", resolve));
+      return state.purchaseSession?.sessionId === sessionId &&
+        state.purchaseSession?.status === "checkout-ready";
+    }, sessionId, { timeout: 10000 });
+
+    const batchPayload = cartAddPayloads.at(-1);
+    assert.equal(cartPostCount, postsBefore + 1, `${count}-product flow must issue exactly one Cart Add POST`);
+    assert.equal(productJsonRequestCount - jsonBefore, count,
+      `${count}-product flow must fetch one latest Product JSON per selected product`);
+    assert.equal(batchPayload?.items?.length, count, `${count}-product flow must add every selected Variant`);
+    assert.ok(batchPayload.items.every(item => item.quantity === 1),
+      `${count}-product flow must keep every Cart Add quantity at one`);
+    assert.deepEqual(batchPayload.items.map(item => Number(item.id)).sort(),
+      batchCandidates.map((_, index) => 710000 + count * 10 + index).sort(),
+      `${count}-product flow must add only the exact resolved Variant IDs`);
+    assert.deepEqual(cartSnapshot.map(item => Number(item.variant_id)).sort(),
+      batchPayload.items.map(item => Number(item.id)).sort(),
+      `${count}-product flow must verify the complete Cart read-back`);
+    assert.equal(orderSubmissionCount, 0, "Batch E2E must never submit an order or payment");
+    console.log(`Mock E2E ${count}-product batch: PASS`);
+  }
+
   // Use a fresh tab for A035 so the previous checkout scenario cannot leak delayed
   // navigation/cart messages or sessionStorage identity into the A035 regression.
   await page.close();
@@ -751,7 +860,7 @@ try {
     "A mismatched variant ID must stop the purchase flow");
   assert.equal(mismatchState.purchaseSession.cartVerifiedAt, undefined,
     "A mismatched Variant ID must never receive a cart-verified timestamp");
-  assert.equal(cartPostCount, 3, "Only the initial, A035 verified, and queue-error fixtures may issue one cart-add POST each");
+  assert.equal(cartPostCount, 6, "The initial, 1/2/3-product, A035 verified, and queue-error fixtures must each issue exactly one cart-add POST");
 
   // Re-enter the cart route on the original tab; the isolated mismatch fixture must not
   // leave this tab's route state implicit for the duplicate-navigation scenario.
