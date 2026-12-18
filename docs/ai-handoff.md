@@ -1,6 +1,6 @@
 ## Current status — 2026-12-18 main v0.1.23 / PR #396
 
-- Current main: `004040dbf7a675f2f5cb17484446e78a1b61de62`. PR #396 is merged; the stale-base PR #357 is closed as superseded.
+- PR #396 merge commit: `004040dbf7a675f2f5cb17484446e78a1b61de62`. The catalog release is merged into main; the stale-base PR #357 is closed as superseded.
 - Extension / package / lock version: **0.1.23**. Canonical catalog: **123 records (111 leaf candidates + 12 parent/series records)**. All 123 `enabledForPurchase` flags are OFF.
 - PR #396 adds nine catalog records: Z001-10 / 12 / 13 / 14 / 15 (large-size mousse), Z072-9 (sea-salt soufflé), and Z085 parent + Z085-1 / Z085-2. These are eight new leaf candidates plus one Z085 parent.
 - Evidence source: saved Japanese official Product JSON snapshot `mellojoy-product-json-snapshots-2026-12-15.json`, exportedAt `2026-12-15T03:08:41.697Z`. All 11 Product JSON entries were compared with the canonical catalog. The new mappings are:
