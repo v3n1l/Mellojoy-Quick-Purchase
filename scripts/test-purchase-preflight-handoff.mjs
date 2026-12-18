@@ -156,4 +156,25 @@ const abortedFailure = {
 };
 assert.equal(handoff.canHandoff(abortedFailure, 900, 1500, 5000), false);
 
+
+const batchPreflightSource = fs.readFileSync(new URL("../extension/batch-purchase-preflight-utils.js", import.meta.url), "utf8");
+const successfulPrefetch = {
+  ok: true,
+  requestStartedAt: 1000,
+  fetchedAt: 1400,
+  product: { handle: "a040", variants: [{ id: 123, available: true }] }
+};
+assert.equal(typeof handoff.isPostDetectionSuccessUsable, "function",
+  "post-detection successful JSON reuse has an explicit timestamp guard");
+assert.equal(handoff.isPostDetectionSuccessUsable(successfulPrefetch, 900, 7000), true,
+  "a successful Product JSON fetched after detection remains reusable after the former 5-second expiry");
+assert.equal(handoff.isPostDetectionSuccessUsable(successfulPrefetch, 1450, 7000), false,
+  "a successful Product JSON fetched before inventory detection is never reusable");
+assert.equal(handoff.isPostDetectionSuccessUsable({ ...successfulPrefetch, fetchedAt: 7001 }, 900, 7000), false,
+  "a future-dated Product JSON result is never reusable");
+assert.ok(batchPreflightSource.includes("MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable"),
+  "batch purchase preflight must use the tested success-result guard");
+assert.ok(/failureFresh[\\s\\S]*now - failedAt <= INVENTORY_FRESHNESS_WINDOW_MS/.test(batchPreflightSource),
+  "failed prefetch results retain the bounded fallback freshness window");
+
 console.log("Post-detection Product JSON handoff guards: PASS");
