@@ -46,6 +46,7 @@ Mellojoy日本公式ショップ向けの商品出現検知・購入手続き補
 - GitHub Actionsのcheckout credentials永続化を無効化し、Playwright cache keyを依存バージョン1.66.0へ同期。
 - CodeQL JavaScript/TypeScript、npm audit（high threshold）、週次DependabotをCIへ追加。Validate / Chromium E2E / Package Extension / Windows E2E / CodeQLはmain反映後も成功。
 - 2026-12-17の実機ログ監査で特定したP0-D（検知後Product JSON handoffのセッション遷移競合）、P0-E（公開直後404の限定再取得・候補別失敗分離）、P0-F（Cart Add前の後続優先候補再評価）はmainへ統合済み。
+- 2026-12-18のChrome実測でP0-G（session transition中のprefetch AbortError）を再調査項目として追加。empty-Cart検出による停止は正常な安全動作で、Cart Addは0回。詳細とP0-H / P1-A〜C / P2-Aは統合ロードマップを参照。
 - Product JSON 404の再試行を購入経路の2回（初回＋350ms後の1回）に限定し、既存の公式商品ページHTML fallbackを維持。A035 mock E2EでHTML fallback・厳格照合・Cart Add一回を検証。
 - 商品コード・公式Handle・商品名・登録Variant ID・最新Product JSON・選択Variantのavailable=true、空Cart baseline、Cart Add一回、Cart全体read-backの安全条件は維持している。
 - main CIではValidate / Chromium E2E / Package ExtensionとWindows Chrome for Testing E2Eを確認済み。Official Product JSON auditは条件によりskipされており、実サイトでの効果確認とは別。
