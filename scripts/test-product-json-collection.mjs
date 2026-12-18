@@ -170,4 +170,18 @@ assert.deepEqual({ ...unresolvedAudit.unresolvedReasonCounts }, {
 assert.deepEqual(Array.from(unresolvedAudit.unresolvedDetails, item => item.code), ["A040","A041","A042"],
   "未解決商品ごとのコードと理由を保持し、カタログやVariant IDを推測変更しない");
 assert.equal(unresolvedAudit.complete, false, "未解決が1件でも残る場合は収集完了にしない");
-console.log("Product JSON collection audit, unresolved reason breakdown, global completion gate and strict Variant ID mismatch tests passed.");
+const handleMismatchAudit = api.auditCatalog(
+  [{ code:"A043", name:"商品A", officialTitle:"Official A043", productUrl:"https://www.mellojoyjapan.com/products/expected-a043" }],
+  [{ handle:"wrong-a043", title:"Official A043", variants:[{ id:430, sku:"A043", title:"Default Title", available:true }] }]
+);
+assert.equal(handleMismatchAudit.results[0].variantReasonCode, "handle-mismatch",
+  "登録済み公式Handleと異なるProduct JSON候補はHandle不一致として分類する");
+const unknownAvailabilityAudit = api.auditCatalog(
+  [{ code:"A044", name:"商品B", officialTitle:"Official A044", variantId:440,
+     productUrl:"https://www.mellojoyjapan.com/products/official-a044" }],
+  [{ handle:"official-a044", title:"Official A044",
+     variants:[{ id:440, sku:"A044", title:"Default Title" }] }]
+);
+assert.equal(unknownAvailabilityAudit.results[0].variantReasonCode, "availability-unknown",
+  "Variantのavailableがbooleanで観測できない場合は在庫不明として分類する");
+console.log("Product JSON collection audit, unresolved reason breakdown, handle mismatch, availability unknown, global completion gate and strict Variant ID mismatch tests passed.");

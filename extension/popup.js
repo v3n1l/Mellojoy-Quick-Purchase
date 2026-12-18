@@ -286,7 +286,8 @@ async function refreshPopup() {
     "product-code-unconfirmed": "商品コード未確認", "missing-variants": "Variant情報なし",
     "variant-id-required": "Variant ID要確認", "multiple-sku-matches": "SKU重複",
     "no-audit-result": "監査結果なし", "identity-incomplete": "識別情報不足",
-    "snapshot-stale": "snapshot期限切れ"
+    "snapshot-stale": "snapshot期限切れ", "handle-mismatch": "Handle不一致",
+    "availability-unknown": "在庫情報不明"
   };
   const unresolvedReasonText = Object.entries(collectionStatus.globalUnresolvedReasonCounts || {})
     .map(([reason, count]) => (unresolvedReasonLabels[reason] || reason) + " " + count + "件")
