@@ -656,7 +656,7 @@ assert.ok(domMutationObserverScript.includes("function isRelevantMutation(record
   contentScript.includes("MellojoyDomMutationObserver.observe"),
   "商品カード・商品フォームに関係するDOM変化だけを独立Observerで検知すること");
 assert.ok(contentScript.includes("monitorControl.startPolling") && contentScript.includes("pollOfficialPage();") &&
-  monitorControlUtils.includes("if (owner) tick();") && monitorControlUtils.includes(": 1000;"),
+  monitorControlUtils.includes("Promise.resolve(result).catch(() => {}).finally") && monitorControlUtils.includes("Math.max(0, intervalMs - elapsedMs)") && monitorControlUtils.includes(": 1000;"),
   "所有タブ限定の1秒タイマーからトップページHTMLの定期確認を行うこと");
 assert.ok(popupScript.includes("HTMLを毎秒確認") && popupScript.includes("商品一覧HTMLも約1秒間隔で取得し、トップページの検知・購入判定に使います"), "ポップアップの監視・検知説明が実装と一致すること");
 assert.ok(!popupScript.includes("5秒間隔で再確認"), "古い5秒間隔の説明が残っていないこと");
