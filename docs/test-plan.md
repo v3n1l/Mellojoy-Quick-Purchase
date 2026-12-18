@@ -153,7 +153,9 @@ GitHub Actionsで次を実行する。
 ### 監視窓終了後の境界
 
 - 11:55〜12:10の範囲で商品DOM検知・トップ / 一覧HTMLの定期poll・新規候補dispatchを行う。
-- 12:10以降は新しい商品検知・定期pollを停止する。
+- 12:10以降は新規商品検知・情報収集の新規開始を停止する。開始済み購入セッションはこの時間制限で中断しない。
+- Checkout到達後はcheckout-progressの状態監視・結果判定を継続し、Checkout準備完了だけで結果確定と扱わない。
+- 新商品情報収集の完了・中断が発生しても、購入セッションとCheckout結果監視が維持されることを確認する。
 - すでにCheckoutへ進んだセッションのqueue / readiness / navigation trace / 手動結果記録は、Checkout専用 `checkout-progress.js` とBackground traceで独立して追跡する。
 - Checkout後の状態をDOM商品検知の `isMonitoringActive` gateへ追加して監視窓を延長しない。
 
