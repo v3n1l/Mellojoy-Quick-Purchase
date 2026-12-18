@@ -2406,6 +2406,7 @@ PR: [#396](https://github.com/v3n1l/Mellojoy-Quick-Purchase/pull/396)
 
 ### 保存済み公式Product JSONから確認した内容
 - Source: `mellojoy-product-json-snapshots-2026-12-15.json`、exportedAt `2026-12-15T03:08:41.697Z`。11 Product JSON entriesを現行catalogと照合。実サイトへの新規requestは行っていない。
+- 既存catalogに一致したコードはZ095-1/2、D002、Z089-1/2、A036、Z078-1/2/3、Z087-1/2、A041。すべて既存のVariant ID / Handle / officialTitleと照合し、statusを含め既存レコードは一切変更していない。A041は保護対象のまま。
 - Z001 large-size mousse Handle / Product titleを確認し、Z001-10=51268935155952、Z001-12=51332797595888、Z001-13=51268935188720、Z001-14=51268935221488、Z001-15=51332796514544を登録。
 - Z072-9「メロジョイシーソルトスフレ」の正式タイトル・Handle・単一Variant ID 50481458151664を確認。Z072-8「メロジョイ贅沢スフレ いちご」とは別商品として扱う。
 - Z085「プリンクリームわん」の親Handle / Product title、Z085-1「ミルクソルト」=51398893568240、Z085-2「キャラメルオリジナル」=51398893601008を確認。旧Draft PR #357を閉じ、最新main基準のPR #396へ集約。
