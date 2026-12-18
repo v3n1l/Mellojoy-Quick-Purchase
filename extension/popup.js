@@ -237,7 +237,7 @@ function renderPurchaseProgress(candidates, slots, session, testRun) {
 
 async function refreshPopup() {
   await ensureSeedCatalog();
-  const state = await chrome.storage.local.get(["enabled", "dailyConfirmedDate", "status", "candidates", "discoveredProducts", "discoveryKeywords", "purchaseSession", "prioritySlots", "communicationLogs", "performanceMetrics", "criticalPerformanceMetrics", "performanceMetricsBytes", "criticalPerformanceMetricsBytes", "performanceMetricsSchemaVersion", "performanceMetricsDate", "imageLibrary", "productSeries", "detectionOnlyMode", "detectionTestRuns", "productJsonSnapshots", "productJsonCollectionStatus", "productJsonCatalogAudit", "productPageHtmlComparison", "productPageHtmlSnapshots", "discordWebhookUrl", "discordNotificationPreferences", "cartAddAttemptLock"]);
+  const state = await chrome.storage.local.get(["enabled", "dailyConfirmedDate", "status", "candidates", "discoveredProducts", "discoveryKeywords", "purchaseSession", "prioritySlots", "communicationLogs", "performanceMetrics", "criticalPerformanceMetrics", "performanceMetricsBytes", "criticalPerformanceMetricsBytes", "performanceMetricsSchemaVersion", "performanceMetricsDate", "imageLibrary", "productSeries", "detectionOnlyMode", "detectionTestRuns", "productJsonSnapshots", "productJsonCollectionStatus", "productJsonCatalogAudit", "productPageHtmlComparison", "productPageHtmlSnapshots", "discordWebhookUrl", "discordNotificationPreferences", "cartAddAttemptLock", "cartPreflightCheck"]);
   const metricDay = MellojoyDailyMetricResetUtils.ensureCurrentDay(state);
   if (metricDay.changed) await chrome.storage.local.set(metricDay.values);
   Object.assign(state, metricDay.values);
@@ -320,6 +320,11 @@ async function refreshPopup() {
     : "HTML代替取得データはまだありません。.js取得に失敗した商品があれば、通常ページHTMLの取得結果をここに保存します。";
   $("#exportProductPageHtmlComparison").disabled = !htmlComparison;
   $("#exportProductJsonAudit").disabled = !audit?.results?.length;
+  const cartPreflightView=MellojoyCartPreflightUiUtils.describe(state.cartPreflightCheck);
+  const cartPreflightStatus=$("#cartPreflightStatus");cartPreflightStatus.textContent=cartPreflightView.text;
+  cartPreflightStatus.classList.toggle("cart-preflight-status-success",cartPreflightView.tone==="success");
+  cartPreflightStatus.classList.toggle("cart-preflight-status-warning",cartPreflightView.tone==="warning");
+  $("#checkCartPreflight").disabled=Boolean(state.enabled)||(state.purchaseSession&&state.purchaseSession.status!=="idle");
   const session = state.purchaseSession || { status: "idle" };
   displayedPurchaseSessionIdentity = {
     sessionId: String(session.sessionId || ""),
@@ -696,10 +701,22 @@ $("#toggleDetectionTest").addEventListener("click", async () => {
   await refreshPopup();
 });
 
+$("#checkCartPreflight").addEventListener("click",async()=>{
+ const button=$("#checkCartPreflight"),status=$("#cartPreflightStatus");button.disabled=true;status.textContent="公式カートを読み取り中…";
+ try{const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab?.id||typeof tab.url!=="string"||new URL(tab.url).origin!=="https://www.mellojoyjapan.com")throw new Error("公式ショップのトップまたはカートを開き、そのタブを選択してください。");
+ const r=await chrome.tabs.sendMessage(tab.id,{type:"CHECK_CART_PREFLIGHT"});if(!r?.ok)throw new Error(r?.reason||"公式カートの状態を確認できませんでした。");
+ await chrome.storage.local.set({cartPreflightCheck:{status:r.status,itemCount:Number.isInteger(r.itemCount)?r.itemCount:null,checkedAt:Number(r.checkedAt)||Date.now()}});
+ }catch(e){await chrome.storage.local.set({cartPreflightCheck:{status:"error",checkedAt:Date.now(),reason:String(e?.message||"公式カートの状態を確認できませんでした。").slice(0,180)}});}
+ finally{button.disabled=false;await refreshPopup();}
+});
 $("#toggleMonitor").addEventListener("click", async () => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const { enabled, dailyConfirmedDate } = await chrome.storage.local.get(["enabled", "dailyConfirmedDate"]);
-  const type = enabled && dailyConfirmedDate === today ? "CANCEL_DAILY_RUN" : "CONFIRM_DAILY_RUN";
+  const {enabled,dailyConfirmedDate,cartPreflightCheck,purchaseSession}=await chrome.storage.local.get(["enabled","dailyConfirmedDate","cartPreflightCheck","purchaseSession"]);
+  const type=enabled&&dailyConfirmedDate===today?"CANCEL_DAILY_RUN":"CONFIRM_DAILY_RUN";
+  if(type==="CONFIRM_DAILY_RUN"){
+    if((purchaseSession?.status||"idle")!=="idle"){alert("購入処理が待機状態ではないため、監視を起動できません。現在の購入状態を確認してください。");return;}
+    if(!MellojoyCartPreflightUiUtils.isFreshEmptyCheck(cartPreflightCheck)){alert("発売前のカート確認が必要です。公式ショップのトップまたはカートを開き、「公式カートが空か確認する」を実行してください。確認結果は10分間有効です。");return;}
+  }
   const result = await chrome.runtime.sendMessage({ type });
   if (!result?.ok) alert(result?.reason || "本日の起動設定を変更できませんでした。");
   await refreshPopup();
