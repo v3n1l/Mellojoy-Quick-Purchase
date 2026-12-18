@@ -537,6 +537,9 @@ try {
   // Cart Add POST, verifies the full cart, and stops at the Checkout page.
   for (const count of [1, 2, 3]) {
     await page.goto("https://www.mellojoyjapan.com/", { waitUntil: "domcontentloaded" });
+    // domcontentloaded can precede Content Script injection after a Checkout→home
+    // navigation. Wait for the MAIN-world bridge before sending the batch message.
+    await page.waitForFunction(() => window.__mellojoyPageStateBridgeLoaded === true, null, { timeout: 10000 });
     cartSnapshot = [];
     cartScenario = "valid";
     batchFixtureProductsByHandle.clear();
