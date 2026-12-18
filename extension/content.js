@@ -1079,6 +1079,26 @@
         sendResponse?.({ok:true,status:cart.item_count===0?"empty":"non-empty",itemCount:cart.item_count,checkedAt:Date.now()});
       }catch(error){sendResponse?.({ok:false,reason:error?.name==="AbortError"?"Cart確認がタイムアウトしました。":String(error?.message||"Cart確認に失敗しました。").slice(0,180)});}finally{clearTimeout(timeout);}})();return true;
     }
+    if(message?.type==="CLEAR_CART_PREFLIGHT"){
+      if(sender?.id!==chrome.runtime.id||location.origin!=="https://www.mellojoyjapan.com"||!["/","/cart","/cart/"].includes(location.pathname)||purchaseBusy){sendResponse?.({ok:false,reason:"公式ショップのトップまたはカートで、購入処理が待機中の状態にしてから操作してください。"});return false;}
+      (async()=>{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),5000);try{
+        const readCart=async()=>{
+          const response=await fetch(shopifyAjaxPath("cart.js"),{method:"GET",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+          if(!response.ok||new URL(response.url).origin!==location.origin)throw new Error("公式Cartの状態を確認できませんでした（HTTP "+response.status+"）。");
+          const cart=await response.json();if(!MellojoyCartPreflightUiUtils.isValidCartSnapshot(cart))throw new Error("公式Cartの数量情報が不完全なため、削除可否を判定できません。");
+          return cart;
+        };
+        if(!Number.isInteger(message.expectedItemCount)||message.expectedItemCount<1)throw new Error("削除前のカート件数を確認できません。公式カートを再確認してください。");
+        const before=await readCart();
+        if(before.item_count===0){sendResponse?.({ok:true,status:"empty",itemCount:0,checkedAt:Date.now()});return;}
+        if(before.item_count!==message.expectedItemCount)throw new Error("確認後にカートの件数が変わりました。削除せず、公式カートを再確認してください。");
+        const response=await fetch(shopifyAjaxPath("cart/clear.js"),{method:"POST",redirect:"error",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+        if(!response.ok||response.redirected||new URL(response.url).origin!==location.origin)throw new Error("一括削除の応答を確認できませんでした。削除を再送せず、公式カートを直接確認してください。");
+        const after=await readCart();
+        if(after.item_count!==0){sendResponse?.({ok:false,status:"non-empty",itemCount:after.item_count,reason:"削除後もカートに商品が残っています。公式カートを直接確認してください。"});return;}
+        sendResponse?.({ok:true,status:"empty",itemCount:0,checkedAt:Date.now()});
+      }catch(error){sendResponse?.({ok:false,reason:error?.name==="AbortError"?"カート削除または再確認がタイムアウトしました。削除を再送せず、公式カートを直接確認してください。":String(error?.message||"カート削除の結果を確認できませんでした。削除を再送せず、公式カートを直接確認してください。").slice(0,220)});}finally{clearTimeout(timeout);}})();return true;
+    }
     if (message?.type === "CANCEL_PURCHASE") {
       sendResponse?.({ ok: cancelActiveBatchPurchase(message) });
       return true;

@@ -1,0 +1,24 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const popup=fs.readFileSync("extension/popup.js","utf8");
+const html=fs.readFileSync("extension/popup.html","utf8");
+const content=fs.readFileSync("extension/content.js","utf8");
+const clearStart=content.indexOf('message?.type==="CLEAR_CART_PREFLIGHT"');
+const clearEnd=content.indexOf('message?.type === "CANCEL_PURCHASE"',clearStart);
+assert.ok(clearStart>=0&&clearEnd>clearStart,"explicit clear message handler must exist before other purchase controls");
+const clearHandler=content.slice(clearStart,clearEnd);
+assert.ok(popup.includes('runCartPreflight({silent:true})'),"opening the extension popup must trigger a silent read-only Cart check");
+assert.ok(popup.includes('type:"CHECK_CART_PREFLIGHT"'),"automatic check must use the existing read-only check message");
+assert.ok(html.includes('id="clearCartPreflight"')&&html.includes("公式カートを空にして再確認"),"the explicit clear action must be visible in the popup UI");
+assert.ok(popup.includes("if(!confirm(")&&popup.includes("元に戻せません"),"clearing must require an explicit destructive-action confirmation");
+assert.ok(popup.includes('type:"CLEAR_CART_PREFLIGHT"'),"the explicit action must send a dedicated clear message");
+assert.ok(clearHandler.includes('shopifyAjaxPath("cart.js")')&&clearHandler.includes('shopifyAjaxPath("cart/clear.js")'),"clear must read the official Cart before and after the clear request");
+assert.equal((clearHandler.match(/method:"POST"/g)||[]).length,1,"clear action must issue at most one Cart clear POST");
+assert.ok(clearHandler.includes('method:"POST",redirect:"error"')&&clearHandler.includes("response.redirected"),"clear POST must reject redirects");
+assert.ok(clearHandler.includes("const after=await readCart()")&&clearHandler.includes("after.item_count!==0"),"a successful empty state requires a fresh Cart read-back");
+assert.ok(clearHandler.includes("message.expectedItemCount")&&clearHandler.includes("before.item_count!==message.expectedItemCount")&&popup.includes("expectedItemCount:count"),"clear must be blocked if Cart quantity changed after the user confirmation");
+assert.ok(clearHandler.includes("purchaseBusy")&&clearHandler.includes('location.origin!=="https://www.mellojoyjapan.com"'),"clear action must be blocked outside the official shop or during purchase work");
+assert.ok(clearHandler.includes("削除を再送せず"),"an uncertain clear result must not be retried automatically");
+assert.ok(!clearHandler.includes("cart/add.js"),"preflight clear must not call Cart Add");
+console.log("Automatic Cart preflight and explicit clear source-safety tests passed.");
