@@ -632,3 +632,12 @@
 
 ## Required report
 For each scenario: exact scenario definition, item count, repetitions, p50/p95/max, sample count, extension-local time, external/network wait, fallback/retry counts, and failures/unknown outcomes. Do not combine unlike fixtures or label synthetic values as live measurements. A 1-second pass claim must specify exactly which scenarios passed.
+
+## Checkout <1s critical-path optimization — 2026-12-18
+
+- Runtime audit identified a controllable fixed wait on the A035 / not-yet-published Product JSON path: both the post-detection prefetch and the batch preflight used four total `.js` attempts for HTTP 404, with a 350ms delay between attempts, before the existing HTML fallback.
+- Do not remove 404 retry entirely: official publication can lag at release time. The dedicated optimization changes both purchase-path call sites to two total attempts (initial + one retry), retaining 350ms backoff and the existing HTML fallback.
+- Synthetic retry-wait ceiling changes from 1,050ms to 350ms (700ms less). This is only the explicit backoff budget; it is not a measured Checkout latency or guarantee.
+- Preserve all purchase gates and the one-shot Cart Add uncertainty lock. Do not modify order/payment behavior.
+- Required CI: Validate, A035 404 HTML fallback Chromium E2E, full Chromium E2E, Package Extension, and Windows Chrome for Testing. Compare the same mocked A035 scenario before/after and keep mock timings separate from future authorized live measurements.
+- Dependency: this runtime PR is stacked on #380 → #379 → #378. Do not merge out of order.
