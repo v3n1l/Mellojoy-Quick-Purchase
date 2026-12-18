@@ -109,7 +109,7 @@
     return result?.ok === true && Number.isFinite(detectedAt) && detectedAt > 0 &&
       Number.isFinite(currentTime) && Number.isFinite(requestStartedAt) &&
       requestStartedAt >= detectedAt && Number.isFinite(fetchedAt) &&
-      fetchedAt >= detectedAt && currentTime >= fetchedAt;
+      fetchedAt >= requestStartedAt && fetchedAt >= detectedAt && currentTime >= fetchedAt;
   }
 
   function canHandoff(entry, inventoryDetectedAt, now = Date.now(), freshnessWindowMs = 5000) {
