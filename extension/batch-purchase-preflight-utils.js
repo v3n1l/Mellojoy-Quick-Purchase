@@ -70,10 +70,8 @@ const loadProductJson = (handle, productCode, inventoryDetectedAt) => {
         const failedAt = Number(earlyResult?.failedAt);
         const requestStartedPerfAt = Number(earlyResult?.requestStartedPerfAt);
         const completedAtPerf = Number(earlyResult?.completedAtPerf);
-        const resultFresh = earlyResult?.ok === true &&
-          Number.isFinite(requestStartedWallAt) && requestStartedWallAt >= detectedAt &&
-          Number.isFinite(fetchedAt) && fetchedAt >= detectedAt &&
-          now >= fetchedAt && now - fetchedAt <= INVENTORY_FRESHNESS_WINDOW_MS;
+        const resultFresh =
+          MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable(earlyResult, detectedAt, now);
         const failureFresh = earlyResult?.ok === false &&
           Number.isFinite(requestStartedWallAt) && requestStartedWallAt >= detectedAt &&
           Number.isFinite(failedAt) && failedAt >= detectedAt &&
