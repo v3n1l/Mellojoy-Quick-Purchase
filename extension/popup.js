@@ -325,6 +325,8 @@ async function refreshPopup() {
   cartPreflightStatus.classList.toggle("cart-preflight-status-success",cartPreflightView.tone==="success");
   cartPreflightStatus.classList.toggle("cart-preflight-status-warning",cartPreflightView.tone==="warning");
   $("#checkCartPreflight").disabled=Boolean(state.enabled)||(state.purchaseSession&&state.purchaseSession.status!=="idle");
+  $("#clearCartPreflight").hidden=state.cartPreflightCheck?.status!=="non-empty";
+  $("#clearCartPreflight").disabled=Boolean(state.enabled)||(state.purchaseSession&&state.purchaseSession.status!=="idle");
   const session = state.purchaseSession || { status: "idle" };
   displayedPurchaseSessionIdentity = {
     sessionId: String(session.sessionId || ""),
@@ -701,13 +703,53 @@ $("#toggleDetectionTest").addEventListener("click", async () => {
   await refreshPopup();
 });
 
-$("#checkCartPreflight").addEventListener("click",async()=>{
+async function runCartPreflight({silent=false}={}) {
  const button=$("#checkCartPreflight"),status=$("#cartPreflightStatus");button.disabled=true;status.textContent="公式カートを読み取り中…";
- try{const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});if(!tab?.id||typeof tab.url!=="string"||new URL(tab.url).origin!=="https://www.mellojoyjapan.com")throw new Error("公式ショップのトップまたはカートを開き、そのタブを選択してください。");
- const r=await chrome.tabs.sendMessage(tab.id,{type:"CHECK_CART_PREFLIGHT"});if(!r?.ok)throw new Error(r?.reason||"公式カートの状態を確認できませんでした。");
- await chrome.storage.local.set({cartPreflightCheck:{status:r.status,itemCount:Number.isInteger(r.itemCount)?r.itemCount:null,checkedAt:Number(r.checkedAt)||Date.now()}});
- }catch(e){await chrome.storage.local.set({cartPreflightCheck:{status:"error",checkedAt:Date.now(),reason:String(e?.message||"公式カートの状態を確認できませんでした。").slice(0,180)}});}
- finally{button.disabled=false;await refreshPopup();}
+ try {
+  const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
+  if(!tab?.id||typeof tab.url!=="string") {
+   if(silent){status.textContent="公式ショップのトップまたはカートを開くと、自動で空か確認します。";return false;}
+   throw new Error("公式ショップのトップまたはカートを開き、そのタブを選択してください。");
+  }
+  const url=new URL(tab.url);
+  if(url.origin!=="https://www.mellojoyjapan.com"||!["/","/cart","/cart/"].includes(url.pathname)) {
+   if(silent){status.textContent="公式ショップのトップまたはカートを開くと、自動で空か確認します。";return false;}
+   throw new Error("公式ショップのトップまたはカートを開き、そのタブを選択してください。");
+  }
+  const r=await chrome.tabs.sendMessage(tab.id,{type:"CHECK_CART_PREFLIGHT"});
+  if(!r?.ok)throw new Error(r?.reason||"公式カートの状態を確認できませんでした。");
+  await chrome.storage.local.set({cartPreflightCheck:{status:r.status,itemCount:Number.isInteger(r.itemCount)?r.itemCount:null,checkedAt:Number(r.checkedAt)||Date.now()}});
+  return true;
+ } catch(e) {
+  await chrome.storage.local.set({cartPreflightCheck:{status:"error",checkedAt:Date.now(),reason:String(e?.message||"公式カートの状態を確認できませんでした。").slice(0,180)}});
+  return false;
+ } finally {
+  button.disabled=false;
+  await refreshPopup();
+ }
+}
+$("#checkCartPreflight").addEventListener("click",()=>runCartPreflight());
+$("#clearCartPreflight").addEventListener("click",async()=>{
+ const button=$("#clearCartPreflight"),status=$("#cartPreflightStatus");
+ const current=await chrome.storage.local.get("cartPreflightCheck");
+ if(current.cartPreflightCheck?.status!=="non-empty"){await runCartPreflight();return;}
+ const count=Number.isInteger(current.cartPreflightCheck.itemCount)?current.cartPreflightCheck.itemCount:null;
+ const detail=count===null?"カート内の商品":"カート内の"+count+"点の商品";
+ if(!confirm("公式カート内の"+detail+"をすべて削除します。\n\n通常のお買い物の商品も削除され、元に戻せません。削除してよいですか？"))return;
+ button.disabled=true;status.textContent="公式カートを削除し、空になったか再確認しています…";
+ try {
+  const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
+  if(!tab?.id||typeof tab.url!=="string")throw new Error("公式ショップのトップまたはカートを開き、そのタブを選択してください。");
+  const url=new URL(tab.url);
+  if(url.origin!=="https://www.mellojoyjapan.com"||!["/","/cart","/cart/"].includes(url.pathname))throw new Error("公式ショップのトップまたはカートを開き、そのタブを選択してください。");
+  const r=await chrome.tabs.sendMessage(tab.id,{type:"CLEAR_CART_PREFLIGHT"});
+  if(!r?.ok)throw new Error(r?.reason||"削除結果を確認できませんでした。公式カートを直接確認してください。");
+  await chrome.storage.local.set({cartPreflightCheck:{status:r.status,itemCount:Number.isInteger(r.itemCount)?r.itemCount:null,checkedAt:Number(r.checkedAt)||Date.now()}});
+ } catch(e) {
+  await chrome.storage.local.set({cartPreflightCheck:{status:"error",checkedAt:Date.now(),reason:String(e?.message||"削除結果を確認できませんでした。公式カートを直接確認してください。").slice(0,180)}});
+ } finally {
+  button.disabled=false;await refreshPopup();
+ }
 });
 $("#toggleMonitor").addEventListener("click", async () => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -1045,5 +1087,7 @@ for (const [key, selector] of Object.entries(discordNotificationPreferenceInputs
   });
 }
 
+// Popupを開いたとき、公式ショップのトップ／カートがアクティブなら読み取り専用で自動確認する。
+runCartPreflight({silent:true});
+
 // 商品登録は「新しく見つかった商品」の照合・登録フローに集約する。
-refreshPopup();
