@@ -59,3 +59,12 @@ The workflow does not access the Mellojoy store, Product JSON, Cart, Checkout, o
 - Main branch protection is still disabled; owner action remains.
 - GitHub Support eligibility is not guaranteed. GitHub states it assists only where the data is sensitive and the risk cannot be mitigated by revoking/rotating affected credentials. Invalidate any still-live Checkout URL first. A support request should include repository owner/name, affected PR count, and first changed commit IDs from git-filter-repo output; those two exact support-ticket details were not captured by the automated workflow and must not be guessed.
 - Official guidance: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
+
+
+## Additional Support context — 2026-12-18
+
+- The purge workflow log records the old main ref tip as `79d60e60fe64448e04879750a2c7865c5b29e1c6`, the rewritten main tip before the sanitized README commit as `174fdcfa545eb08d87beb22714d9c6588aad61cc`, and the sanitized README commit as `4816b756b5fb73a6aeb9aa268dbc63006d74d100`. These are main ref-tip context values, **not** the first changed commit IDs from git-filter-repo's commit map.
+- The purge workflow log did not capture the first changed commit IDs. Do not guess or relabel the ref tips as first changed commits. If GitHub Support specifically requires those IDs, they must be recovered from an owner-held clone or a retained commit-map file; neither is available in this run.
+- A prior raw HAR direct URL was observed responding after the rewrite. Do not paste the URL or any embedded session data into a ticket. Ask GitHub Support to identify and purge any cached views / internal pull-request refs / orphaned objects associated with `review-upload/` and the 2026-12-17 history rewrite. GitHub Support eligibility is not guaranteed.
+- The official shop's Cart / Checkout session was not invalidated by the history rewrite. Owner must clear the official cart and establish a fresh session; never reuse the old Checkout URL.
+- Main branch protection remains disabled and must be configured by the repository owner in GitHub Settings. Require PRs and the Validate / Chromium E2E / Package Extension / Windows Chrome for Testing / CodeQL checks.

@@ -1,15 +1,20 @@
-## Current status — 2026-12-18 P0-G
+## Current status — 2026-12-18 P1-A / P1-B / P1-C
 
-- P0-G fix is merged to main at `49e46d8bbffdbcff082b9dcb504066f21f23daac` (PR #384). Extension version: 0.1.19.
-- P0-G fixes the storage-first race by preserving only fresh, exact selected-candidate Product JSON prefetches while Background's `adding-to-cart` session is written before `START_BATCH_PURCHASE` is delivered. It does not relax the empty-Cart gate, latest Product JSON / exact Variant ID / available=true checks, uncertainty lock, single Cart Add POST, or full Cart read-back.
-- Deterministic tests cover storage-first / message-first and 1 / 2 / 3 candidates plus ownership/session/Handle/freshness rejection.
-- Chromium mock E2E now exercises 1 / 2 / 3 product purchase flows and asserts one Cart Add POST per flow, exact Variant IDs, full Cart read-back, and zero order/payment submissions. First run confirmed all three flows pass; an aggregate count assertion was then updated.
-- Final PR-head CI passed: Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing. Chromium confirmed 1 / 2 / 3-product mock flows. Official Product JSON audit was skipped by workflow policy. No live store access has been performed.
-- User action remains for security: empty the official shop's existing cart, establish a new Cart / Checkout session (do not reuse the old Checkout URL), and contact GitHub Support about purging cached/orphan raw files without sending token values.
+- Current branch before this release-metadata PR: main `264997f56ba63dd8560b3fd753a2ed2f11f114d5`; PRs #384 / #385 / #386 / #387 are merged. Extension/package version is updated to 0.1.20 in this PR.
+- P0-G (#384): storage-first Product JSON prefetch race fixed; deterministic tests and 1/2/3-product Chromium mock E2E passed. Live prefetch reuse / handoff / AbortError validation remains pending.
+- P1-A (#385): fixed-interval polling replaced with a non-overlapping completion-aware one-shot scheduler. It schedules the next tick after async work completes, subtracting the elapsed time from the 1,000ms start-to-start target. PR and main CI passed, including Windows Chrome for Testing. Real-site cadence improvement remains unmeasured.
+- P1-B (#386): JSON-encoded detection signatures and per-dispatch reason telemetry added (new item / forced / changed fields). Existing dispatch decisions remain unchanged until real logs show which fields are genuinely volatile. PR-head Validate / Chromium E2E / Package Extension / CodeQL / Windows E2E passed.
+- P1-C (#387): global Product JSON collection audit now records bounded unresolved details and reason counts, and Popup shows reason counts. Handle mismatch, Variant ID mismatch, missing Product JSON, multiple candidates, stale snapshot, and unknown availability are distinguishable. PR-head Validate / Chromium E2E / Package Extension / CodeQL / Windows E2E passed. Official Product JSON audit skipped by workflow policy.
+- Catalog static coverage: 103 leaf candidates; 35 have URL + Variant ID + officialTitle recorded, 4 partial, 64 missing all three, and 13 children lack a parent record. This is field presence only, not a fresh official Product JSON or inventory audit. Purchase flags remain OFF and no catalog ID was inferred.
+- P0-H remains incomplete: add a pre-release empty-Cart check/warning UI while preserving the final empty-Cart gate.
+- Next explicit release-window measurement: P0-G prefetch reuse/handoff/abort, P1-A scheduler/fetch/start gaps, P1-B dispatch reason counts, P1-C unresolved reason list, and same-session detection→Checkout p50/p95/max. No real-site requests outside the user-approved window; no order/payment submission.
+- Security: raw exports were removed from all advertised branch/tag history (393 branches, 0 tags, 4,293 reachable commits), but a prior raw HAR direct URL still responded after the rewrite. GitHub Support cache/orphan purge remains outstanding; official shop cart/session rotation remains user action; main branch protection remains Owner action.
+- Do not upload raw HAR / Full Backup / Checkout URLs / tokens to the public repository. No order confirmation or payment automation.
+
 
 ---
 
-# Current handoff — 2026-12-18 Chrome実機ログ監査（v0.1.18）
+# Historical handoff snapshot — 2026-12-18 Chrome実機ログ監査（v0.1.18）
 
 ## Source of truth
 - Repository: v3n1l/Mellojoy-Quick-Purchase

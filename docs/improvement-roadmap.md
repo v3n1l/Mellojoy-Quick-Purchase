@@ -3,22 +3,24 @@
 更新日: 2026-12-18  
 正本: このファイルを唯一の実装優先順位・進行管理の正本とする。個別監査レポートや日付付き監査資料は証拠・履歴として参照し、現在状態は本書冒頭と `docs/ai-handoff.md` を優先する。
 
-## 2026-12-18 現在状態 — main v0.1.18
+## 2026-12-18 現在状態 — main v0.1.20
 
-- 本更新の基準main SHA: `bbdd6391e7eda858f0473e9e7f04735739f52f7f`（v0.1.18）。raw diagnostic uploadを含む後続公開コミットは、この更新でmain履歴から除外する。
-- `extension/manifest.json` / `package.json` / `package-lock.json`: すべて `0.1.18`。Node.js `>=24 <25`、Playwright `1.66.0`。
-- canonical catalog: 114 records（103 leaf + 11 parent）、`enabledForPurchase: true` は0件。catalog JSONと生成Markdownの同期はCIで検証。
-- PR #378 / #379 / #380は依存順にmainへ統合済み。PR #382の専用高速化実装・E2E・計測資料もmainへSquash Merge済み。PR #381は重複stackを避けるため未mergeでclose。
-- PR #382: Product JSON 404 retryを4 total attemptsから2 total attempts（初回＋350ms後の1 retry）へ短縮し、HTML fallbackを維持。Cart Add/identity/availability/Cart read-backの安全条件は変更なし。
-- Offline同一A035 404→HTML fallback fixture: PR #379 1,399ms → PR #382 Linux 628ms（-771ms）。Windows Chrome for Testing 651ms。通常成功fixtureはLinux 91ms / Windows 113ms。Checkout到達後queue待ちは約1.5秒で別KPI。mock結果であり実サイトの性能保証ではない。
-- main push CI: Validate / Chromium E2E / Package Extension Run `50209024571` success、Windows Chrome for Testing Run `50209024531` success、CodeQL Run `50209024508` success。Official Product JSON auditはworkflow条件によりskip（成功扱いしない）。
-- main Package Extension artifact: `Mellojoy-Quick-Purchase-0.1.18`、195,308 bytes、artifact ID `17188135978`。114-record Checkout report artifact ID `17188265795`。GitHub Releaseは未作成。ArtifactはActions runから取得する。
-- Public treeの `review-upload/` は `README.md` のみ。raw export削除PR #372、history purge / branch-tag verification、one-time workflow retirement PR #376は完了。GitHub内部PR refs・既存fork/clone/cache/download済みコピーは別範囲。過去backupに含まれたCheckout URLは実値を再掲せず、発行元での失効確認が未確認である点を維持する。
-- `main` branch protectionはGitHub metadataで `protected=false`。PR必須化・required checksは未設定。現在のGitHub連携ツールでは設定変更できず、OwnerがGitHub Settingsで行う必要がある。
-- Open PRは#357のみ（Draft / mergeable=false）。Z085 child Variant IDは未確定で、購入OFFのまま保留。#257・#259はclose済み（未merge）。#357は最新mainへrebaseし、公式根拠とCIを再確認するまでmergeしない。
-- 2026-12-18 Chrome実測でprefetch hit 0 / handoff 0、A042・A040がAbortError。purchase-flowは既存カート検出でCart Add前に安全停止。今回の検知→Checkout latencyは未測定。
-- 2026-12-18 HTML pollは426回すべてHTTP 200。Homepage / Collectionのstart-to-start gap p50は1,760 / 1,934ms。ETag・Last-Modifiedなし、304なし。decoded body累計約164.59MiB。
-- 詳細: [2026-12-18 Chrome実機ログ分析](runtime-log-analysis-2026-12-18.md)。実サイト通信はユーザーが明示許可した時間帯のみ。注文確定・決済は自動化しない。
+- 本更新の基準main SHA: `264997f56ba63dd8560b3fd753a2ed2f11f114d5`（P1-C PR #387 merge後、release metadata更新前）。このPRでversionを0.1.20へ更新する。
+- `extension/manifest.json` / `package.json` / `package-lock.json`: 0.1.20。Node.js `>=24 <25`、Playwright `1.66.0`。
+- canonical catalog: 114 records（103 leaf + 11 parent）。`enabledForPurchase: true` は0件。catalog JSONと生成Markdownの同期はCIで検証。
+- PR #384 P0-G、#385 P1-A、#386 P1-B、#387 P1-CはすべてmainへSquash Merge済み。
+- PR #385 P1-A: 固定interval tickを非重複のcompletion-aware one-shot schedulerへ変更。非同期poll完了後、処理時間を差し引いた残り時間で次回tickを予約し、1,000ms start-to-start目標を維持する。PR head / mainのValidate・Chromium E2E・Package Extension・CodeQL・Windows Chrome for Testing成功。実サイトのgap改善は未計測。
+- PR #386 P1-B: detection signatureをJSON形式に変更し、new item / forced dispatch / 変化フィールド別の理由カウントを記録。既存の抑制判定は維持し、在庫・identity・URL・Variant変更を新たに抑制しない。PR headのValidate・Chromium E2E・Package Extension・CodeQL・Windows Chrome for Testing成功。501件の再dispatch原因は次の許可窓で新telemetryを測るまで確定しない。
+- PR #387 P1-C: Product JSON collectionのunresolved reason counts / bounded per-code detailsを保存し、Popupに理由別件数を表示。Handle mismatch / Variant ID mismatch / not found / multiple candidates / stale snapshot / availability unknownを区別する。Validate・Chromium E2E・Package Extension・CodeQL・Windows Chrome for Testing成功。Official Product JSON auditはworkflow policyでskip。
+- 静的catalog field coverage（`docs/catalog-identity-field-coverage-2026-12-18.md`）: 103 leaf中、official product URL・Variant ID・officialTitleの3項目すべて記録済み35件、部分記録4件、3項目すべて欠落64件。parent record未登録の子13件。これはcatalog field presence監査であり、現在の公式Product JSONや在庫の再確認を意味しない。
+- 12/18実測の基準: Homepage / Collection HTML poll 219 / 207件、全HTTP 200。fetch p50 955 / 977ms、start-to-start gap p50 1,760 / 1,934ms。P1-A適用前のbaseline。merged-detection 501件 / 338.8秒、duplicateSuppressedCount 0。P1-Bの新reason telemetryは未測定。
+- Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。P1-Cで理由別に分類できるようにしたが、公式情報が不足する候補へ推測IDは追加していない。purchase flagsは全件OFF。
+- P0-GはPR #384でstorage-first raceを修正済み。prefetch hit / handoff / AbortError、検知→Checkout速度、Prefetch reuseは次回の明示許可時間帯で実測する。1,000msは目標であり実サイト保証値ではない。
+- P0-H empty-Cartの発売前可視化UIは未完了。購入直前のempty-Cart gateは維持。
+- PR #357はZ085 child Variantの公式根拠不足でDraft / merge禁止を維持。ほかのopen PRは作業開始時に再確認する。
+- Public treeの `review-upload/` はREADMEのみ。history rewriteは393 branches / 0 tags / 4,293 reachable commitsで確認済み。GitHub内部PR refs・cached views・fork/clone/download済みコピーは別範囲。古いraw HARのdirect URLはrewrite後も応答したためGitHub Support purgeは未完了。
+- Security owner action: 公式ショップの既存カートを空にして新しいCart / Checkout sessionを作る（旧Checkout URLは再利用しない）。GitHub Supportへorphan/cached object purge可否を相談する。token・session URLはticketに含めない。main branch protectionは `protected=false` のままで、OwnerによるSettings変更が必要。
+- 詳細: [2026-12-18 Chrome実機ログ分析](runtime-log-analysis-2026-12-18.md)、[catalog identity field coverage](catalog-identity-field-coverage-2026-12-18.md)。実サイト通信はユーザーが明示許可した時間帯のみ。注文確定・決済は自動化しない。
 
 ## 現在の統合優先順位
 
@@ -26,19 +28,18 @@
 |---|---|---|---|
 | P0 | Checkout到達クリティカルパス高速化 | **PR #382 main反映・CI成功** | 404 retry短縮とA035 offline E2E完了。実サイトp50/p95/max・reuse・404 recoveryを許可監視窓で計測 |
 | P0 | 商品identity / Handle / exact Variant ID / fresh available=true / empty Cart / one Cart Add / full Cart read-back | **維持・回帰テスト済み** | いずれも緩和しない。結果不明POSTは再送しない |
+| P0 | 商品検知→Checkout画面到達の1,000ms挑戦目標 | **継続KPI・実サイト未達確認** | 外部通信・Shopify応答・queueと拡張機能内処理を分離し、同条件p50/p95/maxで評価。保証値にしない |
+| P0-G | purchase-session transition中のProduct JSON prefetch abort | **PR #384 main反映・CI成功** | 次回の許可時間帯にprefetch reuse / AbortError / handoffを実測 |
+| P0-H | empty-Cart preflightの発売前可視化 | **未完了** | 発売前Cart確認UIを実装。購入直前のempty-Cart gateは維持 |
+| P1-A | Homepage / Collection poll cadence・response待ち | **PR #385 main反映・CI成功** | completion-aware scheduler適用済み。実サイトstart-to-start gap p50/p95を許可窓で測定 |
+| P1-B | detection dispatch重複抑制 | **PR #386 main反映・CI成功（診断強化）** | reason telemetryで501件の変化理由を特定。ログ根拠なしに状態変化を抑制しない |
+| P1-C | Product JSON collection partial / unresolved | **PR #387 main反映・CI成功（理由別診断）** | 次の許可窓で公式Product JSONを収集し、未解決理由に基づきcatalogを補完。Variant IDを推測しない |
+| P1 | prefetch reuse / detection→Checkout latency | **許可監視窓で実測待ち** | prefetch hit/handoff、abort、scheduler gap、dispatch reason、同一session detection→Checkout p50/p95/maxを計測 |
 | P1 | Checkout arrival後のqueue / challenge / hydration / UI ready | **別KPI・未解決** | 同一sessionで到達後の各工程を計測。正規の待機列・アクセス制御を迂回しない |
-| P1 | 実サイトのprefetch reuse / 404 recovery / detection→Checkout latency | **許可監視窓で実測待ち** | 1/2/3商品を複数sample採取し、p50/p95/max/sample countと追加GET数を記録 |
-| P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Windows / CodeQLをrequiredにする |
+| P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Package / Windows / CodeQLをrequiredにする |
 | P1 | Z085 catalog PR #357 | **Draft・Variant未確定・merge禁止** | 公式Product JSONでHandle / child Variantを独立確認。推測IDを登録しない |
-| P0-G | purchase-session transition中のProduct JSON prefetch abort | **main統合済み（v0.1.19）** | PR #384で修正・CI成功。次は許可された発売時間帯に実測し、prefetch AbortError / handoffを確認 |
-| P0-H | empty-Cart preflightの発売前可視化 | **安全停止は正常・事前案内不足** | 発売前のCart確認UIを追加。最終empty-Cart gateは維持 |
-| P1-A | Homepage / Collection poll cadence・response待ち | **実測で1秒/page未達** | scheduler waitとfetch timeを分離し、overlapなしでstart-to-startを改善 |
-| P1-B | detection dispatch重複抑制 | **501 events / 338.8s、suppressed 0** | fingerprintとvolatile fieldを監査し、変化のない再dispatchを抑制 |
-| P1-C | Product JSON collection partial status | **6 products / 103 candidates、98 unresolved** | partialとcompleteを区別し、公式根拠のないidentityは未解決のまま維持 |
-| P2-A | diagnostic privacy / causal telemetry | **raw exportにsession URL含有** | query・tokenを出力せず、abort / handoff / cart gateを匿名相関IDで追跡 |
-| P2 | README / handoff / roadmap / test-plan / audit同期 | **本PRで同期** | main反映後のSHA・CIを再確認 |
-| P2 | GitHub内部PR refs / fork / clone / cacheに残る過去raw data | **repo branch/tag purgeの範囲外** | 必要時にGitHub Supportの対象可否を確認。公開済みCheckout URLは発行元で失効 |
-| P3 | 旧113-record report・互換script alias | **履歴として維持** | 現行114-record CIと混同しない |
+| P2-A | diagnostic privacy / causal telemetry | **部分実装・security follow-up pending** | raw URL/token/cookieを出力しない。GitHub Supportのorphan/cache purgeと発行元session更新を完了 |
+| P2 | GitHub内部PR refs / fork / clone / cacheに残る過去raw data | **repo branch/tag purgeの範囲外** | GitHub Supportへcached views / internal PR refs purge可否を相談。公開済みCheckout URLは発行元で失効 |
 
 ## 現行CIと安全ルール
 
@@ -66,7 +67,7 @@
 - カタログ・画像・Variant mapping・希望枠・設定・ログ等の既存データをアップデートで失わない。
 - 実装、テスト、CI、差分レビュー、main成果物の確認が揃った項目だけを完了にする。
 
-## 2. 優先順位サマリー
+## 2. 過去の優先順位サマリー（2026-12-17以前の実装履歴）
 
 | 優先 | 項目 | 状態 | 次のアクション |
 |---|---|---|---|
@@ -83,7 +84,7 @@
 | P1 | 公式Product JSON不足情報・Variant mapping監査 | 実PC snapshot待ち | 公式根拠が揃った場合のみcatalog補完。A041・曖昧IDは停止維持 |
 | P2 | Page Bridge / Checkout Observer負荷改善 | mock最適化・計測基盤あり | 実利用でCPU代理指標・検知遅延を比較し、購入経路P0を阻害しない範囲で実施 |
 
-**進行ルール:** P0-A / P0-B / P0-Cは完了済み。2026-12-17の実機ログで新たに判明したP0-D → P0-E → P0-Fを最優先で実装・検証する。商品identity / Variant / latest available / 空Cart / Cart read-back等の安全条件は緩和せず、待ち時間・handoff・再取得・候補再評価だけを改善する。実サイト通信はユーザーが許可した時間帯のみ、注文確定・決済は実行しない。
+**履歴注記:** 以下は2026-12-17以前の実装計画・当時の進行状況を保存した履歴であり、現在の優先順位・完了状態は本書冒頭の「現在状態」と「現在の統合優先順位」を正とする。商品identity / Variant / latest available / 空Cart / Cart read-back等の安全条件は緩和せず、待ち時間・handoff・再取得・候補再評価だけを改善する。実サイト通信はユーザーが許可した時間帯のみ、注文確定・決済は実行しない。
 
 ### P0-D〜P0-F — 2026-12-17実機ログで判明した発売直後の停止要因（最優先）
 
