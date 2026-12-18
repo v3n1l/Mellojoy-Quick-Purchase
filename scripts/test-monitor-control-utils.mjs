@@ -6,7 +6,7 @@ const moduleSource = fs.readFileSync("extension/monitor-control-utils.js", "utf8
 const contentSource = fs.readFileSync("extension/content.js", "utf8");
 const detectionDispatchSource = fs.readFileSync("extension/detection-dispatch-utils.js", "utf8");
 const checkoutProgressSource = fs.readFileSync("extension/checkout-progress.js", "utf8");
-const sandbox = { setInterval, clearInterval };
+const sandbox = { setTimeout, clearTimeout, Promise, Date, Math };
 vm.runInNewContext(moduleSource, sandbox);
 const utils = sandbox.MellojoyMonitorControlUtils;
 
@@ -69,42 +69,68 @@ assert.equal(utils.isMonitorablePage("/collections/all", "opening-product"), fal
 assert.equal(utils.isMonitorablePage("/checkout", "opening-product"), false,
   "Checkoutページは監視対象外");
 
-const scheduled = [];
+const scheduled = new Map();
 const cleared = [];
 let nextId = 1;
+let now = 0;
 let ticks = 0;
+let resolveTick;
 const control = utils.createMonitorControl({
   initialState: defaultState,
-  setIntervalFn: (callback, delay) => {
-    scheduled.push({ callback, delay });
-    return nextId++;
+  now: () => now,
+  setTimeoutFn: (callback, delay) => {
+    const id = nextId++;
+    scheduled.set(id, { callback, delay });
+    return id;
   },
-  clearIntervalFn: id => cleared.push(id)
+  clearTimeoutFn: id => { cleared.push(id); scheduled.delete(id); }
 });
+const runScheduled = async () => {
+  const entry = scheduled.entries().next().value;
+  assert.ok(entry, "次の1回だけのタイマーが予約される");
+  scheduled.delete(entry[0]);
+  now += entry[1].delay;
+  entry[1].callback();
+  await Promise.resolve();
+  await Promise.resolve();
+};
 const stateRef = control.getState();
 assert.equal(control.startPolling(() => { ticks += 1; }), true, "最初のタイマー開始");
 assert.equal(control.startPolling(() => { ticks += 100; }), false, "二重開始を拒否");
-assert.equal(scheduled.length, 1, "タイマーは1本だけ");
-assert.equal(scheduled[0].delay, 1000, "既定の監視間隔は1秒");
-scheduled[0].callback();
+assert.equal(scheduled.size, 1, "タイマーは1本だけ");
+assert.equal([...scheduled.values()][0].delay, 1000, "初回監視間隔は1秒");
+await runScheduled();
 assert.equal(ticks, 0, "所有権がないタブではtickしない");
 control.setOwner(true);
-scheduled[0].callback();
-assert.equal(ticks, 1, "所有タブだけtickする");
-control.setOwner(false);
-scheduled[0].callback();
-assert.equal(ticks, 1, "所有権喪失後はtickしない");
-control.replaceState({ enabled: false });
-assert.notEqual(control.getState(), stateRef, "初回storage読込は新しい状態スナップショットへ置き換える");
-assert.equal(stateRef.enabled, true, "置換前の状態スナップショットを保持する");
-assert.equal(control.getState().enabled, false, "置換後の最新状態を取得する");
-const currentStateRef = control.getState();
-control.updateState({ detectionOnlyMode: true });
-assert.equal(control.getState(), currentStateRef, "storage変更イベントは現在の状態オブジェクトを維持する");
-assert.equal(currentStateRef.detectionOnlyMode, true, "storage変更を既存の状態参照へ反映する");
-assert.equal(control.stopPolling(), true, "タイマー停止");
-assert.deepEqual(cleared, [1], "開始したタイマーだけを解除する");
+assert.equal(control.stopPolling(), true, "所有権切替を検証するため停止可能");
 assert.equal(control.stopPolling(), false, "停止済みタイマーを二重解除しない");
+const controlled = utils.createMonitorControl({
+  initialState: defaultState, now: () => now,
+  setTimeoutFn: (callback, delay) => { const id = nextId++; scheduled.set(id, { callback, delay }); return id; },
+  clearTimeoutFn: id => { cleared.push(id); scheduled.delete(id); }
+});
+controlled.setOwner(true);
+assert.equal(controlled.startPolling(() => new Promise(resolve => { ticks += 1; resolveTick = resolve; })), true);
+await runScheduled();
+assert.equal(ticks, 1, "所有タブだけtickする");
+assert.equal(scheduled.size, 0, "非同期tick中は次のtimerを作らず、重複tickを防ぐ");
+now += 250;
+resolveTick();
+await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+assert.equal([...scheduled.values()][0].delay, 750, "通信処理時間を差し引いてstart-to-start 1秒を維持する");
+controlled.setOwner(false);
+await runScheduled();
+assert.equal(ticks, 1, "所有権喪失後はtickしない");
+controlled.replaceState({ enabled: false });
+assert.notEqual(controlled.getState(), stateRef, "初回storage読込は新しい状態スナップショットへ置き換える");
+assert.equal(stateRef.enabled, true, "置換前の状態スナップショットを保持する");
+assert.equal(controlled.getState().enabled, false, "置換後の最新状態を取得する");
+const currentStateRef = controlled.getState();
+controlled.updateState({ detectionOnlyMode: true });
+assert.equal(controlled.getState(), currentStateRef, "storage変更イベントは現在の状態オブジェクトを維持する");
+assert.equal(currentStateRef.detectionOnlyMode, true, "storage変更を既存の状態参照へ反映する");
+assert.equal(controlled.stopPolling(), true, "所有権なしの待機タイマー停止");
+assert.ok(cleared.length >= 1, "開始したタイマーを解除する");
 
 const observerSource = fs.readFileSync("extension/dom-mutation-observer.js", "utf8");
 const schedulerSource = fs.readFileSync("extension/dom-scan-scheduler.js", "utf8");
@@ -128,6 +154,6 @@ assert.ok(contentSource.includes("monitorControl.isOwner()") &&
   "所有権判定と検知送信はContent Script側に維持する");
 
 console.log("監視制御モジュールテスト: PASS");
-console.log("時間境界・購入進行中・所有タブ限定tick・1秒間隔・状態参照維持・停止処理を確認");
+console.log("時間境界・購入進行中・所有タブ限定tick・非重複async scheduler・start-to-start 1秒・状態参照維持・停止処理を確認");
 console.log("Observer・フレーム予約の独立モジュール接続と、所有権・検知送信のContent Script残置を確認");
 console.log("オフライン実行: 実ショップ・カート・Checkout・決済には接続していません。");

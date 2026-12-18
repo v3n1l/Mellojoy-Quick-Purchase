@@ -656,7 +656,7 @@ assert.ok(domMutationObserverScript.includes("function isRelevantMutation(record
   contentScript.includes("MellojoyDomMutationObserver.observe"),
   "商品カード・商品フォームに関係するDOM変化だけを独立Observerで検知すること");
 assert.ok(contentScript.includes("monitorControl.startPolling") && contentScript.includes("pollOfficialPage();") &&
-  monitorControlUtils.includes("if (owner) tick();") && monitorControlUtils.includes(": 1000;"),
+  monitorControlUtils.includes("Promise.resolve(result).catch(() => {}).finally") && monitorControlUtils.includes("Math.max(0, intervalMs - elapsedMs)") && monitorControlUtils.includes(": 1000;"),
   "所有タブ限定の1秒タイマーからトップページHTMLの定期確認を行うこと");
 assert.ok(popupScript.includes("HTMLを毎秒確認") && popupScript.includes("商品一覧HTMLも約1秒間隔で取得し、トップページの検知・購入判定に使います"), "ポップアップの監視・検知説明が実装と一致すること");
 assert.ok(!popupScript.includes("5秒間隔で再確認"), "古い5秒間隔の説明が残っていないこと");
@@ -916,8 +916,9 @@ assert.ok(background.includes('"バリエーション " + Number(metrics.variant
 assert.ok(background.includes('"取得 " + Number(metrics.fetchMs'), "ネットワーク取得時間をログ表示すること");
 assert.ok(background.includes('message?.type === "PERFORMANCE_METRICS"'), "処理時間を通信ログへ保存すること");
 assert.ok(contentScript.includes("monitorControl.startPolling") && contentScript.includes("pollOfficialPage();") &&
-  monitorControlUtils.includes("if (owner) tick();") && monitorControlUtils.includes(": 1000;"),
-  "毎秒監視間隔を維持すること");
+  monitorControlUtils.includes("Promise.resolve(result).catch(() => {}).finally") &&
+  monitorControlUtils.includes("Math.max(0, intervalMs - elapsedMs)") && monitorControlUtils.includes(": 1000;"),
+  "非重複の完了待ちschedulerで1秒start-to-start目標を維持すること");
 assert.ok(contentScript.includes("CHECK_MONITOR_OWNER") && contentScript.includes("monitorControl.isOwner() && location.pathname === \"/\"") && contentScript.includes("pollOfficialPage();") && contentScript.includes("pollComparisonCollection();"), "所有者確認後にトップページの初回HTML確認を開始すること");
 assert.ok(contentScript.includes("pollState.onSuccess(requestStartedAtEpoch)") && monitorPollingStateUtils.includes("nextAt = Number(startedAt) + intervalMs"), "トップページHTMLの取得間隔をリクエスト開始時刻基準にすること");
 assert.ok(contentScript.includes("collectionPollState.onSuccess(startedAtEpoch)") && monitorPollingStateUtils.includes("nextAt = Number(startedAt) + intervalMs"), "商品一覧HTMLの取得間隔をリクエスト開始時刻基準にすること");

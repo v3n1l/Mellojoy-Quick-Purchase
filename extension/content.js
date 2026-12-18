@@ -1640,8 +1640,9 @@
     // 所有タブだけが約1秒間隔で監視する。他タブは通信・検知を行わない。
     monitorControl.startPolling(() => {
       monitorLoopDiagnostics.tick(monitorDiagnosticContext());
-      pollOfficialPage();
-      if (location.pathname === "/") pollComparisonCollection();
+      const polls = [pollOfficialPage()];
+      if (location.pathname === "/") polls.push(pollComparisonCollection());
+      return Promise.allSettled(polls);
     });
   }
 })();

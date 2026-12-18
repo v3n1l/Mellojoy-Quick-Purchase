@@ -36,12 +36,38 @@
 
   function createMonitorControl(options = {}) {
     let state = { ...(options.initialState || {}) };
-    const setIntervalFn = options.setIntervalFn || setInterval;
-    const clearIntervalFn = options.clearIntervalFn || clearInterval;
+    const setTimeoutFn = options.setTimeoutFn || setTimeout;
+    const clearTimeoutFn = options.clearTimeoutFn || clearTimeout;
+    const nowFn = typeof options.now === "function" ? options.now : () => Date.now();
     const intervalMs = Number(options.intervalMs) > 0 ? Number(options.intervalMs) : 1000;
     let owner = false;
     let timerId = null;
+    let pollingGeneration = 0;
+    let isPolling = false;
     let tick = typeof options.onTick === "function" ? options.onTick : () => {};
+
+    function scheduleNext(generation, delayMs) {
+      if (generation !== pollingGeneration || timerId !== null) return;
+      timerId = setTimeoutFn(() => {
+        timerId = null;
+        if (generation !== pollingGeneration) return;
+        if (!owner) {
+          scheduleNext(generation, intervalMs);
+          return;
+        }
+        const tickStartedAt = nowFn();
+        let result;
+        try { result = tick(); }
+        catch { result = null; }
+        Promise.resolve(result).catch(() => {}).finally(() => {
+          if (generation !== pollingGeneration) return;
+          const elapsedMs = Math.max(0, nowFn() - tickStartedAt);
+          // Keep a one-second start-to-start target without adding a full second
+          // after slow network work. No second tick is scheduled while this one is active.
+          scheduleNext(generation, Math.max(0, intervalMs - elapsedMs));
+        });
+      }, Math.max(0, Number(delayMs) || 0));
+    }
 
     return Object.freeze({
       getState() { return state; },
@@ -57,16 +83,18 @@
       isOwner() { return owner; },
       setTick(callback) { tick = typeof callback === "function" ? callback : () => {}; },
       startPolling(callback) {
-        if (timerId !== null) return false;
+        if (isPolling) return false;
+        isPolling = true;
         if (typeof callback === "function") tick = callback;
-        timerId = setIntervalFn(() => {
-          if (owner) tick();
-        }, intervalMs);
+        pollingGeneration += 1;
+        scheduleNext(pollingGeneration, intervalMs);
         return true;
       },
       stopPolling() {
-        if (timerId === null) return false;
-        clearIntervalFn(timerId);
+        if (!isPolling) return false;
+        isPolling = false;
+        pollingGeneration += 1;
+        if (timerId !== null) clearTimeoutFn(timerId);
         timerId = null;
         return true;
       },
