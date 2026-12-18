@@ -116,6 +116,18 @@ const storageFirstPreserved = handoff.selectAuthorizedStorageTransitionPrefetche
 );
 assert.deepEqual(Array.from(storageFirstPreserved.keys()), ["a040"],
   "storage-first order preserves only the exact selected code and Handle");
+const messageFirstPreserved = new Map();
+for (const candidate of transitionSession.batchCandidates) {
+  const handle = parseOfficialHandle(candidate.url);
+  const entry = storageFirstEntries.get(handle);
+  if (entry && handoff.matchesBatchPurchaseSession(transitionSession, entry, parseOfficialHandle) &&
+      handoff.canHandoff(entry, candidate.inventoryDetectedAt, storageTransitionContext.now,
+        storageTransitionContext.freshnessWindowMs)) messageFirstPreserved.set(handle, entry);
+}
+assert.deepEqual(Array.from(messageFirstPreserved.keys()), Array.from(storageFirstPreserved.keys()),
+  "message-first and storage-first ordering retain the same exact candidate prefetch set");
+
+
 assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
   storageFirstEntries, transitionSession, parseOfficialHandle,
   { ...storageTransitionContext, isOwner: false }
@@ -143,8 +155,8 @@ assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
 ).size, 0, "invalid session start cannot authorize a transition prefetch");
 assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
   storageFirstEntries, { ...transitionSession, batchCandidates: [
-    ...transitionSession.batchCandidates,
-    ...transitionCandidates.slice(1).map(item => ({ ...item, code: "A0" + (40 + transitionCandidates.indexOf(item)) }))
+    ...transitionCandidates,
+    { code: "A044", url: "https://www.mellojoyjapan.com/products/a044", inventoryDetectedAt: 1000 }
   ] }, parseOfficialHandle, storageTransitionContext
 ).size, 0, "more than three candidates cannot authorize a transition prefetch");
 assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
