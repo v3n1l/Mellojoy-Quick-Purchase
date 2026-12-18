@@ -476,3 +476,14 @@ The purchase-specific Product JSON `.js` requests in post-detection prefetch and
 - Theoretical fixed-wait reduction: 700ms per affected request path.
 - This budget excludes server/network response time, HTML fallback latency, Product/Variant validation, Cart baseline, Cart Add, read-back, Background queue, Checkout dispatch and navigation. It is not an end-to-end latency measurement or SLA.
 - The A035 mocked Chromium E2E asserts two `.js` requests maximum, one HTML fallback request, exact registered Variant ID validation and exactly one Cart Add. Future comparisons must report the actual mock E2E measurement separately from this fixed-delay budget and from authorized live-site measurements.
+### PR #382 observed offline before/after comparison
+
+| Fixture | Pre-optimization PR #379 | Optimized PR #382 | Difference |
+|---|---:|---:|---:|
+| A035 HTTP 404 → official HTML fallback → Checkout document arrival (Linux Playwright) | 1,399ms | 628ms | -771ms |
+| A035 HTTP 404 → official HTML fallback → Checkout document arrival (Windows Chrome for Testing) | — | 651ms | No pre-change Windows sample |
+| Successful single-item fixture, detection → Checkout document arrival (Linux) | 68ms | 91ms | +23ms |
+| Successful single-item fixture, detection → Checkout document arrival (Windows) | — | 113ms | No pre-change Windows sample |
+
+The A035 Linux comparison uses the same named offline fixture and test harness on the pre-optimization and optimized heads. The optimized Linux and Windows A035 fixtures both reached Checkout document arrival below 1,000ms. This does not establish an all-scenarios guarantee or live-store latency. The normal-success fixture is a separate case; its 23ms run-to-run difference is not evidence of a broad regression. Checkout queue wait was approximately 1.50s after document arrival and remains a separate KPI.
+
