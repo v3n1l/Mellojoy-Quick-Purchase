@@ -6,6 +6,7 @@ const cartPreflightUi=fs.readFileSync("extension/cart-preflight-ui-utils.js","ut
 const popupHtmlCart=fs.readFileSync("extension/popup.html","utf8"),popupCart=fs.readFileSync("extension/popup.js","utf8"),contentCart=fs.readFileSync("extension/content.js","utf8");
 assert.ok(cartPreflightUi.includes("isFreshEmptyCheck")&&popupHtmlCart.includes('id="checkCartPreflight"')&&popupHtmlCart.includes('src="cart-preflight-ui-utils.js"')&&popupCart.includes('type:"CHECK_CART_PREFLIGHT"')&&popupCart.includes("isFreshEmptyCheck(cartPreflightCheck)")&&contentCart.includes('message?.type==="CHECK_CART_PREFLIGHT"')&&contentCart.includes('method:"GET"')&&contentCart.includes('shopifyAjaxPath("cart.js")')&&!contentCart.slice(contentCart.indexOf('message?.type==="CHECK_CART_PREFLIGHT"'),contentCart.indexOf('message?.type === "CANCEL_PURCHASE"')).includes('cart/add.js'),"P0-H requires a read-only official Cart check before daily launch and preserves purchase-time Cart gate");
 execFileSync(process.execPath,["scripts/test-cart-preflight-ui.mjs"],{stdio:"inherit"});
+execFileSync(process.execPath,["scripts/test-cart-preflight-actions.mjs"],{stdio:"inherit"});
 const packageManifest = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const packageLock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
 assert.equal(packageManifest.type, "module", "Node.jsのテストスクリプトはES Modulesとして実行すること");
