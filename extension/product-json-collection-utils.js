@@ -116,7 +116,7 @@
       }
       if (!product) return { code, name: candidate.name, classification: options.collectionComplete === false ? "要確認" : "停止", reason: options.collectionComplete === false ? "Product JSON収集が未完了のため、未取得か未公開か確認できません" : "取得した公式Product JSONに該当商品がありません", matchMode: "", productTitle: "", handle: "", handles: [], variantId: null, availability: "未公開・未取得", matchReason: "not-found", variantReasonCode: "not-found" };
       if (expectedHandle && String(product.handle || "") !== expectedHandle) {
-        return { code, name: candidate.name, classification: "停止", reason: "登録商品URLのHandleと公式JSONが一致しません", matchMode: "", productTitle: product.title || "", handle: product.handle || "", handles: [String(product.handle || "")].filter(Boolean), variantId: null, availability: "不明", matchReason };
+        return { code, name: candidate.name, classification: "停止", reason: "登録商品URLのHandleと公式JSONが一致しません", matchMode: "", productTitle: product.title || "", handle: product.handle || "", handles: [String(product.handle || "")].filter(Boolean), variantId: null, availability: "不明", matchReason, variantReasonCode: "handle-mismatch" };
       }
       const resolved = resolveVariant(prepared, product, expectedId);
       const variant = resolved.variant;
@@ -133,7 +133,8 @@
       return {
         code, name: candidate.name, classification,
         reason: resolved.reason || availabilityReason,
-        variantReasonCode: resolved.reasonCode || (snapshotFresh ? "availability-observed" : "snapshot-stale"),
+        variantReasonCode: resolved.status !== "matched" ? resolved.reasonCode :
+          !snapshotFresh ? "snapshot-stale" : observedAvailable === null ? "availability-unknown" : "matched",
         handles: [String(product.handle || "")].filter(Boolean),
         matchMode: resolved.matchMode || "", productTitle: String(product.title || ""),
         handle: String(product.handle || ""), variantId: resolved.variantId || null,
