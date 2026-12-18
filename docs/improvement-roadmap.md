@@ -22,6 +22,16 @@
 - Security owner action: 公式ショップの既存カートを空にして新しいCart / Checkout sessionを作る（旧Checkout URLは再利用しない）。GitHub Supportへorphan/cached object purge可否を相談する。token・session URLはticketに含めない。main branch protectionは `protected=false` のままで、OwnerによるSettings変更が必要。
 - 詳細: [2026-12-18 Chrome実機ログ分析](runtime-log-analysis-2026-12-18.md)、[catalog identity field coverage](catalog-identity-field-coverage-2026-12-18.md)。実サイト通信はユーザーが明示許可した時間帯のみ。注文確定・決済は自動化しない。
 
+## 2026-12-18 — P0-H Popup起動時の自動Cart確認・明示的な一括削除（PR作業中）
+
+- 次期拡張版を0.1.22とし、v0.1.21の既存P0-H（10分有効な空Cart確認・起動拒否・購入直前gate）を維持してUIを改善する。
+- Popupを開いたとき、アクティブタブが公式ショップのトップまたはCartなら、読み取り専用GET `/cart.js` を自動実行する。公式ショップ以外・対象外ページでは通信せず、手動確認も引き続き利用できる。
+- カートが空なら従来どおり10分間の確認として扱う。商品がある場合は件数のみ表示し、通常購入の商品も含めて削除対象になることを明示する。
+- 一括削除は初期状態で自動実行しない。ユーザーがPopupの「公式カートを空にして再確認」を選び、確認ダイアログで承認した場合だけ、公式origin・トップ/Cart route・購入処理待機中を再検証して `POST /cart/clear.js` を1回実行する。
+- 削除前に最新の `GET /cart.js` でCart構造と数量合計を検証。POST成功後は再度 `GET /cart.js` を行い、全Cartが空と確認できた場合だけ10分のempty確認を保存する。redirect / HTTP error / timeout / malformed response / read-back non-emptyは成功扱いにせず、POSTを自動再送しない。
+- Cart明細・商品名・session URLは保存しない。注文・決済・Cart Add・Checkout処理は変更しない。実ショップへの検証通信は行わず、CI fixture / source-safety testsで検証する。
+- PR CI成功後にmainへ統合し、manifest / package version 0.1.22のZIP artifactを確認する。実機でのPopup表示と公式Cart応答確認はユーザー側の更新後確認として残す。
+
 ## 現在の統合優先順位
 
 | 優先 | 項目 | 状態 | 次の対応 |
