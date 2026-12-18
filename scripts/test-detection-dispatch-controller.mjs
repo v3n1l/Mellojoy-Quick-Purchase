@@ -48,15 +48,23 @@ assert.equal(detections[1].metrics.duplicateSuppressedCount, 1,
   "抑止した重複件数を次回dispatch metricsへ含める");
 assert.equal(detections[1].metrics.detectionDispatchAttemptCount, 2,
   "重複抑止された試行もdispatch attempt数へ含める");
+assert.deepEqual({ ...detections[1].metrics.signatureChangeReasons }, { state: 1 },
+  "実際に変化したフィールドだけを理由別に記録する");
+assert.equal(detections[1].metrics.forcedDispatch, false,
+  "通常の在庫状態変化を強制dispatchと区別する");
 
 await Promise.resolve();
 await Promise.resolve();
 assert.ok(messages.some(message => message.type === "PERFORMANCE_METRICS"),
   "dispatch後のperformance metricsをBackgroundへ送信する");
 controller.reset();
-controller.dispatch([base], { source: "homepage", observedAt: 10_000 });
+controller.dispatch([base], { source: "homepage", observedAt: 10_000 }, true);
 assert.equal(messages.filter(message => message.type === "PRODUCT_DETECTIONS").length, 3,
   "reset後は新しい監視世代として同一商品を再dispatchできる");
+const forced = messages.filter(message => message.type === "PRODUCT_DETECTIONS")[2];
+assert.equal(forced.metrics.forcedDispatch, true, "強制dispatchを通常のfield changeから区別する");
+assert.deepEqual({ ...forced.metrics.signatureChangeReasons }, { forced: 1 },
+  "強制dispatch理由を明示する");
 
 console.log("Detection dispatch controller tests: PASS");
 console.log("UI-only text suppression / stock-state change dispatch / duplicate metrics / reset verified offline.");
