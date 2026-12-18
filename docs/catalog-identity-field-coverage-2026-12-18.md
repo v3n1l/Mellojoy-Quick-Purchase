@@ -23,7 +23,7 @@
 | Candidates whose parent record is absent | 11 |
 | Candidates with purchase enabled | 0 |
 
-The four partial records have only a Variant ID among these three fields: A035, Z048-10, Z072-2, and Z072-15. The two Z085 child candidates are now fully populated from the saved official Product JSON snapshot exported at `2026-12-15T03:08:41.697Z`.
+The four partial records have only a Variant ID among these three fields: A035, Z048-10, Z072-2, and Z072-15. Eight candidates were newly completed from the saved official Product JSON snapshot exported at `2026-12-15T03:08:41.697Z`: Z001-10/12/13/14/15, Z072-9, and Z085-1/2.
 
 ## Missing-all-three records
 
