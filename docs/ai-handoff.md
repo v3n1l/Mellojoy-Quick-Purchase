@@ -1,4 +1,49 @@
-# Current handoff — 2026-12-17 public data minimization
+# Current handoff — 2026-12-18 main v0.1.18 repository reconciliation
+
+## Source of truth
+- Repository: `v3n1l/Mellojoy-Quick-Purchase`
+- Main SHA: `8f5df87d0f1d4dc7c9f6ef555a74b6e84b26853e`
+- Recursive Git tree: 266 entries, `truncated=false`
+- Extension / package / lock version: `0.1.18`
+- Node: `>=24 <25`; Playwright: `1.66.0`
+- Canonical catalog: 114 records (103 leaf + 11 parent); all purchase flags are OFF in the committed catalog.
+- Canonical roadmap: `docs/improvement-roadmap.md`; current handoff: this file; append-only work history: `docs/ai-progress-log.md`.
+
+## PR and CI reconciliation
+- #378, #379, #380: merged into main in dependency order.
+- #382: clean main-based dedicated Product JSON 404 critical-path optimization, merged. #381 was closed unmerged as a superseded stacked PR.
+- #357: only open PR; Draft, mergeable=false, Z085 child Variant ID unresolved. Keep purchase OFF; do not merge until rebased on current main and independently verified from official data.
+- #257 and #259: closed unmerged. Do not treat as active backlog.
+- Main Validate / Chromium E2E / Package Extension Run `50209024571`: success.
+- Main Windows Chrome for Testing Run `50209024531`: success.
+- Main CodeQL Run `50209024508`: success.
+- Official Product JSON audit: skipped by workflow condition; not a successful live audit.
+- Artifact `Mellojoy-Quick-Purchase-0.1.18`: 195,308 bytes, ID `17188135978`, available from Actions Run `50209024571`. No GitHub Release has been published.
+- 114-record checkout report artifact ID `17188265795`.
+
+## Runtime change and measured scope
+- PR #382 changed Product JSON HTTP 404 retry in post-detection prefetch and batch preflight from 4 total attempts to 2 total attempts (one 350ms retry), retaining the official product-page HTML fallback.
+- Same A035 offline fixture: pre-change #379 1,399ms; optimized #382 Linux 628ms (-771ms); Windows optimized 651ms.
+- Normal successful single-item fixture: 91ms Linux / 113ms Windows. The pre-change 68ms sample is a separate fixture context and must not be interpreted as a direct regression comparison.
+- Checkout arrival→queue wait remains a separate metric (~1.5s in the mock fixture).
+- These are offline Playwright fixtures only. Real-site prefetch reuse / 404 recovery / detection→Checkout p50/p95/max remain unmeasured.
+
+## Repository hygiene and security state
+- Current public tree contains only `review-upload/README.md`; raw diagnostic exports were removed by #372. History cleanup / branch-tag verification completed; GitHub internal PR refs and existing forks/clones/caches/downloaded copies are outside that verified scope.
+- Previous raw backup included two Checkout URL values; values are not reproduced. Their current validity / revocation at source has not been verified. If still live, invalidate at originating service.
+- Main branch protection is disabled (`protected=false`). Required PR review/status checks are not configured. The connected GitHub tool cannot change this setting; owner action in GitHub Settings is required.
+- GitHub Actions workflows use least-privilege permissions, SHA-pinned actions, and `persist-credentials: false`; CI and security tests pass on current main.
+
+## Next work
+1. Keep the next live Mellojoy access strictly inside the user-approved monitoring window. Collect comparable 1/2/3-product samples and report p50/p95/max/sample count, Product JSON reuse / 404 recovery, extra GETs, and network-vs-extension time.
+2. Measure Checkout arrival→queue/challenge/hydration/UI-ready separately; do not bypass queues or access controls.
+3. Ask owner to enable main branch protection and require Validate / Chromium E2E / Windows Chrome for Testing / CodeQL.
+4. Revisit #357 only after official Z085 parent/child identity and Variant ID evidence is available.
+5. Keep order confirmation and payment automation prohibited. Never retry an uncertain Cart Add POST.
+
+---
+
+# Historical handoff — 2026-12-17 public data minimization
 
 - Owner explicitly authorized removal of unnecessary private information and raw diagnostic exports from the public repository.
 - Branch `security/remove-public-raw-review-data-20261217` removes 34 raw files from `review-upload/`: dated full backups, performance JSON/CSV, Product JSON snapshots, and catalog audit exports. It retains a policy README; curated findings remain in docs.
@@ -10,7 +55,7 @@
 
 ---
 
-# Current handoff — 2026-12-17 repository-wide re-audit
+# Historical handoff — 2026-12-17 repository-wide re-audit
 
 - Re-audit baseline main SHA: `25eb2706c6c2e546c8908e4199dacf95dc3cd72f`; recursive tree 296 entries; extension/package version 0.1.17.
 - Working branch based directly on current main: `audit/repo-wide-hardening-current-20261217`; PR #370 opened against main. Extension / package / lock version bumped to 0.1.18.
@@ -608,7 +653,7 @@
 
 ---
 
-# Current handoff — 2026-12-18 Checkout-under-1s optimization
+# Historical handoff — 2026-12-18 Checkout-under-1s optimization
 
 ## Current PR stack
 - PR #378 `fix/post-detection-success-json-reuse-window`: base main, head `3cba9239aaa6e8dbaebf7aef07b2570fbe4497c8`, currently open / unmerged.
