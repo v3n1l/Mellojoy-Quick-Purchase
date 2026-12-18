@@ -2,7 +2,7 @@
 
 ## Scope and source
 
-- Source: canonical `extension/catalog.json` (blob `0fd623cfcfdadaaf6bd3d05bce9cea3e49ce1dec`).
+- Source: canonical `extension/catalog.json` (blob `77ef2dce06376e9af1272e5012f5852caa40a4f7`).
 - This is a static field-presence audit of the committed catalog only.
 - No live Mellojoy request, Product JSON request, inventory check, Cart, Checkout, order, or payment request was made.
 - Field presence does not prove that the value is current or independently revalidated against today's Product JSON.
@@ -11,13 +11,13 @@
 
 | Measure | Count |
 |---|---:|
-| Catalog records | 118 |
+| Catalog records | 123 |
 | Parent series records | 12 |
-| Purchasable leaf candidates | 106 |
-| Candidates with official product URL recorded | 38 |
-| Candidates with Variant ID recorded | 42 |
-| Candidates with official title recorded | 38 |
-| Candidates with all three identity fields | 38 |
+| Purchasable leaf candidates | 111 |
+| Candidates with official product URL recorded | 43 |
+| Candidates with Variant ID recorded | 47 |
+| Candidates with official title recorded | 43 |
+| Candidates with all three identity fields | 43 |
 | Candidates with only partial identity fields | 4 |
 | Candidates missing all three identity fields | 64 |
 | Candidates whose parent record is absent | 11 |
@@ -33,9 +33,18 @@ A018, A021, A026, A029, A030, A033, A034, Z002-1, Z019-2, Z024-4, Z024-5, Z024-6
 
 The 11 child records are Z078-1 through Z078-3, Z080-1 through Z080-4, Z084-1, Z087-1 and Z087-2, Z089-1 and Z089-2, and Z092-1. Z085-1 and Z085-2 now have their parent record. Their `parentCode` values remain recorded; missing parent records must not be fabricated.
 
-## Additional saved official Product JSON evidence — Z072-9 and Z085
+## Additional saved official Product JSON evidence — Z001, Z072-9 and Z085
 
 - Snapshot: `mellojoy-product-json-snapshots-2026-12-15.json`, exportedAt `2026-12-15T03:08:41.697Z` (saved evidence; no live request in this audit).
+- Z001 large-size mousse Product ID: `10424863719664`.
+- Z001 Handle: `mellojoy-ムースクリーム-ラージサイズlメロジョイスフレ-z001-開封後のキャンセルができません-12歳以上対象`.
+- Z001 official product title: `Mellojoy - ムースクリーム——ラージサイズ(L)メロジョイスフレ【Z001】【 開封後のキャンセルができません】`.
+- Z001-10 Variant: `51268935155952` — `【Z001-10】贅沢スフレ-ムースクリーム`.
+- Z001-12 Variant: `51332797595888` — `【Z001-12】チョコレート-ムースクリーム`.
+- Z001-13 Variant: `51268935188720` — `【Z001-13】いちごスフレ-ムースクリーム`.
+- Z001-14 Variant: `51268935221488` — `【Z001-14】タロ芋-ムースクリーム`.
+- Z001-15 Variant: `51332796514544` — `【Z001-15】抹茶スフレ-ムースクリーム`.
+- Source URL carried `?variant=51332797595888`; catalog stores the shared canonical product URL without the selection query. The unlabelled shipping Variant ID `51268920148208` and missing code Z001-11 are not assigned.
 - Z072-9 Product ID: `10299658567920`.
 - Z072-9 Handle: `mellojoy-クリーミークリーム-ミディアムサイズ中号メロジョイシーソルトスフレ-z072-9-ブラインドボックスのおもちゃ-12歳以上対象`.
 - Z072-9 official product title: `Mellojoy - クリーミークリーム——ミディアムサイズ(中号)メロジョイシーソルトスフレ【Z072-9】【開封後のキャンセルができません】`.
