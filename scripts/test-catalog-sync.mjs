@@ -1,4 +1,4 @@
-// Current canonical catalog baseline: 118 records, including selectively recovered Z072-13.
+// Current canonical catalog baseline: 123 records, including selectively recovered Z072-13.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -105,7 +105,9 @@ const recoveredVariantIds = {
   "Z078-1": 49968294854896, "Z078-2": 50368876839152, "Z078-3": 50647964614896,
   "Z079-3": 50408637661424, "Z079-4": 50408637694192,
   "Z085-1": 51398893568240, "Z085-2": 51398893601008,
-  "Z072-9": 50481458151664
+  "Z072-9": 50481458151664,
+  "Z001-10": 51268935155952, "Z001-12": 51332797595888, "Z001-13": 51268935188720,
+  "Z001-14": 51268935221488, "Z001-15": 51332796514544
 };
 for (const [code, id] of Object.entries(recoveredVariantIds)) {
   const item = catalog.find(candidate => candidate.code === code);
@@ -117,8 +119,8 @@ for (const [code, id] of Object.entries(recoveredVariantIds)) {
   assert.equal(item.enabledForPurchase, false, code + " remains purchase-OFF");
 }
 assert.equal(catalog.some(item => item.code === "Z072-5"), false, "retired Z072-5 is not reintroduced");
-assert.ok(!catalog.some(item => ["Z001-10", "Z001-13", "Z001-14"].includes(item.code)),
-  "unmapped large-size Z001 variants remain unregistered");
+assert.equal(catalog.some(item => item.code === "Z001-11"), false, "unconfirmed Z001-11 remains unregistered");
+assert.equal(catalog.some(item => item.variantId === 51268920148208), false, "unlabelled shipping Variant is not assigned to a product code");
 const heldA041 = catalog.find(item => item.code === "A041");
 assert.equal(heldA041.variantId, 50556280537328, "A041's newer main Variant ID must be preserved");
 assert.ok(heldA041.productUrl && heldA041.officialTitle, "A041's newer main official metadata must be preserved");
@@ -160,5 +162,5 @@ const refreshedAuto = mergeCatalogCandidates([
   { code: "A037", imageUrl: localAutoImage, autoImageUrl: localAutoImage }
 ], catalog).find(item => item.code === "A037");
 assert.equal(refreshedAuto.imageUrl, localAutoImage, "catalog refresh never overwrites an existing local auto-image");
-assert.equal(catalog.length, 118, "canonical catalog includes verified Z072-9 and Z085 official records");
+assert.equal(catalog.length, 123, "canonical catalog includes verified Z072-9, Z085, and five Z001 mousse variants");
 assert.ok(catalog.every(item => item.enabledForPurchase === false), "all recovered catalog entries remain purchase-OFF");
