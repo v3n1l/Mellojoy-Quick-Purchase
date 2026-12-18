@@ -186,7 +186,7 @@ assert.equal(bodyTextReadCount, 5,
 context.location.pathname = "/orders/123";
 observerCallback([{}]);
 await new Promise(resolve => setImmediate(resolve));
-assert.equal(bodyTextReadCount, 5,
+assert.equal(bodyTextReadCount, 6,
   "同一documentが公式注文結果routeへ移った場合は既存の注文結果検知用inspectを再開する");
 assert.ok(source.includes("checkoutUiReadiness(pageText)"),
   "Checkout準備判定はinspect済みの本文文字列を再利用する");
