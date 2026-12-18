@@ -225,16 +225,16 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Note private historical Product JSON audit is intentionally excluded from public CI
         run: 'echo "SKIP: raw Product JSON snapshots are private; use owner-controlled PRIVATE_REVIEW_UPLOAD_DIR for a manual offline audit."'
-      - name: Run 117-record virtual-inventory Playwright Checkout verification
+      - name: Run 118-record virtual-inventory Playwright Checkout verification
         env:
-          FULL_CATALOG_REPORT_DIR: ${{ runner.temp }}/mellojoy-full-catalog-117
-        run: xvfb-run -a npm run test:full-catalog-checkout-117
-      - name: Upload 117-record product results and timing reports
+          FULL_CATALOG_REPORT_DIR: ${{ runner.temp }}/mellojoy-full-catalog-118
+        run: xvfb-run -a npm run test:full-catalog-checkout-118
+      - name: Upload 118-record product results and timing reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: full-catalog-117-checkout-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/mellojoy-full-catalog-117/
+          name: full-catalog-118-checkout-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mellojoy-full-catalog-118/
           if-no-files-found: ignore
           retention-days: 30
       - name: Test P1-2 Chromium MV3 Service Worker stop and Storage recovery
