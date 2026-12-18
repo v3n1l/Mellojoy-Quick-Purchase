@@ -2351,3 +2351,15 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - No catalog IDs, Handle mappings, or purchase flags were inferred or changed. No live Mellojoy requests, Cart Add, Checkout, order, or payment requests were performed.
 - Extension/package version is bumped from 0.1.19 to 0.1.20 in the follow-up release metadata PR.
 - P0-G live prefetch validation, P1-A live cadence, P1-B real dispatch reason analysis, P1-C fresh official Product JSON collection, and P0-H pre-release empty-Cart UI remain outstanding.
+
+
+## 2026-12-18 — P0-H pre-release Cart confirmation UI merged
+
+- PR #389 merged to main: `0ecdfe776b9ce7a6ebd7a81d51810ef8384d8479`.
+- Popup now offers an explicit read-only Cart check using the active official Mellojoy Japan tab. The content script accepts the request only from the extension Popup, only on the official homepage/cart routes, and only while purchase processing is idle.
+- The check performs GET `/cart.js` with same-origin credentials, no-store cache, and a 4-second timeout. It validates the complete item count/list shape and stores only status, item count, and timestamp; no cart line items, Cart URL, Checkout URL, cookies, or tokens are persisted.
+- Daily monitoring cannot be armed unless the latest pre-release result is empty and no older than 10 minutes. Non-empty, stale, unknown, and error results block arming. Cancellation remains available.
+- The existing purchase-time empty-Cart baseline, one-shot Cart Add, uncertainty lock, full Cart read-back, and no-order/no-payment boundary remain unchanged.
+- PR-head Validate, Chromium E2E, Package Extension, CodeQL, and GitHub-hosted Windows Chrome for Testing all passed. Official Product JSON audit was skipped by workflow policy and is not counted as a pass.
+- No live Mellojoy request was used during implementation or CI. The new Cart GET runs only after the user explicitly presses the Popup check button.
+- Release metadata follow-up bumps manifest / package / lock version from 0.1.20 to 0.1.21.
