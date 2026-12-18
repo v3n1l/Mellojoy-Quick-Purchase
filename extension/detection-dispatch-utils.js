@@ -1,16 +1,21 @@
 (() => {
   "use strict";
 
+  function getDetectionItemSignatureParts(item = {}) {
+    return {
+      code: String(item.code || ""),
+      title: String(item.productTitle || item.name || "").replace(/\s+/g, " ").trim(),
+      url: String(item.url || ""),
+      state: String(item.state || ""),
+      isProductPage: item.isProductPage === true,
+      imageUrl: String(item.imageUrl || ""),
+      variantName: String(item.variantName || "")
+    };
+  }
+
   function getDetectionItemSignature(item = {}) {
-    return [
-      item.code,
-      String(item.productTitle || item.name || "").replace(/\s+/g, " ").trim(),
-      item.url,
-      item.state,
-      item.isProductPage,
-      item.imageUrl,
-      item.variantName
-    ].join("|");
+    // JSON encoding avoids collisions when a field itself contains the delimiter.
+    return JSON.stringify(getDetectionItemSignatureParts(item));
   }
 
   function createDetectionDispatchController({
@@ -42,10 +47,24 @@
 
     function sendDetectionItems(items, metrics = {}, force = false) {
       const changed = [];
+      const signatureChangeReasons = {};
       for (const item of items) {
         const key = item.code ? "code:" + item.code : "url:" + item.url;
         const signature = getDetectionItemSignature(item);
-        if (force || lastItemSignatures.get(key) !== signature) changed.push(item);
+        const previous = lastItemSignatures.get(key);
+        if (force || previous !== signature) {
+          changed.push(item);
+          let reason = force ? "forced" : "new-item";
+          if (!force && previous !== undefined) {
+            try {
+              const before = JSON.parse(previous);
+              const after = getDetectionItemSignatureParts(item);
+              const changedFields = Object.keys(after).filter(field => before[field] !== after[field]);
+              reason = changedFields.length ? changedFields.join("+") : "signature-format-change";
+            } catch { reason = "signature-format-change"; }
+          }
+          signatureChangeReasons[reason] = (signatureChangeReasons[reason] || 0) + 1;
+        }
         lastItemSignatures.set(key, signature);
       }
       pendingDetectionDispatchAttemptCount += 1;
@@ -56,7 +75,9 @@
         changedCount: changed.length,
         totalCount: items.length,
         duplicateSuppressedCount: pendingDuplicateSuppressedCount,
-        detectionDispatchAttemptCount: pendingDetectionDispatchAttemptCount
+        detectionDispatchAttemptCount: pendingDetectionDispatchAttemptCount,
+        forcedDispatch: force === true,
+        signatureChangeReasons
       };
       pendingDuplicateSuppressedCount = 0;
       pendingDetectionDispatchAttemptCount = 0;
