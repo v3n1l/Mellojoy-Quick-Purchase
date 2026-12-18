@@ -2238,3 +2238,13 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - Fixed synthetic retry-wait budget: 1,050ms before → 350ms after; theoretical saving 700ms. This is not measured E2E latency and does not imply every case will reach Checkout under 1s.
 - Tests updated: Product JSON retry guards and A035 Chromium E2E request-count expectation. Required full Validate / Chromium / Package / Windows Chrome checks remain pending until CI reports.
 - No live Mellojoy access, Product JSON, Cart, Checkout, order, or payment request was made. No order-finalization/payment automation was added.
+## 2026-12-18 — PR #382 Checkout critical-path offline before/after verification
+
+- Clean main-based runtime PR #382 contains only 8 changed files; obsolete stacked PR #381 was closed as superseded.
+- CI: Validate / Chromium E2E / Package Extension Run `50207975937` success; CodeQL Run `50207975954` success; Windows Chrome for Testing Run `50207975941` success. Official Product JSON audit skipped by workflow policy.
+- Same A035 HTTP 404 → HTML fallback Playwright fixture: pre-optimization PR #379 Linux E2E `1,399ms`; optimized PR #382 Linux E2E `628ms`, a reduction of `771ms` (~55.1%). Windows Chrome for Testing optimized run: `651ms`.
+- Ordinary successful single-item fixture: detection→Checkout document arrival `91ms` Linux / `113ms` Windows. Post-arrival queue wait was approximately `1,504ms` / `1,508ms` and is intentionally excluded from the arrival KPI.
+- The fixed retry-delay budget changed from `1,050ms` to `350ms` (theoretical 700ms reduction); the observed Linux A035 E2E difference was 771ms. Keep these as separate measurements.
+- 114-record offline catalog Checkout simulation and MV3 Service Worker restart/Storage recovery passed. No order submission or payment request was made.
+- No live Mellojoy access, Product JSON, Cart, Checkout, order, or payment request was made. Authorized live measurement remains pending.
+
