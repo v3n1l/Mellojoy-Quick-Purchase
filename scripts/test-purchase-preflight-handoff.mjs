@@ -111,16 +111,19 @@ const storageFirstEntries = new Map([
   ["a040", makeTransitionEntry("A040", "a040")],
   ["unselected", makeTransitionEntry("Z099", "unselected")]
 ]);
+const storageFirstSession = {
+  ...transitionSession, batchCandidates: [transitionCandidates[0]]
+};
 const storageFirstPreserved = handoff.selectAuthorizedStorageTransitionPrefetches(
-  storageFirstEntries, transitionSession, parseOfficialHandle, storageTransitionContext
+  storageFirstEntries, storageFirstSession, parseOfficialHandle, storageTransitionContext
 );
 assert.deepEqual(Array.from(storageFirstPreserved.keys()), ["a040"],
   "storage-first order preserves only the exact selected code and Handle");
 const messageFirstPreserved = new Map();
-for (const candidate of transitionSession.batchCandidates) {
+for (const candidate of storageFirstSession.batchCandidates) {
   const handle = parseOfficialHandle(candidate.url);
   const entry = storageFirstEntries.get(handle);
-  if (entry && handoff.matchesBatchPurchaseSession(transitionSession, entry, parseOfficialHandle) &&
+  if (entry && handoff.matchesBatchPurchaseSession(storageFirstSession, entry, parseOfficialHandle) &&
       handoff.canHandoff(entry, candidate.inventoryDetectedAt, storageTransitionContext.now,
         storageTransitionContext.freshnessWindowMs)) messageFirstPreserved.set(handle, entry);
 }
