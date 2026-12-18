@@ -16,7 +16,7 @@
 - 12/18実測の基準: Homepage / Collection HTML poll 219 / 207件、全HTTP 200。fetch p50 955 / 977ms、start-to-start gap p50 1,760 / 1,934ms。P1-A適用前のbaseline。merged-detection 501件 / 338.8秒、duplicateSuppressedCount 0。P1-Bの新reason telemetryは未測定。
 - Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。P1-Cで理由別に分類できるようにしたが、公式情報が不足する候補へ推測IDは追加していない。purchase flagsは全件OFF。
 - P0-GはPR #384でstorage-first raceを修正済み。prefetch hit / handoff / AbortError、検知→Checkout速度、Prefetch reuseは次回の明示許可時間帯で実測する。1,000msは目標であり実サイト保証値ではない。
-- P0-HはPR #389でmainへSquash Merge済み。Popupから公式ショップのトップ/カート上で読み取り専用GET `/cart.js` を実行し、empty / non-empty / errorを表示。10分以内のempty確認がなければ本日のBot起動を拒否する。購入直前empty-Cart gateは維持。Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing成功。Official Product JSON auditはworkflow policyでskip。
+- P0-HはPR #389でUI実装、PR #391でShopify `item_count`（商品数量合計）と各line quantityの合計照合を修正し、両PRともmainへSquash Merge済み。Popupから公式ショップのトップ/カート上で読み取り専用GET `/cart.js` を実行し、empty / non-empty / errorを表示。10分以内のempty確認がなければ本日のBot起動を拒否する。商品行ごとのquantityを検証し、quantity合計と`item_count`一致を要求。購入直前empty-Cart gateは維持。PR #389 / #391ともValidate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing成功。Official Product JSON auditはworkflow policyでskip。
 - PR #357はZ085 child Variantの公式根拠不足でDraft / merge禁止を維持。ほかのopen PRは作業開始時に再確認する。
 - Public treeの `review-upload/` はREADMEのみ。history rewriteは393 branches / 0 tags / 4,293 reachable commitsで確認済み。GitHub内部PR refs・cached views・fork/clone/download済みコピーは別範囲。古いraw HARのdirect URLはrewrite後も応答したためGitHub Support purgeは未完了。
 - Security owner action: 公式ショップの既存カートを空にして新しいCart / Checkout sessionを作る（旧Checkout URLは再利用しない）。GitHub Supportへorphan/cached object purge可否を相談する。token・session URLはticketに含めない。main branch protectionは `protected=false` のままで、OwnerによるSettings変更が必要。
@@ -30,7 +30,7 @@
 | P0 | 商品identity / Handle / exact Variant ID / fresh available=true / empty Cart / one Cart Add / full Cart read-back | **維持・回帰テスト済み** | いずれも緩和しない。結果不明POSTは再送しない |
 | P0 | 商品検知→Checkout画面到達の1,000ms挑戦目標 | **継続KPI・実サイト未達確認** | 外部通信・Shopify応答・queueと拡張機能内処理を分離し、同条件p50/p95/maxで評価。保証値にしない |
 | P0-G | purchase-session transition中のProduct JSON prefetch abort | **PR #384 main反映・CI成功** | 次回の許可時間帯にprefetch reuse / AbortError / handoffを実測 |
-| P0-H | empty-Cart preflightの発売前可視化 | **PR #389 main反映・CI成功** | Popupで読み取り専用Cart確認。10分以内のempty確認を起動条件にし、購入直前gateも維持 |
+| P0-H | empty-Cart preflightの発売前可視化 | **PR #389・#391 main反映・CI成功** | Popupで読み取り専用Cart確認。数量合計とitem_countを照合し、10分以内のempty確認を起動条件にする。購入直前gateも維持 |
 | P1-A | Homepage / Collection poll cadence・response待ち | **PR #385 main反映・CI成功** | completion-aware scheduler適用済み。実サイトstart-to-start gap p50/p95を許可窓で測定 |
 | P1-B | detection dispatch重複抑制 | **PR #386 main反映・CI成功（診断強化）** | reason telemetryで501件の変化理由を特定。ログ根拠なしに状態変化を抑制しない |
 | P1-C | Product JSON collection partial / unresolved | **PR #387 main反映・CI成功（理由別診断）** | 次の許可窓で公式Product JSONを収集し、未解決理由に基づきcatalogを補完。Variant IDを推測しない |

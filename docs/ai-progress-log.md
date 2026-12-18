@@ -2363,3 +2363,12 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - PR-head Validate, Chromium E2E, Package Extension, CodeQL, and GitHub-hosted Windows Chrome for Testing all passed. Official Product JSON audit was skipped by workflow policy and is not counted as a pass.
 - No live Mellojoy request was used during implementation or CI. The new Cart GET runs only after the user explicitly presses the Popup check button.
 - Release metadata follow-up bumps manifest / package / lock version from 0.1.20 to 0.1.21.
+
+
+## 2026-12-18 — P0-H Shopify quantity semantics correction
+
+- PR #391 merged to main: `e989d9a4b08b40dc6e8f2a5bd64a7e80ba03b0ee`.
+- Shopify Cart `item_count` represents total unit quantity, not the number of line items. The P0-H pre-release check now validates every line quantity as a positive integer and requires their sum to equal `item_count`.
+- Regression cases cover empty cart, multiple units on one line, multiple lines with different quantities, and inconsistent/missing quantities.
+- PR #391 final CI: Validate / Package Extension / Chromium E2E / CodeQL / Windows Chrome for Testing all success. First Chromium E2E attempt had a checkout-navigation timeout after the fixture recorded checkout-ready; the failed job was rerun and passed. Windows E2E passed on the first attempt.
+- No live Mellojoy requests. The check remains GET-only; existing purchase-time empty-Cart validation is unchanged.
