@@ -129,7 +129,7 @@ const completed = {
   state: "completed",
   requestStartedAt: 1000,
   controller: { signal: { aborted: false } },
-  result: { ok: true, fetchedAt: 1400, product: { id: 1 } }
+  result: { ok: true, requestStartedAt: 1000, fetchedAt: 1400, product: { id: 1 } }
 };
 assert.equal(handoff.canHandoff(completed, 900, 1500, 5000), true);
 assert.equal(handoff.canUseCompletedResult(completed, 900, 1500, 5000), true);
