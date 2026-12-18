@@ -916,8 +916,9 @@ assert.ok(background.includes('"バリエーション " + Number(metrics.variant
 assert.ok(background.includes('"取得 " + Number(metrics.fetchMs'), "ネットワーク取得時間をログ表示すること");
 assert.ok(background.includes('message?.type === "PERFORMANCE_METRICS"'), "処理時間を通信ログへ保存すること");
 assert.ok(contentScript.includes("monitorControl.startPolling") && contentScript.includes("pollOfficialPage();") &&
-  monitorControlUtils.includes("if (owner) tick();") && monitorControlUtils.includes(": 1000;"),
-  "毎秒監視間隔を維持すること");
+  monitorControlUtils.includes("Promise.resolve(result).catch(() => {}).finally") &&
+  monitorControlUtils.includes("Math.max(0, intervalMs - elapsedMs)") && monitorControlUtils.includes(": 1000;"),
+  "非重複の完了待ちschedulerで1秒start-to-start目標を維持すること");
 assert.ok(contentScript.includes("CHECK_MONITOR_OWNER") && contentScript.includes("monitorControl.isOwner() && location.pathname === \"/\"") && contentScript.includes("pollOfficialPage();") && contentScript.includes("pollComparisonCollection();"), "所有者確認後にトップページの初回HTML確認を開始すること");
 assert.ok(contentScript.includes("pollState.onSuccess(requestStartedAtEpoch)") && monitorPollingStateUtils.includes("nextAt = Number(startedAt) + intervalMs"), "トップページHTMLの取得間隔をリクエスト開始時刻基準にすること");
 assert.ok(contentScript.includes("collectionPollState.onSuccess(startedAtEpoch)") && monitorPollingStateUtils.includes("nextAt = Number(startedAt) + intervalMs"), "商品一覧HTMLの取得間隔をリクエスト開始時刻基準にすること");
