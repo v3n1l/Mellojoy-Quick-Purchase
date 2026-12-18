@@ -1088,11 +1088,12 @@
           const cart=await response.json();if(!MellojoyCartPreflightUiUtils.isValidCartSnapshot(cart))throw new Error("公式Cartの数量情報が不完全なため、削除可否を判定できません。");
           return cart;
         };
+        if(!Number.isInteger(message.expectedItemCount)||message.expectedItemCount<1)throw new Error("削除前のカート件数を確認できません。公式カートを再確認してください。");
         const before=await readCart();
         if(before.item_count===0){sendResponse?.({ok:true,status:"empty",itemCount:0,checkedAt:Date.now()});return;}
+        if(before.item_count!==message.expectedItemCount)throw new Error("確認後にカートの件数が変わりました。削除せず、公式カートを再確認してください。");
         const response=await fetch(shopifyAjaxPath("cart/clear.js"),{method:"POST",redirect:"error",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
         if(!response.ok||response.redirected||new URL(response.url).origin!==location.origin)throw new Error("一括削除の応答を確認できませんでした。削除を再送せず、公式カートを直接確認してください。");
-        await response.json();
         const after=await readCart();
         if(after.item_count!==0){sendResponse?.({ok:false,status:"non-empty",itemCount:after.item_count,reason:"削除後もカートに商品が残っています。公式カートを直接確認してください。"});return;}
         sendResponse?.({ok:true,status:"empty",itemCount:0,checkedAt:Date.now()});
