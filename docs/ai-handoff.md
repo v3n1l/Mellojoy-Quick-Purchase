@@ -37,7 +37,7 @@
 - Empty-Cart baseline、Cart Add uncertainty lock、Cart Add POST一回、full Cart read-backを維持。既存カートなら停止。
 - 結果不明POSTは再送しない。正規の待機列・アクセス制御を迂回しない。
 - 注文確定・決済は自動化しない。
-- 12/18のHAR / Full Backupにはsessionを含むCart / Checkout URLがあった。raw値は再掲しない。公開済みデータの完全消去はGitHubのキャッシュ等を含め保証できないため、必要に応じてGitHub Supportへpurge可否を相談し、発行元のsessionも無効化・更新する。
+- 12/18のHAR / Full Backupにはsessionを含むCart / Checkout URLがあった。raw値は再掲しない。raw upload commitはmainのreachable historyから除外したが、確認時点で古いraw fileのdirect URLはまだ応答した。GitHub Supportへrepository / file pathを伝えてorphan object / cache purge可否を相談する。token値はticketに含めない。発行元のsessionも無効化・更新する。
 ---
 
 # Historical handoff — 2026-12-17 public data minimization

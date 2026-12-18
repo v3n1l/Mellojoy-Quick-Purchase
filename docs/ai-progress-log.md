@@ -2318,3 +2318,7 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 ### 変更していないもの
 - extension runtime code、catalog、Variant ID、purchase flags、settings schema、注文・決済挙動は変更していない。
 - 実サイトへの追加アクセス、Cart Add、注文確定、決済要求は実行していない。
+### Security follow-up — raw object direct URL
+- mainのreachable historyからraw upload commitを除外した後も、確認時点で古いraw fileのdirect URLが応答することを確認。
+- GitHubのorphan object / cacheはGit ref更新だけではpurgeできない。公開済みとして扱い、GitHub Supportへrepository / file pathのpurge可否を相談する。token値はSupport ticketへ記載しない。
+- 発行元のCart / Checkout sessionを無効化・更新する。GitHub Support対応完了まではraw dataが再取得可能な可能性を前提とする。
