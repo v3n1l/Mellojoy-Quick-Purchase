@@ -30,7 +30,7 @@
 | P1 | 実サイトのprefetch reuse / 404 recovery / detection→Checkout latency | **許可監視窓で実測待ち** | 1/2/3商品を複数sample採取し、p50/p95/max/sample countと追加GET数を記録 |
 | P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Windows / CodeQLをrequiredにする |
 | P1 | Z085 catalog PR #357 | **Draft・Variant未確定・merge禁止** | 公式Product JSONでHandle / child Variantを独立確認。推測IDを登録しない |
-| P0-G | purchase-session transition中のProduct JSON prefetch abort | **12/18実測で再発・未修正** | storage.onChanged invalidationとSTART_BATCH_PURCHASEの順序を再現し、exact-session handoffを維持する |
+| P0-G | purchase-session transition中のProduct JSON prefetch abort | **PR #384実装済み・最終CI検証中** | storage-first / message-first、1/2/3商品、所有権・Handle・鮮度のnegative testとChromium / Windows E2Eを完了後mainへ統合 |
 | P0-H | empty-Cart preflightの発売前可視化 | **安全停止は正常・事前案内不足** | 発売前のCart確認UIを追加。最終empty-Cart gateは維持 |
 | P1-A | Homepage / Collection poll cadence・response待ち | **実測で1秒/page未達** | scheduler waitとfetch timeを分離し、overlapなしでstart-to-startを改善 |
 | P1-B | detection dispatch重複抑制 | **501 events / 338.8s、suppressed 0** | fingerprintとvolatile fieldを監査し、変化のない再dispatchを抑制 |
@@ -138,7 +138,11 @@
 12/18実機ログではA042 / A040の先行取得がAbortErrorで終了し、prefetch hit / handoffは0件。purchase-flowは約630msのempty-Cart baselineで既存カートを検出して停止した。Cart Add POSTは0回であり、この停止自体は正しい安全動作。詳細は[監査資料](runtime-log-analysis-2026-12-18.md)を参照。
 
 ### P0-G — session transition / prefetch abort race
-- storage.onChangedとSTART_BATCH_PURCHASEの順序を再現し、exact-session handoffを維持。Validate / Chromium E2E / Windows E2E成功を完了条件とする。
+- PR #384で修正。Backgroundが `adding-to-cart` をStorageへ保存してから `START_BATCH_PURCHASE` を配送するstorage-first順序でも、選択済み商品コード・公式Handle・inventoryDetectedAt・session/tab ownershipが一致し、freshness内にある検知後Product JSON GETだけを維持する。
+- preservationはhandoff claimを先取りせず、後続messageが届いた時点で既存のsessionId / startedAt照合へ引き継ぐ。所有権喪失、monitor無効、非公式origin/page、session不正、候補不一致、古いGETは引き続きabort。
+- deterministic testでstorage-first / message-first、1 / 2 / 3候補、owner loss、disabled monitor、origin/page、session identity、tab ownership、Handle/code mismatch、request freshnessを検証。
+- Chromium mock E2Eで1 / 2 / 3商品それぞれについて最新Product JSON、single Cart Add POST、全Cart read-back、Checkout到達を検証。注文送信・決済要求は0回。
+- 最終CIのValidate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testingがすべて成功した後にmainへSquash Merge。実サイト効果は次回の明示許可された計測窓でのみ確認する。
 ### P0-H — empty-Cartの発売前可視化
 - 発売前にCart状態を確認・警告。購入直前の最終empty-Cart gateは必ず維持。
 ### P1-A — poll cadence
