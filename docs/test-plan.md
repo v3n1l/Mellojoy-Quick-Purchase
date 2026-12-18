@@ -1,6 +1,6 @@
 # テスト計画
 
-最終更新: 2026-12-17
+最終更新: 2026-12-18
 
 ## 自動検証
 
@@ -242,7 +242,7 @@ GitHub Actionsで次を実行する。
 
 ## CI実行構成
 
-- Node.js 24 / Playwright 1.57.0はpackage.jsonとpackage-lock.jsonで固定し、CIはnpm ciで依存関係を復元する。
+- Node.js 24 / Playwright 1.66.0はpackage.jsonとpackage-lock.jsonで固定し、CIはnpm ciで依存関係を復元する。
 - `npm run check:syntax` はGit管理下の全.js/.mjsを列挙して構文検査し、新規ファイルの検査漏れを防ぐ。
 - `npm run test:manifest` はManifest参照先、重複、MAIN / ISOLATED world、document_start / document_idle、Content ScriptとService Workerの依存読み込み順を検査する。
 - `npm run test:popup-state` はPopupの商品グループ構成・希望枠正規化・商品別進捗表示状態をDOMに依存しない単体テストで確認する。
@@ -263,5 +263,5 @@ npm run test:e2e
 - `validate` ジョブ：マニフェスト・カタログ検証、各種ユニット／モックテスト、JavaScript構文検査を実行する。
 - `chromium-e2e` ジョブ：PlaywrightとChromiumを準備し、拡張機能E2Eを実行する。両ジョブは独立して並列実行する。
 - PlaywrightのnpmキャッシュとChromiumブラウザーキャッシュを共有し、同じバージョンの依存物を毎回ダウンロードする時間を減らす。
-- キャッシュキーはNode 24・Playwright 1.57.0・Chromium構成を含む。Playwrightのバージョンを変更した場合はキーも更新する。
+- キャッシュキーはNode 24・Playwright 1.66.0・Chromium構成を含む。Playwrightのバージョンを変更した場合はキーも更新する。
 - Chromium E2Eの公式ショップ通信は引き続きPlaywright fixtureで置き換え、実店舗・注文・決済には接続しない。
