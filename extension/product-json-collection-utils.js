@@ -112,11 +112,11 @@
       else if (handleProducts.length === 1) { product = handleProducts[0]; matchReason = "registered-product-url"; }
       else if (possible.length === 1) { product = possible[0]; matchReason = "title-or-code"; }
       else if (possible.length > 1) {
-        return { code, name: candidate.name, classification: "要確認", reason: "複数の商品JSONが候補に一致しました", matchMode: "", productTitle: "", handle: "", handles: possible.map(item => String(item.handle || "")).filter(Boolean), variantId: null, availability: "不明", matchReason: "multiple-products" };
+        return { code, name: candidate.name, classification: "要確認", reason: "複数の商品JSONが候補に一致しました", matchMode: "", productTitle: "", handle: "", handles: possible.map(item => String(item.handle || "")).filter(Boolean), variantId: null, availability: "不明", matchReason: "multiple-products", variantReasonCode: "multiple-products" };
       }
-      if (!product) return { code, name: candidate.name, classification: options.collectionComplete === false ? "要確認" : "停止", reason: options.collectionComplete === false ? "Product JSON収集が未完了のため、未取得か未公開か確認できません" : "取得した公式Product JSONに該当商品がありません", matchMode: "", productTitle: "", handle: "", handles: [], variantId: null, availability: "未公開・未取得", matchReason: "not-found" };
+      if (!product) return { code, name: candidate.name, classification: options.collectionComplete === false ? "要確認" : "停止", reason: options.collectionComplete === false ? "Product JSON収集が未完了のため、未取得か未公開か確認できません" : "取得した公式Product JSONに該当商品がありません", matchMode: "", productTitle: "", handle: "", handles: [], variantId: null, availability: "未公開・未取得", matchReason: "not-found", variantReasonCode: "not-found" };
       if (expectedHandle && String(product.handle || "") !== expectedHandle) {
-        return { code, name: candidate.name, classification: "停止", reason: "登録商品URLのHandleと公式JSONが一致しません", matchMode: "", productTitle: product.title || "", handle: product.handle || "", handles: [String(product.handle || "")].filter(Boolean), variantId: null, availability: "不明", matchReason };
+        return { code, name: candidate.name, classification: "停止", reason: "登録商品URLのHandleと公式JSONが一致しません", matchMode: "", productTitle: product.title || "", handle: product.handle || "", handles: [String(product.handle || "")].filter(Boolean), variantId: null, availability: "不明", matchReason, variantReasonCode: "handle-mismatch" };
       }
       const resolved = resolveVariant(prepared, product, expectedId);
       const variant = resolved.variant;
@@ -133,6 +133,8 @@
       return {
         code, name: candidate.name, classification,
         reason: resolved.reason || availabilityReason,
+        variantReasonCode: resolved.status !== "matched" ? resolved.reasonCode :
+          !snapshotFresh ? "snapshot-stale" : observedAvailable === null ? "availability-unknown" : "matched",
         handles: [String(product.handle || "")].filter(Boolean),
         matchMode: resolved.matchMode || "", productTitle: String(product.title || ""),
         handle: String(product.handle || ""), variantId: resolved.variantId || null,
@@ -171,10 +173,25 @@
         !["販売可能", "売り切れ"].includes(String(item?.observedAvailability || ""));
     });
     const complete = candidateCount > 0 && results.length === candidateCount && unresolved.length === 0;
+    const unresolvedDetails = unresolved.map(item => ({
+      code: String(item?.code || ""),
+      classification: String(item?.classification || "要確認"),
+      reasonCode: String(item?.variantReasonCode || item?.matchReason || "identity-incomplete"),
+      reason: String(item?.reason || "公式情報が不足しています").slice(0, 160),
+      handle: String(item?.handle || "")
+    })).filter(item => item.code);
+    const unresolvedReasonCounts = {};
+    for (const item of unresolvedDetails) {
+      unresolvedReasonCounts[item.reasonCode] = (unresolvedReasonCounts[item.reasonCode] || 0) + 1;
+    }
+    const missingResults = Math.max(0, candidateCount - results.length);
+    if (missingResults) unresolvedReasonCounts["no-audit-result"] = missingResults;
     return {
       complete, candidateCount, completedCount: Math.max(0, results.length - unresolved.length),
-      unresolvedCount: unresolved.length + Math.max(0, candidateCount - results.length),
-      unresolvedCodes: unresolved.map(item => String(item?.code || "")).filter(Boolean),
+      unresolvedCount: unresolved.length + missingResults,
+      unresolvedCodes: unresolvedDetails.map(item => item.code),
+      unresolvedReasonCounts,
+      unresolvedDetails: unresolvedDetails.slice(0, 120),
       reason: complete ? "all-leaf-identities-and-variant-inventory-observed" :
         results.length !== candidateCount ? "candidate-result-count-mismatch" :
         "missing-or-ambiguous-official-product-identity"

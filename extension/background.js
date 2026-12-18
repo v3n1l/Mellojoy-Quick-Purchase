@@ -1993,6 +1993,8 @@ async function runProductJsonCollection() {
         globalCompletedCount: globalCompletion.completedCount,
         globalUnresolvedCount: globalCompletion.unresolvedCount,
         globalUnresolvedCodes: globalCompletion.unresolvedCodes.slice(0, 120),
+        globalUnresolvedReasonCounts: globalCompletion.unresolvedReasonCounts,
+        globalUnresolvedDetails: globalCompletion.unresolvedDetails,
         globalCompletionReason: globalCompletion.reason
       });
       if (globalCompletion.complete) break;
@@ -2019,7 +2021,9 @@ async function runProductJsonCollection() {
       stopReason, globalCandidateCount: globalCompletion?.candidateCount ?? null,
       globalCompletedCount: globalCompletion?.completedCount ?? null,
       globalUnresolvedCount: globalCompletion?.unresolvedCount ?? null,
-      globalUnresolvedCodes: globalCompletion?.unresolvedCodes?.slice(0, 120) || []
+      globalUnresolvedCodes: globalCompletion?.unresolvedCodes?.slice(0, 120) || [],
+      globalUnresolvedReasonCounts: globalCompletion?.unresolvedReasonCounts || {},
+      globalUnresolvedDetails: globalCompletion?.unresolvedDetails || []
     });
     await chrome.alarms.clear(PRODUCT_JSON_COLLECTION_ALARM);
     if (complete) {

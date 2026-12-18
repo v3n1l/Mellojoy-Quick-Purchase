@@ -153,4 +153,35 @@ assert.deepEqual(
   }).unresolvedCodes),
   ["A041"], "曖昧な商品・Variant・在庫不明は未完了としてコードを記録する"
 );
-console.log("Product JSON collection audit, global completion gate and strict Variant ID mismatch tests passed.");
+const unresolvedAudit = api.assessGlobalCollectionCompletion({
+  summary: { candidateCount: 3 },
+  results: [
+    { code:"A040", productTitle:"", handle:"", variantId:null, matchMode:"", matchReason:"not-found",
+      variantReasonCode:"not-found", classification:"要確認", reason:"Product JSON収集が未完了のため未取得か未公開か確認できません" },
+    { code:"A041", productTitle:"", handle:"", variantId:null, matchMode:"", matchReason:"multiple-products",
+      variantReasonCode:"multiple-products", classification:"要確認", reason:"複数の商品JSONが候補に一致しました" },
+    { code:"A042", productTitle:"Official", handle:"official-a042", variantId:null, matchMode:"", matchReason:"registered-product-url",
+      variantReasonCode:"variant-id-mismatch", classification:"停止", reason:"登録Variant IDが商品JSONにありません" }
+  ]
+});
+assert.deepEqual({ ...unresolvedAudit.unresolvedReasonCounts }, {
+  "not-found":1, "multiple-products":1, "variant-id-mismatch":1
+}, "未解決商品を公式JSON不一致・候補曖昧・Variant ID不一致の理由別に集計する");
+assert.deepEqual(Array.from(unresolvedAudit.unresolvedDetails, item => item.code), ["A040","A041","A042"],
+  "未解決商品ごとのコードと理由を保持し、カタログやVariant IDを推測変更しない");
+assert.equal(unresolvedAudit.complete, false, "未解決が1件でも残る場合は収集完了にしない");
+const handleMismatchAudit = api.auditCatalog(
+  [{ code:"A043", name:"商品A", officialTitle:"Official A043", productUrl:"https://www.mellojoyjapan.com/products/expected-a043" }],
+  [{ handle:"wrong-a043", title:"Official A043", variants:[{ id:430, sku:"A043", title:"Default Title", available:true }] }]
+);
+assert.equal(handleMismatchAudit.results[0].variantReasonCode, "handle-mismatch",
+  "登録済み公式Handleと異なるProduct JSON候補はHandle不一致として分類する");
+const missingAvailabilityReasonAudit = api.auditCatalog(
+  [{ code:"A044", name:"商品B", officialTitle:"Official A044", variantId:440,
+     productUrl:"https://www.mellojoyjapan.com/products/official-a044" }],
+  [{ handle:"official-a044", title:"Official A044",
+     variants:[{ id:440, sku:"A044", title:"Default Title" }] }]
+);
+assert.equal(missingAvailabilityReasonAudit.results[0].variantReasonCode, "availability-unknown",
+  "Variantのavailableがbooleanで観測できない場合は在庫不明として分類する");
+console.log("Product JSON collection audit, unresolved reason breakdown, handle mismatch, availability unknown, global completion gate and strict Variant ID mismatch tests passed.");
