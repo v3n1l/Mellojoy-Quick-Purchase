@@ -256,8 +256,8 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "extension/catalog.js
 const parentCodes = new Set(catalog.map(item => String(item.parentCode || "").trim().toUpperCase()).filter(Boolean));
 const candidates = catalog.filter(item => /^(?:A|B|D|Z)\d{3}(?:-\d{1,2})?$/.test(String(item.code || "").toUpperCase()) &&
   !parentCodes.has(String(item.code || "").toUpperCase()));
-assert.equal(catalog.length, 114);
-assert.equal(candidates.length, 103);
+assert.equal(catalog.length, 117);
+assert.equal(candidates.length, 105);
 
 const collection = await fetchProducts();
 const fetchedAt = Date.now();
