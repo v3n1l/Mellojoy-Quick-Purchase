@@ -1,24 +1,29 @@
-## Current status — 2026-12-18 main v0.1.22 / PR #394
+## Current status — 2026-12-18 main v0.1.23 / PR #396
 
-- Current main: `394dedb2ea155a4f6b22529a5f98ac409c2f4c0d`. PR #394 is merged; it updates only `review-upload/README.md` retention/exclusion policy. No runtime, catalog, Variant ID, purchase candidate, or Bot setting changes.
-- Extension / package / lock version: 0.1.22. Canonical catalog: 114 records (103 leaf + 11 parent); all purchase flags remain OFF.
-- PR #384 P0-G, #385 P1-A, #386 P1-B, #387 P1-C, and #393 P0-H are merged. PR #394 docs-only is merged.
-- CI evidence for PR #394/main: Validate, Chromium E2E, Package Extension passed (Validate run `50233854636`); CodeQL passed (run `50233854661`); Windows Chrome for Testing passed on rerun (run `50233854671`). The initial Windows attempt failed but the failure did not reproduce on rerun; do not describe it as fixed by a code change. Official Product JSON audit was skipped by workflow policy, not passed.
-- Latest extension artifact: `Mellojoy-Quick-Purchase-0.1.22`, artifact ID `17198373209`, 200,929 bytes, SHA-256 `6b36274b7c4ed11f20a7e40c12c15f53d5fe958f1704230c8cd099a5b0d3222f`; expires 2027-01-17 UTC. Do not distribute the separate catalog report artifact.
-- P0-H Popup auto-preflight checks GET `/cart.js` when the active tab is the official shop homepage/Cart. If non-empty, clearing requires explicit user approval, a fresh pre-clear Cart read, one POST `/cart/clear.js`, and a GET read-back proving empty. Never retry an uncertain clear POST. No order/payment actions.
-- P0-G prefetch transition fix, P1-A completion-aware scheduler, P1-B detection reason telemetry, and P1-C unresolved reason telemetry are implemented and CI-verified. Their real-site effects remain unmeasured. The 12/18 measurements (homepage/collection start-to-start p50 1,760/1,934ms before P1-A; 501 dispatches / 338.8s and zero suppressions before P1-B) are historical baselines, not post-fix results.
-- Static catalog coverage (12/18 audit): 103 leaf candidates; 35 have official URL + Variant ID + officialTitle, 4 partial, 64 missing all three; 13 children lack parent records. Product JSON collection then had 5 completed / 98 unresolved of 103 candidates. This is not a current official Product JSON/inventory check. Do not infer IDs; purchase flags remain OFF.
-- PR #357 Z085 child Variant remains Draft / unmerged until official evidence confirms the exact child Variant ID.
-- `review-upload/` public tree contains README only. PR #394 clarifies retention rules. Historical raw exports removed by PR #372, but GitHub internal refs/caches/forks/clones/downloaded copies are outside the verified purge scope; GitHub Support follow-up remains outstanding.
-- Security owner actions: rotate/replace the old official Cart / Checkout session at its source; do not reuse old Checkout URLs. Ask GitHub Support about orphan/cache purge without including tokens or session URLs. Branch protection was recorded as disabled in the earlier audit, but live API re-verification was blocked by permissions; Owner should configure PR-required and required checks in GitHub Settings.
-- Live shop traffic is allowed only in a user-approved time window and only after the user explicitly says 「計測開始」. No order confirmation or payment automation.
+- PR #396 merge commit: `004040dbf7a675f2f5cb17484446e78a1b61de62`. The catalog release is merged into main; the stale-base PR #357 is closed as superseded.
+- Extension / package / lock version: **0.1.23**. Canonical catalog: **123 records (111 leaf candidates + 12 parent/series records)**. All 123 `enabledForPurchase` flags are OFF.
+- PR #396 adds nine catalog records: Z001-10 / 12 / 13 / 14 / 15 (large-size mousse), Z072-9 (sea-salt soufflé), and Z085 parent + Z085-1 / Z085-2. These are eight new leaf candidates plus one Z085 parent.
+- Evidence source: saved Japanese official Product JSON snapshot `mellojoy-product-json-snapshots-2026-12-15.json`, exportedAt `2026-12-15T03:08:41.697Z`. All 11 Product JSON entries were compared with the canonical catalog. The new mappings are:
+  - Z001-10 `51268935155952`; Z001-12 `51332797595888`; Z001-13 `51268935188720`; Z001-14 `51268935221488`; Z001-15 `51332796514544`.
+  - Z072-9「メロジョイシーソルトスフレ」`50481458151664`.
+  - Z085-1「ミルクソルト」`51398893568240`; Z085-2「キャラメルオリジナル」`51398893601008`.
+- The other entries in the 11-record snapshot (Z095-1/2, D002, Z089-1/2, A036, Z078-1/2/3, Z087-1/2, and A041) already existed in the catalog with their identity fields. Their records and statuses were left untouched; A041 remains protected.
+- The original 114 catalog records were compared by code and full JSON value against main before the additions: no existing record was changed or removed. Existing image URLs, manual/auto image fields, product URLs, Variant IDs, statuses, and purchase flags were preserved. No image was assigned to any new record. Chrome local storage / local purchase settings were not touched.
+- Z001-11 remains unregistered because no code-bearing Variant was found. The unlabelled shipping Variant `51268920148208` was not assigned. Z072-8「メロジョイ贅沢スフレ いちご」is separate from Z072-9 and remains unverified. A029, A033, Z080, Z084, and Z092 were not present as official product entries in this particular 12/15 snapshot; no values were inferred.
+- Updated static catalog coverage: 111 leaf candidates; 43 have official URL + Variant ID + officialTitle, 4 partial, 64 missing all three; 11 children still lack parent records. The earlier collection result (5 completed / 98 unresolved of 103) is a historical baseline, not a current inventory audit. The 12/15 saved snapshot independently verifies eight additional leaf candidates; historical `available` values are not current stock.
+- PR #396 CI: Validate, Chromium E2E, Package Extension, CodeQL, and Windows Chrome for Testing passed. Official Product JSON audit was skipped by workflow policy, not passed.
+- Main push CI: Validate / Chromium E2E / Package Extension passed (run `50240151681`); CodeQL passed (run `50240151723`); Windows Chrome for Testing passed (run `50240151660`). Official Product JSON audit was skipped by design.
+- Latest main extension artifact: `Mellojoy-Quick-Purchase-0.1.23`, artifact ID `17201142264`, 201,394 bytes, SHA-256 `72532f58ded1470805b9466cc1ba67a7fb741faec2d1a0f7440817eb19beee00`; expires 2027-01-17 UTC. Separate full-catalog report artifact ID `17201891053` is not the extension ZIP.
+- No runtime purchase logic changed. P0-H Popup Cart preflight / explicit clear behavior remains as previously documented. No live Mellojoy request, Cart operation, Checkout navigation, order, or payment action was performed for this catalog update.
+- `review-upload/` public tree contains README only. Historical raw exports removed by PR #372; GitHub internal refs/caches/forks/clones/downloaded copies remain outside the verified purge scope. GitHub Support follow-up and source-side old Cart / Checkout session invalidation remain outstanding.
+- Live shop traffic is allowed only in the user's approved time window and only after the user explicitly says 「計測開始」. No order confirmation or payment automation.
 
 ## Next work sequence
 
-1. User-side v0.1.22 UI check: verify Popup auto Cart preflight and empty/non-empty/error display; if clearing is needed, review the explicit confirmation carefully. Do not clear without the user's deliberate action.
-2. At the next explicitly authorized release window, measure P0-G prefetch hit/handoff/AbortError, P1-A scheduler/fetch/start gaps, P1-B dispatch reason counts, P1-C unresolved reasons, same-session detection→Checkout p50/p95/max, and post-arrival queue/challenge/hydration/UI-ready stages.
-3. Only implement further runtime changes when the new measurements identify a specific extension-controlled bottleneck. Preserve exact identity/Handle/Variant, latest available=true, empty-Cart gate, one Cart Add, uncertainty lock, full Cart read-back, and normal queue/access controls.
-
+1. User-side action: install/reload extension v0.1.23 and confirm the nine new catalog rows are visible with purchase OFF. Do not enable any new candidate automatically.
+2. At the next explicitly authorized release window, run read-only official Product JSON checks and runtime measurements only after the user says 「計測開始」.
+3. Continue unresolved identity work from additional saved official JSON/logs first. A029 / A033, Z072-8, Z080, Z084, and Z092 remain unresolved where official evidence is absent; leave Variant IDs blank.
+4. Only implement further runtime changes when new measurements identify an extension-controlled bottleneck. Preserve exact identity/Handle/Variant, latest available=true at the detected-in-stock moment, empty-Cart gate, one Cart Add, uncertainty lock, full Cart read-back, and normal queue/access controls.
 
 
 ---

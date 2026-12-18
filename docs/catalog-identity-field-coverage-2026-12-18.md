@@ -36,7 +36,7 @@ The 11 child records are Z078-1 through Z078-3, Z080-1 through Z080-4, Z084-1, Z
 ## Additional saved official Product JSON evidence — Z001, Z072-9 and Z085
 
 - Snapshot: `mellojoy-product-json-snapshots-2026-12-15.json`, exportedAt `2026-12-15T03:08:41.697Z` (saved evidence; no live request in this audit).
-- The snapshot contains 11 Product JSON records. The entries already existed in the catalog except for five new Z001 child variants, Z072-9, and the Z085 parent plus two children.
+- The snapshot contains 11 Product JSON records. The new catalog mappings are five Z001 child variants, Z072-9, and the Z085 parent plus two children. Other existing matches (Z095-1/2, D002, Z089-1/2, A036, Z078-1/2/3, Z087-1/2, A041) were already present and were left unchanged, including their statuses. A041 remains protected.
 - A029, A033, Z072-8, Z080, Z084, and Z092 were not present as official product entries in this particular snapshot; their unresolved fields/codes were not inferred or filled.
 - Z001 large-size mousse Product ID: `10424863719664`.
 - Z001 Handle: `mellojoy-ムースクリーム-ラージサイズlメロジョイスフレ-z001-開封後のキャンセルができません-12歳以上対象`.

@@ -2396,3 +2396,37 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - runtime code、catalog、Variant IDs、purchase settings、Bot settings、実サイトアクセス、注文・決済処理は変更・実行していない。
 - 次はv0.1.22 UIのユーザー側確認、その後に次回許可窓での実測、最後に実測根拠に基づくruntime改善の順とする。
 
+
+
+## 2026-12-18 — PR #396 saved official Product JSON catalog reconciliation merged
+
+PR #396 merge commit: `004040dbf7a675f2f5cb17484446e78a1b61de62`  
+PR: [#396](https://github.com/v3n1l/Mellojoy-Quick-Purchase/pull/396)  
+状態: Squash Merge済み。release v0.1.23。
+
+### 保存済み公式Product JSONから確認した内容
+- Source: `mellojoy-product-json-snapshots-2026-12-15.json`、exportedAt `2026-12-15T03:08:41.697Z`。11 Product JSON entriesを現行catalogと照合。実サイトへの新規requestは行っていない。
+- 既存catalogに一致したコードはZ095-1/2、D002、Z089-1/2、A036、Z078-1/2/3、Z087-1/2、A041。すべて既存のVariant ID / Handle / officialTitleと照合し、statusを含め既存レコードは一切変更していない。A041は保護対象のまま。
+- Z001 large-size mousse Handle / Product titleを確認し、Z001-10=51268935155952、Z001-12=51332797595888、Z001-13=51268935188720、Z001-14=51268935221488、Z001-15=51332796514544を登録。
+- Z072-9「メロジョイシーソルトスフレ」の正式タイトル・Handle・単一Variant ID 50481458151664を確認。Z072-8「メロジョイ贅沢スフレ いちご」とは別商品として扱う。
+- Z085「プリンクリームわん」の親Handle / Product title、Z085-1「ミルクソルト」=51398893568240、Z085-2「キャラメルオリジナル」=51398893601008を確認。旧Draft PR #357を閉じ、最新main基準のPR #396へ集約。
+- Z001-11はコード付きVariantなし。コードのない発送用Variant ID 51268920148208は割り当てない。A029 / A033 / Z072-8 / Z080 / Z084 / Z092は今回の12/15 snapshotに該当Product entryがなく、未確認のまま。
+
+### Catalog / preservation
+- Catalog: 114 → 123 records（111 leaf + 12 parent）。追加9 recordsはZ001-10/12/13/14/15、Z072-9、Z085親・子2件。新規leafは8候補。
+- Existing 114 recordsをcodeごとにfull JSON比較し、全件一致を確認。既存商品情報・画像URL・manual/auto image・Variant ID・purchase flagは変更なし。新規レコードに画像を追加していない。
+- 全123レコードの`enabledForPurchase`はfalse。Chrome local storage / local purchase settingsは変更していない。
+- Static identity coverage: 111 leaf candidates、43 full identity fields、4 partial、64 missing all three、11 children without parent record。過去のavailable値は現在の在庫根拠に使わない。
+
+### Test / CI / artifact
+- PR #396: Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing success。Official Product JSON auditはworkflow policyでskip。
+- Main push: Validate・Chromium E2E・Package Extension success（run `50240151681`）、CodeQL success（run `50240151723`）、Windows Chrome for Testing success（run `50240151660`）。Official Product JSON auditはskip。
+- 123-record offline Playwright Checkout test、111-candidate simulation（37 groups）、12/08 historical snapshot boundary test、catalog sync / product memo / Variant ID documentation testsを更新し、CI success。
+- Main extension artifact: `Mellojoy-Quick-Purchase-0.1.23` / artifact ID `17201142264` / 201,394 bytes / SHA-256 `72532f58ded1470805b9466cc1ba67a7fb741faec2d1a0f7440817eb19beee00`。
+- Separate full-catalog report artifact ID `17201891053` は拡張機能ZIPではない。
+
+### 安全境界・残作業
+- 実サイトProduct JSON / inventory / Cart / Checkoutへのlive requestなし。Cart操作・注文・決済なし。Product JSONの歴史的available値を現在在庫と扱わない。
+- Runtime purchase logic変更なし。Manifest / package / lock versionを0.1.23へ整合。
+- 次はユーザー側でv0.1.23を更新・再読み込みし、新規候補が購入OFFで表示されることを確認。その後、ユーザーが許可した時間帯にその場で「計測開始」と明示した場合だけ、read-only公式照合・runtime measurementを行う。
+- A029 / A033 / Z072-8 / Z080 / Z084 / Z092の未確認項目は推測で埋めない。Variant IDが未確認なら空欄を維持。

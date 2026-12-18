@@ -3,21 +3,22 @@
 更新日: 2026-12-18  
 正本: このファイルを唯一の実装優先順位・進行管理の正本とする。個別監査レポートや日付付き監査資料は証拠・履歴として参照し、現在状態は本書冒頭と `docs/ai-handoff.md` を優先する。
 
-## 2026-12-18 現在状態 — main v0.1.22
+## 2026-12-18 現在状態 — main v0.1.23
 
-- main基準: `394dedb2ea155a4f6b22529a5f98ac409c2f4c0d`（PR #394 squash merge）。PR #394は `review-upload/README.md` の保持・除外ポリシーを明文化したdocs-only変更で、runtime code・catalog・Variant ID・購入候補・Bot設定は変更していない。
-- `extension/manifest.json` / `package.json` / `package-lock.json`: v0.1.22。canonical catalogは114 records（103 leaf + 11 parent）、`enabledForPurchase: true` は0件。
-- PR #384 P0-G、#385 P1-A、#386 P1-B、#387 P1-C、#393 P0-HのPopup自動Cart preflight / 明示的Cart clearはmain反映済み。PR #394もmain反映済み。
-- PR #394 main CI（Validate run `50233854636`）: Validate・Chromium E2E・Package Extension success。CodeQL run `50233854661` success。Windows Chrome for Testing run `50233854671` success（初回失敗後のrerunで成功）。初回Windows失敗は再現せず、コード修正による解消とは扱わない。Official Product JSON auditはworkflow policyでskipされており、成功・実サイト監査として数えない。
-- v0.1.22 extension artifact: `Mellojoy-Quick-Purchase-0.1.22`、artifact ID `17198373209`、200,929 bytes、SHA-256 `6b36274b7c4ed11f20a7e40c12c15f53d5fe958f1704230c8cd099a5b0d3222f`。有効期限は2027-01-17 UTC。catalog report artifactとは区別する。
-- P0-H: Popup起動時、公式ショップのトップ/CartがアクティブならGET `/cart.js` で状態を自動確認。non-empty時はユーザーの明示承認がある場合だけ最新Cartを再確認してPOST `/cart/clear.js` を1回実行し、GET read-backで空を確認する。POST結果不明時は再送しない。注文・決済は対象外。
-- P1-A scheduler、P1-B dispatch telemetry、P1-C unresolved reason telemetry、P0-G prefetch transition fixは実装・CI済みだが、実サイトでの改善は未計測。12/18の旧baseline（P1-A前: homepage / collection start-to-start gap p50 1,760 / 1,934ms、P1-B前: 501 dispatch / 338.8秒・suppression 0）は比較基準であり、修正後の数値ではない。
-- 12/18静的catalog field coverage: 103 leaf中、official URL・Variant ID・officialTitleの3項目すべて記録済み35件、部分4件、すべて欠落64件、parent record未登録の子13件。Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。公式情報の再取得・在庫確認ではない。推測IDを追加しない。購入flagsは全件OFF。
-- PR #357はZ085 child Variantの公式根拠不足でDraft / merge禁止。最新mainへのrebaseやcatalog反映は公式Variant IDが確認できるまで行わない。
-- `review-upload/` public treeはREADMEのみ。PR #394でREADMEに保持対象と公開禁止のraw diagnosticsを明記。過去の34 raw exportsはPR #372で削除済みだが、GitHub内部PR refs / cached views / fork / clone / downloaded copiesの完全消去は保証しない。古いraw HAR direct URLが応答した履歴があり、GitHub Support purgeは未完了。
-- Security owner action: 旧Cart / Checkout sessionを再利用せず、発行元で新しいsessionへ更新する。GitHub Supportへorphan/cached object purge可否を相談し、token・session URLをticketへ含めない。branch protectionは過去監査で未保護と記録されているが、GitHub APIの権限エラーにより今回のlive再確認はできていない。OwnerがSettingsでPR必須化とrequired checksを設定する。
-- 実サイト通信はユーザーが明示許可した時間帯のみ。発売時間帯であっても、ユーザーがその場で「計測開始」と明示するまでlive measurementを開始しない。注文確定・決済は自動化しない。
-- 次の作業順: (1) v0.1.22実機Popup / Cart preflight UI確認（ユーザー操作）、(2) 次回許可窓でP0-G / P1-A / P1-B / P1-C / detection→Checkout / Checkout後工程を計測、(3) 実測根拠に基づく最小限の改善。計測前に速度改善を推測で実装しない。
+- PR #396 merge commit: `004040dbf7a675f2f5cb17484446e78a1b61de62`（mainへのsquash merge）。PR #396で保存済み日本公式Product JSON（2026-12-15）を照合し、Z001-10／12／13／14／15、Z072-9、Z085親＋子2件を登録。古いDraft PR #357は#396に置き換えてclose済み。
+- `extension/manifest.json` / `package.json` / `package-lock.json`: v0.1.23。canonical catalogは123 records（111 leaf + 12 parent）、`enabledForPurchase: true` は0件。
+- 新規9レコード（8 leaf candidates + Z085 parent）はすべて購入OFF。既存114レコードはコード単位で全JSON値が一致し、削除・上書きなし。既存画像URL・manual/auto image・購入設定・Chrome local storageは変更せず、新規画像も割り当てていない。
+- 根拠: 保存済み `mellojoy-product-json-snapshots-2026-12-15.json`（exportedAt `2026-12-15T03:08:41.697Z`、11 Product JSON entries）。新規leafのVariant IDは Z001-10=51268935155952 / Z001-12=51332797595888 / Z001-13=51268935188720 / Z001-14=51268935221488 / Z001-15=51332796514544 / Z072-9=50481458151664 / Z085-1=51398893568240 / Z085-2=51398893601008。正式タイトル・Handle・Variant名はcatalog notesとproduct memosに記録。
+- Z001-11はコード付きVariantが確認できず未登録。コードのない発送用Variant ID 51268920148208も割当なし。Z072-8はZ072-9とは別商品で未確認のまま。A029 / A033 / Z080 / Z084 / Z092は今回の12/15スナップショットには公式Product entryがなく、推測で補完しない。
+- 静的catalog coverage: 111 leaf中、official URL・Variant ID・officialTitleの3項目すべて記録済み43件、部分4件、すべて欠落64件、parent record未登録の子11件。以前のProduct JSON collection 5 completed / 98 unresolved of 103は旧baselineであり、現時点の在庫・全候補監査ではない。12/15保存済みsnapshotから8候補のidentityを追加確認したが、過去のavailable値を現在の在庫と扱わない。
+- PR #396 checks: Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing success。Official Product JSON auditはworkflow policyでskipされており、実サイト監査として数えない。
+- main push CI: Validate・Chromium E2E・Package Extension success（run `50240151681`）、CodeQL success（run `50240151723`）、Windows Chrome for Testing success（run `50240151660`）。Official Product JSON auditはskip。
+- v0.1.23 extension artifact: `Mellojoy-Quick-Purchase-0.1.23`、artifact ID `17201142264`、201,394 bytes、SHA-256 `72532f58ded1470805b9466cc1ba67a7fb741faec2d1a0f7440817eb19beee00`。期限は2027-01-17 UTC。full-catalog report artifact ID `17201891053` は拡張機能ZIPではない。
+- PR #384 P0-G、#385 P1-A、#386 P1-B、#387 P1-C、#393 P0-Hはmain反映済み。今回のPR #396はcatalog / docs / tests / release metadataのみで、runtime purchase logicは変更していない。
+- P0-H Popup auto Cart preflight / explicit clearは維持。注文・決済・実カート操作は今回実行していない。
+- `review-upload/` public treeはREADMEのみ。PR #372のraw exports削除後もGitHub内部PR refs / cached views / fork / clone / downloaded copiesの完全消去は保証しない。GitHub Support purge相談と旧Cart / Checkout sessionのsource-side更新は未完了。
+- 実サイト通信はユーザーが明示許可した時間帯のみ。時間帯内でも、その場で「計測開始」と明示されるまでlive measurementを開始しない。注文確定・決済は自動化しない。
+- 次の作業順: (1) v0.1.23をユーザー側で更新・再読み込みし、新規9行が購入OFFで表示されることを確認、(2) 次回許可窓で保存済み未解決候補の公式照合とP0-G / P1-A / P1-B / P1-C / detection→Checkout / Checkout後工程をread-only中心に計測、(3) 実測・公式根拠に基づく最小限の改善。
 
 ## 2026-12-18 — P0-H Popup起動時の自動Cart確認・明示的な一括削除（PR #393 main反映）
 
@@ -40,11 +41,11 @@
 | P0-H | empty-Cart preflight・発売前Cart確認 / 明示承認付きclear | **PR #389・#391・#393 main反映・CI成功** | Popup auto-preflight、明示承認後のみclear、最新Cart read-backで空確認。10分以内のempty確認を起動条件にし、購入直前gateも維持 |
 | P1-A | Homepage / Collection poll cadence・response待ち | **PR #385 main反映・CI成功** | completion-aware scheduler適用済み。実サイトstart-to-start gap p50/p95を許可窓で測定 |
 | P1-B | detection dispatch重複抑制 | **PR #386 main反映・CI成功（診断強化）** | reason telemetryで501件の変化理由を特定。ログ根拠なしに状態変化を抑制しない |
-| P1-C | Product JSON collection partial / unresolved | **PR #387 main反映・CI成功（理由別診断）** | 次の許可窓で公式Product JSONを収集し、未解決理由に基づきcatalogを補完。Variant IDを推測しない |
+| P1-C | Product JSON collection partial / unresolved | **PR #387 main反映・PR #396で8 leaf identity追加確認** | 保存済みsnapshotで確定した8候補を登録済み。残りの未解決理由を追加ログ・次回許可窓の公式JSONで確認。Variant IDを推測しない |
 | P1 | prefetch reuse / detection→Checkout latency | **許可監視窓で実測待ち** | prefetch hit/handoff、abort、scheduler gap、dispatch reason、同一session detection→Checkout p50/p95/maxを計測 |
 | P1 | Checkout arrival後のqueue / challenge / hydration / UI ready | **別KPI・未解決** | 同一sessionで到達後の各工程を計測。正規の待機列・アクセス制御を迂回しない |
 | P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Package / Windows / CodeQLをrequiredにする |
-| P1 | Z085 catalog PR #357 | **Draft・Variant未確定・merge禁止** | 公式Product JSONでHandle / child Variantを独立確認。推測IDを登録しない |
+| P1 | Z085 / saved Product JSON catalog identity | **PR #396 main反映・PR #357 closed** | Z085親・子2件のHandle / 正式タイトル / exact Variant IDを登録済み。購入OFFを維持 |
 | P2-A | diagnostic privacy / causal telemetry | **部分実装・security follow-up pending** | raw URL/token/cookieを出力しない。GitHub Supportのorphan/cache purgeと発行元session更新を完了 |
 | P2 | GitHub内部PR refs / fork / clone / cacheに残る過去raw data | **repo branch/tag purgeの範囲外** | GitHub Supportへcached views / internal PR refs purge可否を相談。公開済みCheckout URLは発行元で失効 |
 
