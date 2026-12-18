@@ -2,7 +2,7 @@
 
 ## Scope and source
 
-- Source: canonical `extension/catalog.json` (blob `7e2ed3ca64303d4f3e5a19964eec8abc280696d9`).
+- Source: canonical `extension/catalog.json` (blob pending PR catalog update; 117 records).
 - This is a static field-presence audit of the committed catalog only.
 - No live Mellojoy request, Product JSON request, inventory check, Cart, Checkout, order, or payment request was made.
 - Field presence does not prove that the value is current or independently revalidated against today's Product JSON.
@@ -11,19 +11,19 @@
 
 | Measure | Count |
 |---|---:|
-| Catalog records | 114 |
-| Parent series records | 11 |
-| Purchasable leaf candidates | 103 |
-| Candidates with official product URL recorded | 35 |
-| Candidates with Variant ID recorded | 39 |
-| Candidates with official title recorded | 35 |
-| Candidates with all three identity fields | 35 |
+| Catalog records | 117 |
+| Parent series records | 12 |
+| Purchasable leaf candidates | 105 |
+| Candidates with official product URL recorded | 37 |
+| Candidates with Variant ID recorded | 41 |
+| Candidates with official title recorded | 37 |
+| Candidates with all three identity fields | 37 |
 | Candidates with only partial identity fields | 4 |
 | Candidates missing all three identity fields | 64 |
-| Candidates whose parent record is absent | 13 |
+| Candidates whose parent record is absent | 11 |
 | Candidates with purchase enabled | 0 |
 
-The four partial records have only a Variant ID among these three fields: A035, Z048-10, Z072-2, and Z072-15.
+The four partial records have only a Variant ID among these three fields: A035, Z048-10, Z072-2, and Z072-15. The two Z085 child candidates are now fully populated from the saved official Product JSON snapshot exported at `2026-12-15T03:08:41.697Z`.
 
 ## Missing-all-three records
 
@@ -31,7 +31,18 @@ A018, A021, A026, A029, A030, A033, A034, Z002-1, Z019-2, Z024-4, Z024-5, Z024-6
 
 ## Missing parent records
 
-The 13 child records are Z078-1 through Z078-3, Z080-1 through Z080-4, Z084-1, Z087-1 and Z087-2, Z089-1 and Z089-2, and Z092-1. Their `parentCode` values remain recorded; missing parent records must not be fabricated.
+The 11 child records are Z078-1 through Z078-3, Z080-1 through Z080-4, Z084-1, Z087-1 and Z087-2, Z089-1 and Z089-2, and Z092-1. Z085-1 and Z085-2 now have their parent record. Their `parentCode` values remain recorded; missing parent records must not be fabricated.
+
+## Additional saved official Product JSON evidence — Z085
+
+- Snapshot: `mellojoy-product-json-snapshots-2026-12-15.json`, exportedAt `2026-12-15T03:08:41.697Z` (saved evidence; no live request in this audit).
+- Product ID: `10446404911344`.
+- Handle: `mellojoy-もちもちもち-プリンクリームわん-z085-開封後のキャンセルができません-12歳以上対象`.
+- Official product title: `Mellojoy - もちもちもち - プリンクリームわん【Z085】【 開封後のキャンセルができません】`.
+- Z085-1 Variant: `51398893568240` — `【Z085-1】もちもちもち- プリンクリームわん ミルクソルト`.
+- Z085-2 Variant: `51398893601008` — `【Z085-2】もちもちもち- プリンクリームわん キャラメルオリジナル`.
+- Both child candidates share the parent product URL. The snapshot's historical availability values are not treated as current inventory.
+- The canonical catalog adds the parent and two child records, with all three purchase flags OFF. No existing image or local purchase setting was changed; no image was added.
 
 ## Handling rules
 
