@@ -28,15 +28,15 @@
 
 ## 監査・実行記録
 
-- [最新リポジトリ全体監査（2026-12-17）](repository-audit-2026-12-17.md)
-
-- [最新リポジトリ総合監査（2026-12-17）](repository-audit-2026-12-17.md)
+- [最新リポジトリ総合監査（2026-12-18 / v0.1.18）](repository-audit-2026-12-18.md)
+- [過去のリポジトリ全体監査（2026-12-17）](repository-audit-2026-12-17.md)
 - [過去のリポジトリ監査（2026-12-09）](repository-audit-2026-12-09.md) — 当時点の履歴。現在状態の正本ではない。
 - [2026-12-17実機ログ分析](runtime-log-analysis-2026-12-17.md)
 - [2026-12-13実機ログ分析](runtime-log-analysis-2026-12-13.md)
 - [過去Product JSON統合監査](historical-product-json-integration-audit-2026-12-13.md)
 - [Product JSONカバレッジ監査（2026-12-13）](product-json-coverage-audit-2026-12-13.md)
-- [113件仮想Checkout検証](full-catalog-113-checkout-verification.md)
+- [114件仮想Checkout検証（現行CI artifact）](https://github.com/v3n1l/Mellojoy-Quick-Purchase/actions/runs/50209024571)
+- [113件仮想Checkout検証（旧版の履歴）](full-catalog-113-checkout-verification.md)
 
 ## 文書の読み方
 
