@@ -77,6 +77,89 @@ assert.equal(handoff.matchesBatchPurchaseSession({
 }, transitionEntry, parseOfficialHandle), false,
   "product code mismatch cannot authorize the transition");
 
+const makeTransitionEntry = (code, handle, detectedAt = 1000, requestStartedAt = 1100) => ({
+  purchasePreflight: true, productCode: code, handle, detectedAt,
+  requestStartedAt, state: "pending",
+  controller: { signal: { aborted: false } }
+});
+const transitionCandidates = [
+  { code: "A040", url: "https://www.mellojoyjapan.com/products/a040", inventoryDetectedAt: 1000 },
+  { code: "A042", url: "https://www.mellojoyjapan.com/products/a042", inventoryDetectedAt: 1000 },
+  { code: "A043", url: "https://www.mellojoyjapan.com/products/a043", inventoryDetectedAt: 1000 }
+];
+const transitionEntries = new Map(transitionCandidates.map(item => [
+  item.code.toLowerCase(), makeTransitionEntry(item.code, item.code.toLowerCase())
+]));
+const storageTransitionContext = {
+  isOwner: true, enabled: true, origin: "https://www.mellojoyjapan.com",
+  pathname: "/", now: 1200, freshnessWindowMs: 5000
+};
+for (const count of [1, 2, 3]) {
+  const session = { ...transitionSession, batchCandidates: transitionCandidates.slice(0, count) };
+  const entries = new Map(Array.from(transitionEntries).slice(0, count));
+  const preserved = handoff.selectAuthorizedStorageTransitionPrefetches(
+    entries, session, parseOfficialHandle, storageTransitionContext
+  );
+  assert.equal(preserved.size, count, `${count}-candidate storage-first transition preserves every exact fresh selected prefetch`);
+  for (const [handle, entry] of preserved) {
+    assert.equal(entry, entries.get(handle), "preservation keeps the original in-flight request without restarting it");
+    assert.equal(entry.handoffRequested, undefined, "storage-first preservation does not claim the later message handoff");
+  }
+}
+
+const storageFirstEntries = new Map([
+  ["a040", makeTransitionEntry("A040", "a040")],
+  ["unselected", makeTransitionEntry("Z099", "unselected")]
+]);
+const storageFirstPreserved = handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, transitionSession, parseOfficialHandle, storageTransitionContext
+);
+assert.deepEqual(Array.from(storageFirstPreserved.keys()), ["a040"],
+  "storage-first order preserves only the exact selected code and Handle");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, transitionSession, parseOfficialHandle,
+  { ...storageTransitionContext, isOwner: false }
+).size, 0, "owner loss invalidates every transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, transitionSession, parseOfficialHandle,
+  { ...storageTransitionContext, enabled: false }
+).size, 0, "disabled monitoring cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, transitionSession, parseOfficialHandle,
+  { ...storageTransitionContext, origin: "https://evil.example" }
+).size, 0, "non-official origin cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, transitionSession, parseOfficialHandle,
+  { ...storageTransitionContext, pathname: "/products/a040" }
+).size, 0, "non-homepage navigation cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, { ...transitionSession, sessionId: "" }, parseOfficialHandle, storageTransitionContext
+).size, 0, "missing session identity cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, { ...transitionSession, tabId: null }, parseOfficialHandle, storageTransitionContext
+).size, 0, "missing tab ownership cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, { ...transitionSession, startedAt: 0 }, parseOfficialHandle, storageTransitionContext
+).size, 0, "invalid session start cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  storageFirstEntries, { ...transitionSession, batchCandidates: [
+    ...transitionSession.batchCandidates,
+    ...transitionCandidates.slice(1).map(item => ({ ...item, code: "A0" + (40 + transitionCandidates.indexOf(item)) }))
+  ] }, parseOfficialHandle, storageTransitionContext
+).size, 0, "more than three candidates cannot authorize a transition prefetch");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  new Map([["a040", makeTransitionEntry("A040", "a040", 1000, 900)]]),
+  { ...transitionSession, batchCandidates: [transitionCandidates[0]] },
+  parseOfficialHandle, storageTransitionContext
+).size, 0, "a request started before detection cannot be preserved");
+assert.equal(handoff.selectAuthorizedStorageTransitionPrefetches(
+  new Map([["a040", makeTransitionEntry("A040", "a040", 1000, 1100)]]),
+  { ...transitionSession, batchCandidates: [transitionCandidates[0]] },
+  parseOfficialHandle, { ...storageTransitionContext, now: 7000 }
+).size, 0, "stale in-flight requests are not preserved");
+
+
+
 
 const stoppedRetrySession = {
   status: "stopped", mode: "batch", sessionId: "session-retry", startedAt: 3000,
