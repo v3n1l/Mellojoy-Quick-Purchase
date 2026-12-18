@@ -132,7 +132,6 @@
     return purchaseBusy && Boolean(active) &&
       active.sessionId === entry.handoffSessionId &&
       active.sessionStartedAt === entry.handoffSessionStartedAt &&
-      !monitorControl.getState().detectionOnlyMode &&
       location.origin === "https://www.mellojoyjapan.com" && location.pathname === "/";
   }
   function cancelProductJsonHandoffs(sessionId, sessionStartedAt) {
@@ -407,11 +406,11 @@
     if (entry.handoffRequested) {
       const active = activeBatchPurchase;
       return officialHomepage && monitorControl.isOwner() && state.enabled === true &&
-        !state.detectionOnlyMode && purchaseBusy && Boolean(active) &&
+        purchaseBusy && Boolean(active) &&
         active.sessionId === entry.handoffSessionId &&
         active.sessionStartedAt === entry.handoffSessionStartedAt;
     }
-    if (!monitorControl.isOwner() || state.enabled !== true || state.detectionOnlyMode || !officialHomepage) return false;
+    if (!monitorControl.isOwner() || state.enabled !== true || !officialHomepage) return false;
     const session = state.purchaseSession || { status: "idle" };
     const withinWindow = globalThis.MellojoyMonitorControlUtils.isWithinMonitoringWindow(state, japanClock());
     if (!withinWindow) return false;
@@ -440,7 +439,7 @@
     const state = monitorControl.getState();
     const session = state.purchaseSession || { status: "idle" };
     if (metrics.notModified === true || Number(metrics.status) === 304 ||
-        !monitorControl.isOwner() || state.enabled !== true || state.detectionOnlyMode ||
+        !monitorControl.isOwner() || state.enabled !== true ||
         session.status !== "idle" || purchaseBusy ||
         location.origin !== "https://www.mellojoyjapan.com" || location.pathname !== "/" ||
         !globalThis.MellojoyMonitorControlUtils.isWithinMonitoringWindow(state, japanClock())) return;
@@ -799,7 +798,6 @@
       productJsonPrefetchFallbackCount: 0
     };
     try {
-      if (monitorControl.getState().detectionOnlyMode) throw new Error("検知のみモードでは購入処理を開始できません");
       if (location.origin !== "https://www.mellojoyjapan.com" || location.pathname !== "/") {
         throw new Error("一括購入は日本公式トップページからのみ開始できます");
       }
@@ -1098,8 +1096,7 @@
       monitorControl.setOwner(false);
       invalidateMonitorRequests();
     }
-    if (message?.type === "START_BATCH_PURCHASE" && sender?.id === chrome.runtime.id &&
-        !monitorControl.getState().detectionOnlyMode) {
+    if (message?.type === "START_BATCH_PURCHASE" && sender?.id === chrome.runtime.id) {
       const candidates = Array.isArray(message.candidates) ? message.candidates : [];
       if (purchaseBusy) {
         for (const entry of postDetectionProductJsonByHandle.values()) abortPostDetectionPurchasePreflight(entry);
@@ -1115,7 +1112,7 @@
       startBatchPurchase(candidates, message.detectionTiming || {}, message.sessionStartedAt, message.sessionId,
         postDetectionHandoff);
     }
-    if (message?.type === "GO_TO_CHECKOUT" && !monitorControl.getState().detectionOnlyMode &&
+    if (message?.type === "GO_TO_CHECKOUT" &&
         location.origin === "https://www.mellojoyjapan.com" &&
         (/^\/cart(?:\/|$)/.test(location.pathname) ||
           (message.forceDirectNavigation === true && location.pathname === "/"))) {
@@ -1554,7 +1551,7 @@
           totalCount: items.length, pageUrl: collectionUrl,
           ...cacheMetrics
         }, observedAt);
-        if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);
+        void probeAjaxProduct(items, request.generation);
         chrome.runtime.sendMessage({
           type: "PERFORMANCE_METRICS",
           metrics: {

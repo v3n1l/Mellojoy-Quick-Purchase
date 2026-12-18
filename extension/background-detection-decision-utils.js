@@ -116,18 +116,6 @@
         code: candidate.code, enabledForPurchase: typeof candidate.enabledForPurchase === "boolean" ? candidate.enabledForPurchase : null
       }))
     };
-    if (detectionOnlyMode) {
-      return {
-        kind: "detection-only", candidateMatchingMs,
-        batchCandidates: uniqueMatches.map(match => ({
-          ...match.candidate,
-          url: match.page.url,
-          variantId: Number(match.candidate.variantId || match.page.variantId) || null,
-          detectedState: match.page.state,
-          inventoryGate: "not-checked"
-        }))
-      };
-    }
     // DOM上の在庫表示はテーマ差・描画タイミングでunknownになり得る。
     // 明示的な売り切れだけを除外し、unknownは購入直前の最新Product JSON preflightへ渡す。
     // Product JSON / 選択Variantのavailable=true確認が通らない限り、Cart Addには進まない。

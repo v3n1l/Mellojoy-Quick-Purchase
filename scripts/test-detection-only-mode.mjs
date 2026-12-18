@@ -25,8 +25,8 @@ assert.ok(source.includes("const canReevaluatePreflight = globalThis.MellojoyBac
   detectionDecisionSource.includes("Number(purchaseSession.preflightRetryCount || 0) < Math.max(0, Number(maxRetries) || 0)") &&
   source.includes('expectedStatuses: canReevaluatePreflight ? ["stopped"] : ["idle"]'),
   "late candidate retry requires stopped same-tab session, no uncertainty lock, and bounded retry count");
-assert.ok(contentSource.includes("if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);"),
-  "検知のみモードでは診断用Product JSON取得も抑止する");
+assert.ok(!contentSource.includes("if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);"),
+  "検知専用モードでもProduct JSON診断取得を許可する");
 assert.ok(contentSource.includes('chrome.storage.local.get(["enabled", "monitorStart", "purchaseSession", "detectionOnlyMode", "prioritySlots"])'),
   "content scriptが検知のみモード設定を読み込む");
 assert.ok(!contentSource.includes('message?.type === "START_PURCHASE"') &&
@@ -35,10 +35,10 @@ assert.ok(!contentSource.includes('message?.type === "START_PURCHASE"') &&
   "旧式の単品DOM購入開始経路はBackground / Content Scriptの両方から削除する");
 assert.ok(detectionDecisionSource.includes('return { kind: "legacy-stop" }'),
   "旧バージョンのopening-product sessionは安全停止する");
-assert.ok(/message\?\.type === "START_BATCH_PURCHASE" && sender\?\.id === chrome\.runtime\.id &&\s*!monitorControl\.getState\(\)\.detectionOnlyMode/.test(contentSource),
-  "検知のみモード中は同一拡張Backgroundからの一括購入開始メッセージも受け付けない");
-assert.ok(contentSource.includes('message?.type === "GO_TO_CHECKOUT" && !monitorControl.getState().detectionOnlyMode'),
-  "検知のみモード中はチェックアウト遷移メッセージを受け付けない");
+assert.ok(/message\?\.type === "START_BATCH_PURCHASE" && sender\?\.id === chrome\.runtime\.id\)/.test(contentSource),
+  "検知専用モードでも同一拡張Backgroundからの一括購入開始を受け付ける");
+assert.ok(contentSource.includes('message?.type === "GO_TO_CHECKOUT" &&\n        location.origin'),
+  "検知専用モードでも公式originのCheckout遷移を受け付ける");
 assert.ok(contentSource.includes("rejectedCandidates.length === candidates.length") &&
   contentSource.includes("preflightRetryEligible") &&
   contentSource.includes("cartAddAttempted: addAttempted"),
@@ -110,16 +110,22 @@ const message = {
   items,
   metrics: { source: "merged-detection", sourcePages: ["homepage", "collection"], sourceSnapshotCount: 2, mergeWindowMs: 650 }
 };
-const dry = harness(true);
-await dry.run(message, { tab: { id: 7, url: "https://www.mellojoyjapan.com/" } });
-assert.equal(dry.sent.length, 0, "検知のみモードでは商品ページ・購入処理メッセージを送信しない");
-assert.equal(dry.state.purchaseSession.status, "idle", "購入セッションを開始しない");
-assert.equal(dry.state.detectionTestRuns.length, 1, "検知統合テスト結果を保存する");
-assert.deepEqual(Array.from(dry.state.detectionTestRuns[0].candidates, item => item.code), ["A018", "A021", "A029"],
+const detectionOnly = harness(true);
+await detectionOnly.run(message, { tab: { id: 7, url: "https://www.mellojoyjapan.com/" } });
+assert.equal(detectionOnly.sent.length, 1, "検知専用モードでも一括購入preflight開始を送信する");
+assert.equal(detectionOnly.sent[0].message.type, "START_BATCH_PURCHASE");
+assert.equal(detectionOnly.state.purchaseSession.status, "adding-to-cart", "Product JSON・在庫・Variant確認へ進む購入セッションを開始する");
+assert.equal(detectionOnly.state.purchaseSession.detectionOnlyMode, true, "購入セッションに検知専用モードを記録する");
+assert.equal(detectionOnly.state.detectionTestRuns.length, 1, "検知統合テスト結果を保存する");
+assert.deepEqual(Array.from(detectionOnly.state.detectionTestRuns[0].candidates, item => item.code), ["A018", "A021", "A029"],
   "トップ・一覧由来の希望商品を同じ一括候補セットとして保存する");
-assert.deepEqual(Array.from(dry.state.detectionTestRuns[0].sourcePages), ["homepage", "collection"],
+assert.deepEqual(Array.from(detectionOnly.state.detectionTestRuns[0].sourcePages), ["homepage", "collection"],
   "統合元の2ページを記録する");
-assert.equal(dry.metrics[0].source, "detection-only-test", "性能ログにも検知のみモードを記録する");
+assert.equal(detectionOnly.metrics[0].source, "detection-only-test", "性能ログにも検知専用モードを記録する");
+assert.ok(!/\.submit\s*\(|\.requestSubmit\s*\(/.test(contentSource),
+  "Content Scriptに注文フォーム送信処理が存在しない");
+assert.ok(!/payment[-_/ ]?submit|complete[-_/ ]?order/i.test(contentSource),
+  "Content Scriptに注文確定・決済実行処理が存在しない");
 
 const blockedLegacy = harness(true, { status: "opening-product", tabId: 7, code: "A018" });
 await blockedLegacy.run(message, { tab: { id: 7, url: "https://www.mellojoyjapan.com/" } });
@@ -227,5 +233,5 @@ assert.equal(eligibilityHarness.decisionUtils.canReevaluatePreflightSession(
   retryableStoppedSession, 7, { attemptId: "uncertain" }, 2), false);
 
 console.log("検知のみモード・後続候補再評価統合テスト: PASS");
-console.log("確認: 複数ページ候補保存・sourcePages記録・購入セッション未開始・background/content両側の購入開始/チェックアウト遮断・通常モード維持");
+console.log("確認: 複数ページ候補保存・Product JSON preflight・一括購入開始・Cart/Checkout許可・注文確定/決済処理なし");
 console.log("オフライン実行: 実ショップ、商品JSON、カート、注文、決済には接続していません。");

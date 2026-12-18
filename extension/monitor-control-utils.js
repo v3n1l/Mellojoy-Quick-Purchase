@@ -12,13 +12,21 @@
       clock < "12:10:00");
   }
 
+  const CHECKOUT_RESULT_MONITORING = new Set([
+    "checkout-arrived", "queue-waiting", "queue-passed", "checkout-ready"
+  ]);
+  function isDiscoveryActive(state, clock) {
+    return isWithinMonitoringWindow(state, clock);
+  }
   function isPurchaseInProgress(session) {
     return PURCHASE_IN_PROGRESS.has(session?.status || "idle");
   }
-
+  function isCheckoutResultMonitoringActive(session) {
+    return CHECKOUT_RESULT_MONITORING.has(session?.status || "idle");
+  }
+  // Post-Checkout states are intentionally excluded from the discovery/DOM-poll aggregate.
   function isMonitoringActive(state, clock) {
-    return isWithinMonitoringWindow(state, clock) ||
-      isPurchaseInProgress(state?.purchaseSession);
+    return isDiscoveryActive(state, clock) || isPurchaseInProgress(state?.purchaseSession);
   }
 
   function isMonitorablePage(pathname, sessionStatus) {
@@ -69,7 +77,9 @@
   globalThis.MellojoyMonitorControlUtils = Object.freeze({
     createMonitorControl,
     isWithinMonitoringWindow,
+    isDiscoveryActive,
     isPurchaseInProgress,
+    isCheckoutResultMonitoringActive,
     isMonitoringActive,
     isMonitorablePage
   });

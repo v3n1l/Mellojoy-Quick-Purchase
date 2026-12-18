@@ -563,8 +563,6 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
   if (!enabled || state.dailyConfirmedDate !== japanDate() || japanClock() < monitorStart || japanClock() >= "12:10:00" ||
       !isAllowedDetectionSender(sender.tab?.url, sender.tab?.id, state.monitorOwnerTabId, purchaseSession)) return;
 
-  if (detectionOnlyMode && purchaseSession.status !== "idle") return;
-
   const items = (Array.isArray(message.items) ? message.items : [])
     .filter(item => item && typeof item === "object" && !Array.isArray(item))
     .map(item => {
@@ -641,47 +639,31 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
       addCommunicationLog({ direction: "停止", message: "旧式単品購入セッションを安全停止（新しい一括購入経路への移行が必要）" }).catch(() => {});
       await notify("旧単品購入セッションを停止しました", "安全確認を通らない旧式の購入操作は実行しません。画面とカートを確認し、新しい監視セッションから再開してください。");
     }
-  } else if (decision.kind === "detection-only") {
-    const batchCandidates = decision.batchCandidates;
-    const testRun = {
-      at: Date.now(),
-      source: message.metrics?.source || "unknown",
-      sourcePages: Array.isArray(message.metrics?.sourcePages) ? message.metrics.sourcePages : [],
-      sourceSnapshotCount: Number(message.metrics?.sourceSnapshotCount) || 0,
-      sourceSnapshotAgeMs: Number.isFinite(message.metrics?.sourceSnapshotAgeMs) ? message.metrics.sourceSnapshotAgeMs : null,
-      mergeWindowMs: Number(message.metrics?.mergeWindowMs) || 0,
-      initialMergeFallback: message.metrics?.initialMergeFallback === true,
-      candidates: batchCandidates.map(item => ({
-        code: item.code, name: item.name, variantName: item.variantName || "",
-        url: item.url, variantId: item.variantId || null, detectedState: item.detectedState
-      }))
-    };
-    const { detectionTestRuns = [] } = await chrome.storage.local.get("detectionTestRuns");
-    await chrome.storage.local.set({
-      detectionTestRuns: [...detectionTestRuns, testRun].slice(-100),
-      status: "検知統合テスト：候補を記録（購入処理なし）"
-    });
-    addCommunicationLog({
-      direction: "検知テスト",
-      message: "統合候補 " + batchCandidates.length + "件：" +
-        (batchCandidates.map(item => item.code).join(" / ") || "希望商品との一致なし") +
-        " ／ source " + testRun.sourcePages.join("+")
-    }).catch(() => {});
-    addPerformanceMetric({
-      source: "detection-only-test",
-      candidateCount: batchCandidates.length,
-      candidateCodes: batchCandidates.map(item => item.code),
-      candidateVariantIds: batchCandidates.map(item => item.variantId || null),
-      sourcePages: testRun.sourcePages,
-      sourceSnapshotCount: testRun.sourceSnapshotCount,
-      sourceSnapshotAgeMs: testRun.sourceSnapshotAgeMs,
-      mergeWindowMs: testRun.mergeWindowMs,
-      initialMergeFallback: testRun.initialMergeFallback
-    }).catch(() => {});
   } else if (decision.kind === "batch-start") {
     const batchCandidates = decision.batchCandidates;
     const uniqueMatches = decision.matches;
     const candidateMatchingMs = decision.candidateMatchingMs;
+    if (detectionOnlyMode) {
+      const testRun = {
+        at: Date.now(), source: message.metrics?.source || "unknown",
+        sourcePages: Array.isArray(message.metrics?.sourcePages) ? message.metrics.sourcePages : [],
+        sourceSnapshotCount: Number(message.metrics?.sourceSnapshotCount) || 0,
+        mergeWindowMs: Number(message.metrics?.mergeWindowMs) || 0,
+        candidates: batchCandidates.map(item => ({
+          code: item.code, name: item.name, variantName: item.variantName || "",
+          url: item.url, variantId: item.variantId || null, detectedState: item.detectedState
+        }))
+      };
+      const { detectionTestRuns = [] } = await chrome.storage.local.get("detectionTestRuns");
+      await chrome.storage.local.set({ detectionTestRuns: [...detectionTestRuns, testRun].slice(-100) });
+      addPerformanceMetric({
+        source: "detection-only-test", candidateCount: batchCandidates.length,
+        candidateCodes: batchCandidates.map(item => item.code),
+        candidateVariantIds: batchCandidates.map(item => item.variantId || null),
+        sourcePages: testRun.sourcePages, sourceSnapshotCount: testRun.sourceSnapshotCount,
+        mergeWindowMs: testRun.mergeWindowMs
+      }).catch(() => {});
+    }
     const detectionObservedAt = Math.min(...uniqueMatches.map(match => Number(match.page.inventoryDetectedAt) || Number(match.page.detectedAt) || Date.now()));
     const candidateMatchedAt = Date.now();
     const startedAt = candidateMatchedAt;
@@ -689,6 +671,7 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
       sessionId: crypto.randomUUID(),
       status: "adding-to-cart",
       mode: "batch",
+      detectionOnlyMode: detectionOnlyMode === true,
       code: batchCandidates[0].code,
       name: "一括購入（" + batchCandidates.length + "商品）",
       batchCandidates,
