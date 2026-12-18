@@ -2385,7 +2385,7 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - `docs/ai-handoff.md`: Current statusと次の作業順をv0.1.22へ同期。旧v0.1.18監査スナップショット以降の履歴セクションは削除せず保存。
 - `docs/ai-progress-log.md`: この作業記録を末尾へ追記。既存履歴は変更しない。
 - PR #394のCI: Validate / Chromium E2E / Package Extension success（run `50233854636`）、CodeQL success（run `50233854661`）、Windows Chrome for Testingはrerunでsuccess（run `50233854671`）。初回Windows failureはrerunで再現しなかったが、コード変更で修正したとは扱わない。Official Product JSON auditはskipであり成功扱いしない。
-- v0.1.22 artifact: `Mellojoy-Quick-Purchase-0.1.22` / artifact ID `17198373209` / 200,929 bytes / SHA-256 `6b36274b7c4ed11f20a7e40c12c15f53d5fe958f1704230c8cd099a5f0a? `。
+- v0.1.22 artifact: `Mellojoy-Quick-Purchase-0.1.22` / artifact ID `17198373209` / 200,929 bytes / SHA-256 `6b36274b7c4ed11f20a7e40c12c15f53d5fe958f1704230c8cd099a5b0d3222f `。
 
 ### 残作業・安全境界
 - Popup / Cart preflight UIの実機確認はユーザー操作待ち。実ショップへのGET/POSTをこちらから実行していない。
