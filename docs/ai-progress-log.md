@@ -2248,3 +2248,36 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - 114-record offline catalog Checkout simulation and MV3 Service Worker restart/Storage recovery passed. No order submission or payment request was made.
 - No live Mellojoy access, Product JSON, Cart, Checkout, order, or payment request was made. Authorized live measurement remains pending.
 
+
+
+## 2026-12-18 — v0.1.18 repository-wide reconciliation
+
+担当: ChatGPT  
+状態: 現行main監査結果とドキュメント整合を更新（docs-only PR）
+
+### 監査基準
+- main SHA: `8f5df87d0f1d4dc7c9f6ef555a74b6e84b26853e`。recursive tree 266 entries、truncated=false。
+- extension manifest / package / package-lockはすべて0.1.18。Node.js >=24 <25、Playwright 1.66.0。
+- canonical catalogは114 records（103 leaf + 11 parent）。committed catalog内のenabledForPurchase=trueは0件。
+- current public treeのreview-uploadはREADME.mdのみ（778 bytes）。
+
+### PR / CI照合
+- #378 / #379 / #380は依存順にmainへmerge済み。#382はmain-based runtime PRとしてmerge済み。#381は重複stackのため未mergeでclose。
+- #357のみOpen。Draft / mergeable=false、Z085 child Variant ID未確定。購入OFFを維持し、最新mainへのrebaseと公式根拠が揃うまでmergeしない。
+- #257 / #259はclosed / unmerged。
+- main Validate / Chromium E2E / Package Extension Run 50209024571 success。Windows Chrome for Testing Run 50209024531 success。CodeQL Run 50209024508 success。
+- Official Product JSON auditはworkflow条件によりskip。成功・実サイト監査と扱わない。
+- 0.1.18 extension artifact: 195,308 bytes / artifact ID 17188135978 / Actions Run 50209024571。GitHub Releaseは未作成。114-record report artifact ID 17188265795。
+- Main branch protectionはprotected=false。required checks未設定。GitHub連携から設定変更できないためowner action待ち。
+
+### クリティカルパスとE2E結果
+- PR #382はProduct JSON 404 retryを4 total attemptsから2 total attempts（350ms retry 1回）へ短縮し、official HTML fallbackを維持。商品identity / exact Variant / latest available / empty Cart / one Cart Add / full Cart read-backは変更なし。
+- Same A035 offline fixture: #379 1,399ms → #382 Linux 628ms（-771ms）。Windows #382 651ms。
+- Normal successful single-item fixture: Linux 91ms / Windows 113ms。従来の68msは別fixture contextで直接比較しない。Checkout arrival後queue waitは約1.5秒で別KPI。
+- 実サイト計測は未実施。prefetch reuse率 / 404 recovery率 / detection→Checkout p50/p95/maxは許可監視窓での実測待ち。
+
+### セキュリティ・データ衛生
+- PR #372によりraw review-upload 34ファイル削除、#376で一時purge workflow retirement。現在treeはREADMEのみ。branch/tag history verification済みだがGitHub内部PR refs、fork/clone/cache/download済みcopyは対象外。
+- 旧backup中のCheckout URL 2件は値を再掲しない。発行元での現在の有効性・失効は未確認。
+- READMEのversion・E2E説明、Playwright version、docs index、roadmap current state、handoff、監査レポートを0.1.18 / current mainへ同期。
+- 商品カタログ・Variant ID・購入設定・runtime codeは本docs-only監査PRでは変更しない。実サイト・Product JSON・Cart・Checkout・注文・決済アクセスなし。
