@@ -31,6 +31,7 @@
 - [最新リポジトリ総合監査（2026-12-18 / v0.1.18）](repository-audit-2026-12-18.md)
 - [過去のリポジトリ全体監査（2026-12-17）](repository-audit-2026-12-17.md)
 - [過去のリポジトリ監査（2026-12-09）](repository-audit-2026-12-09.md) — 当時点の履歴。現在状態の正本ではない。
+- [2026-12-18 Chrome実機ログ分析（v0.1.18）](runtime-log-analysis-2026-12-18.md)
 - [2026-12-17実機ログ分析](runtime-log-analysis-2026-12-17.md)
 - [2026-12-13実機ログ分析](runtime-log-analysis-2026-12-13.md)
 - [過去Product JSON統合監査](historical-product-json-integration-audit-2026-12-13.md)

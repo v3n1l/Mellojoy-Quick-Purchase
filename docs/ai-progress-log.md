@@ -2281,3 +2281,40 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - 旧backup中のCheckout URL 2件は値を再掲しない。発行元での現在の有効性・失効は未確認。
 - READMEのversion・E2E説明、Playwright version、docs index、roadmap current state、handoff、監査レポートを0.1.18 / current mainへ同期。
 - 商品カタログ・Variant ID・購入設定・runtime codeは本docs-only監査PRでは変更しない。実サイト・Product JSON・Cart・Checkout・注文・決済アクセスなし。
+
+## 2026-12-18 — Chrome実機ログ敗因監査・ロードマップ統合
+
+担当: ChatGPT
+状態: ログ監査完了。docs-only roadmap updateとpublic raw export cleanupを実施。
+
+### 監査資料
+- 11:55:01〜12:01:46 JSTのv0.1.18 performance JSON（998 records）、Full Backup、Product JSON snapshots、CSV、HARを相互照合。
+- 詳細: docs/runtime-log-analysis-2026-12-18.md。raw export自体はpublic repositoryへ保存しない。
+
+### 確定した敗因・観測
+- 12:00:09頃のpurchase-flowはempty-Cart baseline約629.9msで既存カートを検出し停止。batchCount 0、Cart Add POST 0回、Checkout navigationはこのsessionでは未実行。empty-Cart gateは正しい安全動作。
+- 11:55の6商品検知時はpriority slotsとの一致がなくno-selected-product-match。12:00にはA042 / A040を検知しており、検知全体の停止ではない。
+- A042 / A040 post-detection Product JSON prefetchは921ms / 約724msでAbortError。prefetch hit / handoff / fallbackは0。
+- ソース上、purchaseSession Storage変更時のinvalidateMonitorRequests()とBackgroundのSTART_BATCH_PURCHASE送信順により、transition handoff前にgeneration invalidationが走るrace仮説を特定。ログはevent orderを直接示さないため、deterministic mock testで確定が必要。
+- Homepage / Collection poll 219 / 207件は全てHTTP 200。fetch p50 955 / 977ms、start-to-start gap p50 1,760 / 1,934ms。1秒/page目標未達。
+- ETag / Last-Modifiedなし、304なし。decoded body累計約164.59MiB（wire transfer量ではない）。
+- merged-detection 501件 / 338.8秒、duplicateSuppressedCount 0。fingerprintとvolatile fieldsを調査。
+- Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。partial状態を維持。
+
+### 統合ロードマップ追加
+- P0-G: session transition / prefetch AbortError race。
+- P0-H: empty-Cartの発売前可視化（最終gateは維持）。
+- P1-A: poll cadence / response wait / byte measurement。
+- P1-B: repeated detection dispatch suppression。
+- P1-C: Product JSON collection partial / unresolved status。
+- P2-A: causal telemetryとdiagnostic privacy。
+- 現在の実装優先順位はdocs/improvement-roadmap.md、引き継ぎはdocs/ai-handoff.mdを正本とする。
+
+### Security / public repository
+- Full Backup / HAR / performance JSON / CSV / Product JSON snapshotsはsessionを含むCart / Checkout URL等を含んでいたため、raw filesをpublic main tree/historyから除外し、redacted aggregate reportのみを残す。
+- raw valuesはprogress log / roadmap / handoffへ転記していない。GitHubの内部キャッシュ、fork、clone、download済みcopyの完全消去は保証しない。
+- 発行元sessionの無効化・更新と、必要に応じたGitHub Supportへのcached object purge相談を残課題とする。
+
+### 変更していないもの
+- extension runtime code、catalog、Variant ID、purchase flags、settings schema、注文・決済挙動は変更していない。
+- 実サイトへの追加アクセス、Cart Add、注文確定、決済要求は実行していない。

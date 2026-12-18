@@ -1,46 +1,43 @@
-# Current handoff — 2026-12-18 main v0.1.18 repository reconciliation
+# Current handoff — 2026-12-18 Chrome実機ログ監査（v0.1.18）
 
 ## Source of truth
-- Repository: `v3n1l/Mellojoy-Quick-Purchase`
-- Main SHA: `8f5df87d0f1d4dc7c9f6ef555a74b6e84b26853e`
-- Recursive Git tree: 266 entries, `truncated=false`
-- Extension / package / lock version: `0.1.18`
-- Node: `>=24 <25`; Playwright: `1.66.0`
-- Canonical catalog: 114 records (103 leaf + 11 parent); all purchase flags are OFF in the committed catalog.
-- Canonical roadmap: `docs/improvement-roadmap.md`; current handoff: this file; append-only work history: `docs/ai-progress-log.md`.
+- Repository: v3n1l/Mellojoy-Quick-Purchase
+- Audit base main SHA: bbdd6391e7eda858f0473e9e7f04735739f52f7f（v0.1.18）
+- Extension / package / lock version: 0.1.18
+- Canonical catalog: 114 records（103 leaf + 11 parent）。committed catalogのpurchase flagsは全件OFF。
+- 正本: docs/improvement-roadmap.md。詳細根拠: docs/runtime-log-analysis-2026-12-18.md。作業履歴: docs/ai-progress-log.md。
+- review-upload/には安全なREADMEのみを残す。raw Full Backup / HAR / performance JSON / CSV / snapshotsをpublic repoへ置かない。
 
-## PR and CI reconciliation
-- #378, #379, #380: merged into main in dependency order.
-- #382: clean main-based dedicated Product JSON 404 critical-path optimization, merged. #381 was closed unmerged as a superseded stacked PR.
-- #357: only open PR; Draft, mergeable=false, Z085 child Variant ID unresolved. Keep purchase OFF; do not merge until rebased on current main and independently verified from official data.
-- #257 and #259: closed unmerged. Do not treat as active backlog.
-- Main Validate / Chromium E2E / Package Extension Run `50209024571`: success.
-- Main Windows Chrome for Testing Run `50209024531`: success.
-- Main CodeQL Run `50209024508`: success.
-- Official Product JSON audit: skipped by workflow condition; not a successful live audit.
-- Artifact `Mellojoy-Quick-Purchase-0.1.18`: 195,308 bytes, ID `17188135978`, available from Actions Run `50209024571`. No GitHub Release has been published.
-- 114-record checkout report artifact ID `17188265795`.
+## 2026-12-18 Chrome実測の結論
+- 11:55:01〜12:01:46 JST、998 performance records。extension v0.1.18。
+- 11:55には6商品を検知したが、priority slots（Z078-3 / A042 / A040）とは一致せずno-selected-product-match。12:00にはA042 / A040を検知できている。
+- A042 / A040のpost-detection Product JSON prefetchは921ms / 約724msでAbortError。HTTP statusなし。prefetch hit 0 / handoff 0 / fallback 0。
+- purchase-flowは12:00:09頃、約630msのempty-Cart baselineで既存商品を検出して停止。Cart Add POST 0回、Checkout navigationはこのsessionでは未実行。安全停止は正常。
+- Homepage / Collection HTML pollは219 / 207回、すべてHTTP 200。fetch p50 955 / 977ms。start-to-start gap p50 1,760 / 1,934ms。ETag / Last-Modified / 304は0。decoded response body累計約164.59MiB。
+- merged-detection 501件 / 338.8秒、duplicateSuppressedCount 0。重複dispatchの可能性を調査する。
+- Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。全件収集済みではない。
 
-## Runtime change and measured scope
-- PR #382 changed Product JSON HTTP 404 retry in post-detection prefetch and batch preflight from 4 total attempts to 2 total attempts (one 350ms retry), retaining the official product-page HTML fallback.
-- Same A035 offline fixture: pre-change #379 1,399ms; optimized #382 Linux 628ms (-771ms); Windows optimized 651ms.
-- Normal successful single-item fixture: 91ms Linux / 113ms Windows. The pre-change 68ms sample is a separate fixture context and must not be interpreted as a direct regression comparison.
-- Checkout arrival→queue wait remains a separate metric (~1.5s in the mock fixture).
-- These are offline Playwright fixtures only. Real-site prefetch reuse / 404 recovery / detection→Checkout p50/p95/max remain unmeasured.
+## 最優先の原因仮説
+- content.jsのstorage.onChangedはpurchaseSession変更時、purchaseBusy=falseならinvalidateMonitorRequests()を呼ぶ。
+- BackgroundはpurchaseSessionをadding-to-cartへ保存した後にSTART_BATCH_PURCHASEを送るため、Storage eventがmessage handlerより先に処理されると、候補限定handoffを確立する前にpost-detection prefetchをabortし得る。
+- 12/18のAbortErrorと整合する強いソース上の仮説。ただしevent orderingは実測ログに直接ないため、deterministic mock testで確定が必要。
+- 単純にgeneration guardを削除しない。owner / tab / sessionId / startedAt / selected code / official Handle / freshnessを完全一致させる。
 
-## Repository hygiene and security state
-- Current public tree contains only `review-upload/README.md`; raw diagnostic exports were removed by #372. History cleanup / branch-tag verification completed; GitHub internal PR refs and existing forks/clones/caches/downloaded copies are outside that verified scope.
-- Previous raw backup included two Checkout URL values; values are not reproduced. Their current validity / revocation at source has not been verified. If still live, invalidate at originating service.
-- Main branch protection is disabled (`protected=false`). Required PR review/status checks are not configured. The connected GitHub tool cannot change this setting; owner action in GitHub Settings is required.
-- GitHub Actions workflows use least-privilege permissions, SHA-pinned actions, and `persist-credentials: false`; CI and security tests pass on current main.
+## 次の実装順
+1. P0-G: Storage transition / START_BATCH_PURCHASE raceの再現テストと修正。handoff成功と不正session abortの両方を検証。
+2. P0-H: 発売前にempty-Cart状態を確認・警告するUIを追加。購入直前の最終empty-Cart gateは維持。
+3. P1-A: Homepage / Collection poll schedulerを監査。fetch waitと固定waitを分離し、overlapなしで1秒目標に近づける。
+4. P1-B: 501 merged-detection events / 338.8s / duplicate suppression 0のfingerprintを監査し、unchanged payloadだけ抑制。
+5. P1-C: collection partial / unresolvedの状態表示と完了条件を整理。公式根拠なしのcatalog補完は禁止。
+6. P2-A: session相関ID・abort reason・handoff timestampsを追加し、URL query / tokens / cookies / Authorizationをログ出力しない。
+7. 各変更でValidate / Chromium E2E / Package Extension / Windows Chrome for Testingを確認。実サイト効果は次のユーザー明示許可時間だけで測定。
 
-## Next work
-1. Keep the next live Mellojoy access strictly inside the user-approved monitoring window. Collect comparable 1/2/3-product samples and report p50/p95/max/sample count, Product JSON reuse / 404 recovery, extra GETs, and network-vs-extension time.
-2. Measure Checkout arrival→queue/challenge/hydration/UI-ready separately; do not bypass queues or access controls.
-3. Ask owner to enable main branch protection and require Validate / Chromium E2E / Windows Chrome for Testing / CodeQL.
-4. Revisit #357 only after official Z085 parent/child identity and Variant ID evidence is available.
-5. Keep order confirmation and payment automation prohibited. Never retry an uncertain Cart Add POST.
-
+## 安全境界
+- 最新の検知後Product JSON、商品identity / official Handle / exact registered Variant ID / selected Variant available=trueを維持。
+- Empty-Cart baseline、Cart Add uncertainty lock、Cart Add POST一回、full Cart read-backを維持。既存カートなら停止。
+- 結果不明POSTは再送しない。正規の待機列・アクセス制御を迂回しない。
+- 注文確定・決済は自動化しない。
+- 12/18のHAR / Full Backupにはsessionを含むCart / Checkout URLがあった。raw値は再掲しない。公開済みデータの完全消去はGitHubのキャッシュ等を含め保証できないため、必要に応じてGitHub Supportへpurge可否を相談し、発行元のsessionも無効化・更新する。
 ---
 
 # Historical handoff — 2026-12-17 public data minimization
