@@ -261,7 +261,7 @@ const report = {
   mode: "offline-playwright-virtual-inventory",
   catalogRecords: rows.length,
   purchasableLeafRecords: 105,
-  parentSeriesRecords: 11,
+  parentSeriesRecords: 12,
   successfulCheckoutRecords: successful.length,
   informationInsufficientStops: null, // Official Product JSON is intentionally not part of this offline synthetic test.
   virtualIdentityStops: rows.filter(row => row.identityStatus !== "matched" && row.recordType === "purchasable-leaf").length,
@@ -315,7 +315,7 @@ const markdown = [
   "",
   "These are offline Playwright timings against intercepted mock endpoints. They exclude live Shopify network, production Checkout rendering, queue wait, server processing, order submission and payment.",
   "",
-  "The 11 parent/series catalog rows are explicitly retained as non-purchasable records and are not incorrectly treated as Variant products.",
+  "The 12 parent/series catalog rows are explicitly retained as non-purchasable records and are not incorrectly treated as Variant products.",
   ""
 ].join("\n");
 fs.writeFileSync(path.join(outputDir, "117-product-timing-report.md"), markdown);
