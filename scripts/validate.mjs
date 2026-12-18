@@ -19,6 +19,7 @@ assert.equal(packageLock.packages?.["node_modules/playwright-core"]?.version, pa
   "package-lockのPlaywright Core版がPlaywrightと一致すること");
 const manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
 const catalog = JSON.parse(fs.readFileSync("extension/catalog.json", "utf8"));
+execFileSync(process.execPath, ["scripts/test-z085-catalog-identity.mjs"], { stdio: "inherit" });
 const productCatalogDoc = fs.readFileSync("docs/product-catalog.md", "utf8");
 const background = fs.readFileSync("extension/background.js", "utf8");
 const backgroundMonitorOwnershipUtils = fs.readFileSync("extension/background-monitor-ownership-utils.js", "utf8");
