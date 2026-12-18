@@ -2229,3 +2229,12 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - 反復offline baseline（1/2/3商品、fresh JSON reuse、A035 fallback、遅延・失敗条件）の再現。
 - ボトルネック実装、before/after E2E、Windows Chrome for Testing E2E。
 - 許可監視窓での実サイト観測。実サイト値は未取得。
+
+## 2026-12-18 — Checkout critical-path audit and bounded 404 retry optimization
+
+- Audited the current purchase path: post-detection Product JSON prefetch overlaps detection merge; empty-Cart baseline and remaining Product JSON work run in parallel; one batch Cart Add POST is followed by same-tab `cart.js` read-back, Background serial queue/session validation, Checkout dispatch, and separate Checkout document-arrival observation.
+- Identified the A035 / Product JSON 404 retry budget as an extension-controlled delay: 4 total attempts with 350ms between attempts in both post-detection prefetch and fallback preflight, before the existing HTML fallback.
+- Runtime change: cap these two purchase-path 404 sequences at 2 total attempts (one retry). Keep 404 retry enabled, because release-time publication lag remains possible. Keep 350ms backoff and HTML fallback; no change to 429/other HTTP errors, network exceptions, timeouts, Cart Add, cart verification, or Checkout handling.
+- Fixed synthetic retry-wait budget: 1,050ms before → 350ms after; theoretical saving 700ms. This is not measured E2E latency and does not imply every case will reach Checkout under 1s.
+- Tests updated: Product JSON retry guards and A035 Chromium E2E request-count expectation. Required full Validate / Chromium / Package / Windows Chrome checks remain pending until CI reports.
+- No live Mellojoy access, Product JSON, Cart, Checkout, order, or payment request was made. No order-finalization/payment automation was added.
