@@ -1,4 +1,4 @@
-// Current canonical catalog baseline: 114 records, including selectively recovered Z072-13.
+// Current canonical catalog baseline: 117 records, including selectively recovered Z072-13.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -103,7 +103,8 @@ const recoveredVariantIds = {
   "Z001-1": 47712222806256, "Z001-2": 47712222839024, "Z001-3": 47712222871792,
   "Z001-4": 48086199894256, "Z001-5": 48086199927024, "Z001-6": 48086199959792,
   "Z078-1": 49968294854896, "Z078-2": 50368876839152, "Z078-3": 50647964614896,
-  "Z079-3": 50408637661424, "Z079-4": 50408637694192
+  "Z079-3": 50408637661424, "Z079-4": 50408637694192,
+  "Z085-1": 51398893568240, "Z085-2": 51398893601008
 };
 for (const [code, id] of Object.entries(recoveredVariantIds)) {
   const item = catalog.find(candidate => candidate.code === code);
@@ -158,5 +159,5 @@ const refreshedAuto = mergeCatalogCandidates([
   { code: "A037", imageUrl: localAutoImage, autoImageUrl: localAutoImage }
 ], catalog).find(item => item.code === "A037");
 assert.equal(refreshedAuto.imageUrl, localAutoImage, "catalog refresh never overwrites an existing local auto-image");
-assert.equal(catalog.length, 114, "recovery adds only Z072-13 to the current 113-record catalog");
+assert.equal(catalog.length, 117, "canonical catalog includes verified Z085 parent and two children");
 assert.ok(catalog.every(item => item.enabledForPurchase === false), "all recovered catalog entries remain purchase-OFF");
