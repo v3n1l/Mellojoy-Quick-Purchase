@@ -857,7 +857,7 @@ try {
     "A mismatched variant ID must stop the purchase flow");
   assert.equal(mismatchState.purchaseSession.cartVerifiedAt, undefined,
     "A mismatched Variant ID must never receive a cart-verified timestamp");
-  assert.equal(cartPostCount, 3, "Only the initial, A035 verified, and queue-error fixtures may issue one cart-add POST each");
+  assert.equal(cartPostCount, 6, "The initial, 1/2/3-product, A035 verified, and queue-error fixtures must each issue exactly one cart-add POST");
 
   // Re-enter the cart route on the original tab; the isolated mismatch fixture must not
   // leave this tab's route state implicit for the duplicate-navigation scenario.
