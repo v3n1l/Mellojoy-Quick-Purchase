@@ -3,24 +3,21 @@
 更新日: 2026-12-18  
 正本: このファイルを唯一の実装優先順位・進行管理の正本とする。個別監査レポートや日付付き監査資料は証拠・履歴として参照し、現在状態は本書冒頭と `docs/ai-handoff.md` を優先する。
 
-## 2026-12-18 現在状態 — main v0.1.21
+## 2026-12-18 現在状態 — main v0.1.22
 
-- P0-H merge commit: `0ecdfe776b9ce7a6ebd7a81d51810ef8384d8479`（PR #389）。このrelease metadata更新PRでversionを0.1.21へ更新する。
-- `extension/manifest.json` / `package.json` / `package-lock.json`: 0.1.21。Node.js `>=24 <25`、Playwright `1.66.0`。
-- canonical catalog: 114 records（103 leaf + 11 parent）。`enabledForPurchase: true` は0件。catalog JSONと生成Markdownの同期はCIで検証。
-- PR #384 P0-G、#385 P1-A、#386 P1-B、#387 P1-CはすべてmainへSquash Merge済み。
-- PR #385 P1-A: 固定interval tickを非重複のcompletion-aware one-shot schedulerへ変更。非同期poll完了後、処理時間を差し引いた残り時間で次回tickを予約し、1,000ms start-to-start目標を維持する。PR head / mainのValidate・Chromium E2E・Package Extension・CodeQL・Windows Chrome for Testing成功。実サイトのgap改善は未計測。
-- PR #386 P1-B: detection signatureをJSON形式に変更し、new item / forced dispatch / 変化フィールド別の理由カウントを記録。既存の抑制判定は維持し、在庫・identity・URL・Variant変更を新たに抑制しない。PR headのValidate・Chromium E2E・Package Extension・CodeQL・Windows Chrome for Testing成功。501件の再dispatch原因は次の許可窓で新telemetryを測るまで確定しない。
-- PR #387 P1-C: Product JSON collectionのunresolved reason counts / bounded per-code detailsを保存し、Popupに理由別件数を表示。Handle mismatch / Variant ID mismatch / not found / multiple candidates / stale snapshot / availability unknownを区別する。Validate・Chromium E2E・Package Extension・CodeQL・Windows Chrome for Testing成功。Official Product JSON auditはworkflow policyでskip。
-- 静的catalog field coverage（`docs/catalog-identity-field-coverage-2026-12-18.md`）: 103 leaf中、official product URL・Variant ID・officialTitleの3項目すべて記録済み35件、部分記録4件、3項目すべて欠落64件。parent record未登録の子13件。これはcatalog field presence監査であり、現在の公式Product JSONや在庫の再確認を意味しない。
-- 12/18実測の基準: Homepage / Collection HTML poll 219 / 207件、全HTTP 200。fetch p50 955 / 977ms、start-to-start gap p50 1,760 / 1,934ms。P1-A適用前のbaseline。merged-detection 501件 / 338.8秒、duplicateSuppressedCount 0。P1-Bの新reason telemetryは未測定。
-- Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。P1-Cで理由別に分類できるようにしたが、公式情報が不足する候補へ推測IDは追加していない。purchase flagsは全件OFF。
-- P0-GはPR #384でstorage-first raceを修正済み。prefetch hit / handoff / AbortError、検知→Checkout速度、Prefetch reuseは次回の明示許可時間帯で実測する。1,000msは目標であり実サイト保証値ではない。
-- P0-HはPR #389でUI実装、PR #391でShopify `item_count`（商品数量合計）と各line quantityの合計照合を修正し、両PRともmainへSquash Merge済み。Popupから公式ショップのトップ/カート上で読み取り専用GET `/cart.js` を実行し、empty / non-empty / errorを表示。10分以内のempty確認がなければ本日のBot起動を拒否する。商品行ごとのquantityを検証し、quantity合計と`item_count`一致を要求。購入直前empty-Cart gateは維持。PR #389 / #391ともValidate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing成功。Official Product JSON auditはworkflow policyでskip。
-- PR #357はZ085 child Variantの公式根拠不足でDraft / merge禁止を維持。ほかのopen PRは作業開始時に再確認する。
-- Public treeの `review-upload/` はREADMEのみ。history rewriteは393 branches / 0 tags / 4,293 reachable commitsで確認済み。GitHub内部PR refs・cached views・fork/clone/download済みコピーは別範囲。古いraw HARのdirect URLはrewrite後も応答したためGitHub Support purgeは未完了。
-- Security owner action: 公式ショップの既存カートを空にして新しいCart / Checkout sessionを作る（旧Checkout URLは再利用しない）。GitHub Supportへorphan/cached object purge可否を相談する。token・session URLはticketに含めない。main branch protectionは `protected=false` のままで、OwnerによるSettings変更が必要。
-- 詳細: [2026-12-18 Chrome実機ログ分析](runtime-log-analysis-2026-12-18.md)、[catalog identity field coverage](catalog-identity-field-coverage-2026-12-18.md)。実サイト通信はユーザーが明示許可した時間帯のみ。注文確定・決済は自動化しない。
+- main基準: `394dedb2ea155a4f6b22529a5f98ac409c2f4c0d`（PR #394 squash merge）。PR #394は `review-upload/README.md` の保持・除外ポリシーを明文化したdocs-only変更で、runtime code・catalog・Variant ID・購入候補・Bot設定は変更していない。
+- `extension/manifest.json` / `package.json` / `package-lock.json`: v0.1.22。canonical catalogは114 records（103 leaf + 11 parent）、`enabledForPurchase: true` は0件。
+- PR #384 P0-G、#385 P1-A、#386 P1-B、#387 P1-C、#393 P0-HのPopup自動Cart preflight / 明示的Cart clearはmain反映済み。PR #394もmain反映済み。
+- PR #394 main CI（Validate run `50233854636`）: Validate・Chromium E2E・Package Extension success。CodeQL run `50233854661` success。Windows Chrome for Testing run `50233854671` success（初回失敗後のrerunで成功）。初回Windows失敗は再現せず、コード修正による解消とは扱わない。Official Product JSON auditはworkflow policyでskipされており、成功・実サイト監査として数えない。
+- v0.1.22 extension artifact: `Mellojoy-Quick-Purchase-0.1.22`、artifact ID `17198373209`、200,929 bytes、SHA-256 `6b36274b7c4ed11f20a7e40c12c15f53d5fe958f1704230c8cd099a5b0d3222f`。有効期限は2027-01-17 UTC。catalog report artifactとは区別する。
+- P0-H: Popup起動時、公式ショップのトップ/CartがアクティブならGET `/cart.js` で状態を自動確認。non-empty時はユーザーの明示承認がある場合だけ最新Cartを再確認してPOST `/cart/clear.js` を1回実行し、GET read-backで空を確認する。POST結果不明時は再送しない。注文・決済は対象外。
+- P1-A scheduler、P1-B dispatch telemetry、P1-C unresolved reason telemetry、P0-G prefetch transition fixは実装・CI済みだが、実サイトでの改善は未計測。12/18の旧baseline（P1-A前: homepage / collection start-to-start gap p50 1,760 / 1,934ms、P1-B前: 501 dispatch / 338.8秒・suppression 0）は比較基準であり、修正後の数値ではない。
+- 12/18静的catalog field coverage: 103 leaf中、official URL・Variant ID・officialTitleの3項目すべて記録済み35件、部分4件、すべて欠落64件、parent record未登録の子13件。Product JSON collectionは6 snapshots / 103 candidates、5 completed / 98 unresolved、complete=false。公式情報の再取得・在庫確認ではない。推測IDを追加しない。購入flagsは全件OFF。
+- PR #357はZ085 child Variantの公式根拠不足でDraft / merge禁止。最新mainへのrebaseやcatalog反映は公式Variant IDが確認できるまで行わない。
+- `review-upload/` public treeはREADMEのみ。PR #394でREADMEに保持対象と公開禁止のraw diagnosticsを明記。過去の34 raw exportsはPR #372で削除済みだが、GitHub内部PR refs / cached views / fork / clone / downloaded copiesの完全消去は保証しない。古いraw HAR direct URLが応答した履歴があり、GitHub Support purgeは未完了。
+- Security owner action: 旧Cart / Checkout sessionを再利用せず、発行元で新しいsessionへ更新する。GitHub Supportへorphan/cached object purge可否を相談し、token・session URLをticketへ含めない。branch protectionは過去監査で未保護と記録されているが、GitHub APIの権限エラーにより今回のlive再確認はできていない。OwnerがSettingsでPR必須化とrequired checksを設定する。
+- 実サイト通信はユーザーが明示許可した時間帯のみ。発売時間帯であっても、ユーザーがその場で「計測開始」と明示するまでlive measurementを開始しない。注文確定・決済は自動化しない。
+- 次の作業順: (1) v0.1.22実機Popup / Cart preflight UI確認（ユーザー操作）、(2) 次回許可窓でP0-G / P1-A / P1-B / P1-C / detection→Checkout / Checkout後工程を計測、(3) 実測根拠に基づく最小限の改善。計測前に速度改善を推測で実装しない。
 
 ## 2026-12-18 — P0-H Popup起動時の自動Cart確認・明示的な一括削除（PR #393 main反映）
 
