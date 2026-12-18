@@ -176,12 +176,12 @@ const handleMismatchAudit = api.auditCatalog(
 );
 assert.equal(handleMismatchAudit.results[0].variantReasonCode, "handle-mismatch",
   "登録済み公式Handleと異なるProduct JSON候補はHandle不一致として分類する");
-const unknownAvailabilityAudit = api.auditCatalog(
+const missingAvailabilityReasonAudit = api.auditCatalog(
   [{ code:"A044", name:"商品B", officialTitle:"Official A044", variantId:440,
      productUrl:"https://www.mellojoyjapan.com/products/official-a044" }],
   [{ handle:"official-a044", title:"Official A044",
      variants:[{ id:440, sku:"A044", title:"Default Title" }] }]
 );
-assert.equal(unknownAvailabilityAudit.results[0].variantReasonCode, "availability-unknown",
+assert.equal(missingAvailabilityReasonAudit.results[0].variantReasonCode, "availability-unknown",
   "Variantのavailableがbooleanで観測できない場合は在庫不明として分類する");
 console.log("Product JSON collection audit, unresolved reason breakdown, handle mismatch, availability unknown, global completion gate and strict Variant ID mismatch tests passed.");
