@@ -176,6 +176,10 @@ assert.equal(handoff.isPostDetectionSuccessUsable(successfulPrefetch, 1450, 7000
   "a successful Product JSON fetched before inventory detection is never reusable");
 assert.equal(handoff.isPostDetectionSuccessUsable({ ...successfulPrefetch, fetchedAt: 7001 }, 900, 7000), false,
   "a future-dated Product JSON result is never reusable");
+assert.equal(handoff.isPostDetectionSuccessUsable({ ...successfulPrefetch, requestStartedAt: 800 }, 900, 7000), false,
+  "a request started before detection is never reusable even if its response is later");
+assert.equal(handoff.isPostDetectionSuccessUsable({ ...successfulPrefetch, requestStartedAt: 1500 }, 900, 7000), false,
+  "a response cannot predate its own request start timestamp");
 assert.ok(batchPreflightSource.includes("MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable"),
   "batch purchase preflight must use the tested success-result guard");
 assert.ok(/failureFresh[\s\S]*now - failedAt <= INVENTORY_FRESHNESS_WINDOW_MS/.test(batchPreflightSource),
