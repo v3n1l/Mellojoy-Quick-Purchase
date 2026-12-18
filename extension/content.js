@@ -1551,7 +1551,7 @@
           totalCount: items.length, pageUrl: collectionUrl,
           ...cacheMetrics
         }, observedAt);
-        void probeAjaxProduct(items, request.generation);
+        if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);
         chrome.runtime.sendMessage({
           type: "PERFORMANCE_METRICS",
           metrics: {

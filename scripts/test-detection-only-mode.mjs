@@ -25,8 +25,10 @@ assert.ok(source.includes("const canReevaluatePreflight = globalThis.MellojoyBac
   detectionDecisionSource.includes("Number(purchaseSession.preflightRetryCount || 0) < Math.max(0, Number(maxRetries) || 0)") &&
   source.includes('expectedStatuses: canReevaluatePreflight ? ["stopped"] : ["idle"]'),
   "late candidate retry requires stopped same-tab session, no uncertainty lock, and bounded retry count");
-assert.ok(!contentSource.includes("if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);"),
-  "検知専用モードでもProduct JSON診断取得を許可する");
+assert.ok(contentSource.includes("if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);"),
+  "検知専用モードでは購入preflightと重複する非必須Ajax診断probeを省略し、通信負荷を抑える");
+assert.ok(!contentSource.includes("!state.detectionOnlyMode && purchaseBusy"),
+  "検知専用モードでも検知後Product JSON preflightの購入handoffを許可する");
 assert.ok(contentSource.includes('chrome.storage.local.get(["enabled", "monitorStart", "purchaseSession", "detectionOnlyMode", "prioritySlots"])'),
   "content scriptが検知のみモード設定を読み込む");
 assert.ok(!contentSource.includes('message?.type === "START_PURCHASE"') &&
