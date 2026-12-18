@@ -1087,7 +1087,8 @@ for (const [key, selector] of Object.entries(discordNotificationPreferenceInputs
   });
 }
 
-// Popupを開いたとき、公式ショップのトップ／カートがアクティブなら読み取り専用で自動確認する。
+// Popupの既存情報を先に描画し、公式ショップのトップ／カートなら読み取り専用確認を並行して開始する。
+refreshPopup();
 runCartPreflight({silent:true});
 
 // 商品登録は「新しく見つかった商品」の照合・登録フローに集約する。
