@@ -695,7 +695,8 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
     });
     if (!sessionSaved.ok) return;
     // A full-catalog information task must yield immediately to the purchase path.
-    if (productJsonCollectionRunning && productJsonCollectionController) {
+    if (typeof productJsonCollectionRunning !== "undefined" && productJsonCollectionRunning &&
+        typeof productJsonCollectionController !== "undefined" && productJsonCollectionController) {
       productJsonCollectionYieldToPurchase = true;
       productJsonCollectionController.abort("purchase-priority");
     }
