@@ -1075,7 +1075,7 @@
       (async()=>{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),4000);try{
         const response=await fetch(shopifyAjaxPath("cart.js"),{method:"GET",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
         if(!response.ok||new URL(response.url).origin!==location.origin)throw new Error("公式Cartの応答を確認できませんでした（HTTP "+response.status+"）。");
-        const cart=await response.json();if(!cart||!Number.isInteger(Number(cart.item_count))||!Array.isArray(cart.items)||Number(cart.item_count)!==cart.items.length)throw new Error("公式Cartの内容が不完全なため、空かどうか判定できません。");
+        const cart=await response.json();if(!MellojoyCartPreflightUiUtils.isValidCartSnapshot(cart))throw new Error("公式Cartの数量情報が不完全なため、空かどうか判定できません。");
         sendResponse?.({ok:true,status:cart.item_count===0?"empty":"non-empty",itemCount:cart.item_count,checkedAt:Date.now()});
       }catch(error){sendResponse?.({ok:false,reason:error?.name==="AbortError"?"Cart確認がタイムアウトしました。":String(error?.message||"Cart確認に失敗しました。").slice(0,180)});}finally{clearTimeout(timeout);}})();return true;
     }
