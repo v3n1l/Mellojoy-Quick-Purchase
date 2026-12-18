@@ -33,7 +33,7 @@ GitHub Actionsで次を実行する。
 - [x] POST応答が不明な場合に再送しない
 - [x] 公式カートの全行・variant ID・商品名・数量を検証する。SKU・variant titleは取得状況を記録する
 - [x] 不足・余分・重複・variant ID違い・数量違いがあればチェックアウトへ進まない
-- [x] 検知のみモードはbackground.jsとcontent.jsの両側で購入開始・カート処理・チェックアウト遷移を遮断する
+- [x] 検知専用モードはbackground.jsとcontent.jsの両側で購入開始・カート処理・チェックアウト遷移を遮断する
 - [x] 監視停止・所有権喪失・購入処理開始時にトップ/一覧の監視GETと一覧由来の補助JSON診断を中断する
 - [x] 監視世代が古い応答はDOM解析・候補dispatch・性能ログへ反映しない
 - [x] 監視通信のAbortErrorは通常の通信障害・再試行回数に含めない
@@ -50,7 +50,7 @@ GitHub Actionsで次を実行する。
 - `scripts/test-background-ui-message-authorization.mjs` でPopup以外の送信元（公式サイトcontent script、外部サイト、別extension、他のextension page、tab sender）による特権Background messageを拒否する。
 - `scripts/test-discovery-utils.mjs` と `scripts/test-popup-discovery-utils.mjs` でHTTP、外部host、userinfo、port、不正pathの商品URLを拒否する。
 - `scripts/test-detection.mjs` でBackgroundが検知URL・画像URLをStorageへ保存する前に再検証し、外部URLをlastDetections / discoveredProducts / candidatesへ取り込まないことを確認する。
-- `scripts/test-detection-only-mode.mjs` でも共有thumbnail validatorを読み込み、通常検知・検知のみモード双方で同じ信頼境界を使うことを確認する。
+- `scripts/test-detection-only-mode.mjs` でも共有thumbnail validatorを読み込み、通常検知・検知専用モード双方で同じ信頼境界を使うことを確認する。
 - `scripts/test-dom-product-collector-adapter.mjs` で共有画像URLvalidatorのロード順、HTTPS、userinfo、port、Shopify host完全一致を確認する。
 - `scripts/test-thumbnail-collector.mjs`、`scripts/test-thumbnails.mjs`、Popup画像UIテストで外部host・HTTP・不正画像URLを表示・取得しない。
 - `npm audit --audit-level=high` と CodeQL JavaScript/TypeScriptをCIで実行する。Official Product JSON auditのskipは成功扱いにしない。
@@ -105,15 +105,15 @@ GitHub Actionsで次を実行する。
 - `merged-detection`ログの`sourcePages`、`sourceSnapshotCount`、`sourceSnapshotAgeMs`、`mergeWindowMs`、`initialMergeFallback`を確認する
 - 通常監視中にトップ先行・一覧先行の両パターンを模擬し、650msの集約窓内なら同じ候補セットに入ることを確認する
 - 商品一覧由来の候補も、登録商品名・希望順位の既存ルールで照合する
-- 検知のみモードでは統合候補と検知元ページを保存し、background.jsから購入開始メッセージを送らず、content.jsも単品/一括購入開始とチェックアウト遷移の各メッセージを拒否する。通常モードでは従来の一括購入開始経路を維持する
+- 検知専用モードでは統合候補と検知元ページを保存し、background.jsから購入開始メッセージを送らず、content.jsも単品/一括購入開始とチェックアウト遷移の各メッセージを拒否する。通常モードでは従来の一括購入開始経路を維持する
 
 1. 公式トップページの重複タブを閉じ、監視に使うトップページを1タブだけにする
 2. 最新版へ拡張機能を再読み込みする
 3. 第1〜第3希望でシリーズと購入するバリエーションを設定する
-4. 「検知のみモード」をONにする（このモードでは商品JSON照合・カート追加・チェックアウトへ進まない）
+4. 「検知専用モード」をONにする（Product JSON・在庫/Variant照合、カート追加、Checkout到達まで実行する。注文確定・決済は行わない）
 5. 当日の「Bot作動を確定」を明示操作し、11:55〜12:10の監視時間にトップページと商品一覧の検知を記録する
 6. ポップアップの検知テスト結果で、統合候補・検知元ページ・時刻を確認する。性能ログのJSON/CSVも保存する
-7. 検証終了後、監視を停止する。検知のみモードは次回の通常購入運用に備え、明示的にOFFへ戻す
+7. 検証終了後、監視を停止する。検知専用モードは次回の通常購入運用に備え、明示的にOFFへ戻す
 8. 通常モードの実機購入フローを検証する場合は、別途安全確認を行い、今回の検知統合テストとは分離する
 
 ### 一括カート追加・検証
@@ -136,7 +136,7 @@ GitHub Actionsで次を実行する。
 1. ChromeでMellojoy日本公式ショップにログイン済みであることを確認する
 2. 公式カートを開き、既存商品がないことを確認する（拡張機能は既存商品を削除しない）
 3. 拡張機能を再読み込みし、第1〜第3希望に今回購入したい商品・バリエーションだけを設定する
-4. 「検知のみモード」がOFF、監視が停止中、購入セッションがidleであることを確認する
+4. 「検知専用モード」がOFF、監視が停止中、購入セッションがidleであることを確認する
 5. 公式トップページは監視用に1タブだけ開く
 
 ### 監視・購入
@@ -159,7 +159,7 @@ GitHub Actionsで次を実行する。
 
 ### 実行時の停止条件
 
-- 検知のみモードがONなら購入処理は開始しない
+- 検知専用モードがONなら購入処理は開始しない
 - 既存カートに商品がある、希望外商品が混在する、variant ID・商品名・数量が一致しない場合は停止
 - CAPTCHA、待機列、購入制限、アクセス制限、追加認証が表示された場合は自動操作を止め、公式画面でユーザーが対応する
 - 注文確定・決済ボタンは自動操作しない。実際の注文・決済はユーザー本人が公式画面で行う

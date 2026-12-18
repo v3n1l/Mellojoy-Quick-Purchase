@@ -325,7 +325,7 @@ async function refreshPopup() {
   $("#toggleMonitor").classList.toggle("armed", confirmedToday);
   const detectionOnlyMode = state.detectionOnlyMode === true;
   const testButton = $("#toggleDetectionTest");
-  testButton.textContent = "検知のみモード：" + (detectionOnlyMode ? "ON" : "OFF");
+  testButton.textContent = "検知専用モード：" + (detectionOnlyMode ? "ON" : "OFF");
   testButton.classList.toggle("test-mode-on", detectionOnlyMode);
   testButton.disabled = Boolean(state.enabled) || session.status !== "idle";
   const latestTestRun = (state.detectionTestRuns || []).at(-1);
@@ -674,7 +674,7 @@ $("#toggleDetectionTest").addEventListener("click", async () => {
     return;
   }
   const next = !detectionOnlyMode;
-  if (next && !confirm("検知のみモードをONにします。検知候補は記録されますが、商品JSON照合・カート追加・チェックアウトには進みません。明日の検知統合テスト用に有効化しますか？")) return;
+  if (next && !confirm("検知専用モードをONにします。商品検知・Product JSON/在庫/Variant照合・カート追加・Checkout到達まで実行します。注文確定・決済は行いません。明日の検知統合テスト用に有効化しますか？")) return;
   await chrome.storage.local.set({
     detectionOnlyMode: next,
     ...(next ? { detectionTestRuns: [], status: "検知統合テスト待機中" } : {})

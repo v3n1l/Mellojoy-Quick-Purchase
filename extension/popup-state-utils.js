@@ -138,7 +138,7 @@ function purchaseProgressState(session, code, testRun) {
       return { label: session.status === "error" ? "要確認" : "停止", detail: session.reason || "購入処理が停止しました", tone: "warning" };
   }
   if ((testRun?.candidates || []).some(item => item.code === code))
-    return { label: "検知済み（テスト）", detail: "検知のみモードの記録です。購入処理は行っていません", tone: "neutral" };
+    return { label: "検知済み（テスト）", detail: "検知専用モードで候補を記録しました。注文確定・決済は行いません", tone: "neutral" };
   return { label: "未検出", detail: "販売ページでの検知を待っています", tone: "neutral" };
 }
 globalThis.MellojoyPopupStateUtils = Object.freeze({
