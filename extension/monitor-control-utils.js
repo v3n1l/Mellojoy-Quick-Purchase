@@ -43,6 +43,7 @@
     let owner = false;
     let timerId = null;
     let pollingGeneration = 0;
+    let isPolling = false;
     let tick = typeof options.onTick === "function" ? options.onTick : () => {};
 
     function scheduleNext(generation, delayMs) {
@@ -82,14 +83,16 @@
       isOwner() { return owner; },
       setTick(callback) { tick = typeof callback === "function" ? callback : () => {}; },
       startPolling(callback) {
-        if (timerId !== null || pollingGeneration > 0) return false;
+        if (isPolling) return false;
+        isPolling = true;
         if (typeof callback === "function") tick = callback;
         pollingGeneration += 1;
         scheduleNext(pollingGeneration, intervalMs);
         return true;
       },
       stopPolling() {
-        if (timerId === null && pollingGeneration === 0) return false;
+        if (!isPolling) return false;
+        isPolling = false;
         pollingGeneration += 1;
         if (timerId !== null) clearTimeoutFn(timerId);
         timerId = null;
