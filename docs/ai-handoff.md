@@ -14,7 +14,7 @@
 
 ---
 
-# Current handoff — 2026-12-18 Chrome実機ログ監査（v0.1.18）
+# Historical handoff snapshot — 2026-12-18 Chrome実機ログ監査（v0.1.18）
 
 ## Source of truth
 - Repository: v3n1l/Mellojoy-Quick-Purchase
