@@ -234,7 +234,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: full-catalog-117-checkout-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/mellojoy-full-catalog-114/
+          path: ${{ runner.temp }}/mellojoy-full-catalog-117/
           if-no-files-found: ignore
           retention-days: 30
       - name: Test P1-2 Chromium MV3 Service Worker stop and Storage recovery
