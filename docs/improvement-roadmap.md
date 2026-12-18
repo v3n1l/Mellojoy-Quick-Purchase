@@ -37,7 +37,7 @@
 | P0 | 商品identity / Handle / exact Variant ID / fresh available=true / empty Cart / one Cart Add / full Cart read-back | **維持・回帰テスト済み** | いずれも緩和しない。結果不明POSTは再送しない |
 | P0 | 商品検知→Checkout画面到達の1,000ms挑戦目標 | **継続KPI・実サイト未達確認** | 外部通信・Shopify応答・queueと拡張機能内処理を分離し、同条件p50/p95/maxで評価。保証値にしない |
 | P0-G | purchase-session transition中のProduct JSON prefetch abort | **PR #384 main反映・CI成功** | 次回の許可時間帯にprefetch reuse / AbortError / handoffを実測 |
-| P0-H | empty-Cart preflightの発売前可視化 | **PR #389・#391 main反映・CI成功** | Popupで読み取り専用Cart確認。数量合計とitem_countを照合し、10分以内のempty確認を起動条件にする。購入直前gateも維持 |
+| P0-H | empty-Cart preflight・発売前Cart確認 / 明示承認付きclear | **PR #389・#391・#393 main反映・CI成功** | Popup auto-preflight、明示承認後のみclear、最新Cart read-backで空確認。10分以内のempty確認を起動条件にし、購入直前gateも維持 |
 | P1-A | Homepage / Collection poll cadence・response待ち | **PR #385 main反映・CI成功** | completion-aware scheduler適用済み。実サイトstart-to-start gap p50/p95を許可窓で測定 |
 | P1-B | detection dispatch重複抑制 | **PR #386 main反映・CI成功（診断強化）** | reason telemetryで501件の変化理由を特定。ログ根拠なしに状態変化を抑制しない |
 | P1-C | Product JSON collection partial / unresolved | **PR #387 main反映・CI成功（理由別診断）** | 次の許可窓で公式Product JSONを収集し、未解決理由に基づきcatalogを補完。Variant IDを推測しない |
