@@ -178,7 +178,7 @@ assert.equal(handoff.isPostDetectionSuccessUsable({ ...successfulPrefetch, fetch
   "a future-dated Product JSON result is never reusable");
 assert.ok(batchPreflightSource.includes("MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable"),
   "batch purchase preflight must use the tested success-result guard");
-assert.ok(/failureFresh[\\s\\S]*now - failedAt <= INVENTORY_FRESHNESS_WINDOW_MS/.test(batchPreflightSource),
+assert.ok(/failureFresh[\s\S]*now - failedAt <= INVENTORY_FRESHNESS_WINDOW_MS/.test(batchPreflightSource),
   "failed prefetch results retain the bounded fallback freshness window");
 
 console.log("Post-detection Product JSON handoff guards: PASS");
