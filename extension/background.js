@@ -1887,13 +1887,13 @@ async function runProductJsonCollection() {
   let productsFetched = 0, snapshotsSaved = 0, pagesFetched = 0, failedProducts = 0;
   let catalogExhausted = false, globalCompletion = null;
   const allProducts = [];
-  await chrome.storage.local.set({ productJsonCatalogAudit: null });
-  await setProductJsonCollectionStatus({
-    state: "running", startedAt, completedAt: null, productsFetched: 0,
-    snapshotsSaved: 0, pagesFetched: 0, failedProducts: 0, collectedHandles: [], complete: false, error: ""
-  });
-  addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を開始（購入処理とは独立・読み取り専用）" }).catch(() => {});
   try {
+    await chrome.storage.local.set({ productJsonCatalogAudit: null });
+    await setProductJsonCollectionStatus({
+      state: "running", startedAt, completedAt: null, productsFetched: 0,
+      snapshotsSaved: 0, pagesFetched: 0, failedProducts: 0, collectedHandles: [], complete: false, error: ""
+    });
+    addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を開始（購入処理より低優先・読み取り専用）" }).catch(() => {});
     const { purchaseSession: currentPurchaseSession } = await chrome.storage.local.get("purchaseSession");
     if (isProductJsonCollectionBlockedByPurchase(currentPurchaseSession)) {
       productJsonCollectionYieldToPurchase = true;
@@ -2040,7 +2040,8 @@ async function runProductJsonCollection() {
         ? "全商品Product JSON収集が5秒の通信タイムアウトに達したため中断しました"
         : String(error?.message || error).slice(0, 220);
     await setProductJsonCollectionStatus({
-      state: "partial", completedAt: Date.now(), productsFetched, snapshotsSaved,
+      state: interruptedByPurchase || timedOut ? "partial" : "error",
+      completedAt: Date.now(), productsFetched, snapshotsSaved,
       pagesFetched, failedProducts, collectedHandles: [...seenHandles], complete: false,
       stopReason: interruptedByPurchase ? "purchase-priority" : timedOut ? "request-timeout" : "collection-error",
       error: reason
