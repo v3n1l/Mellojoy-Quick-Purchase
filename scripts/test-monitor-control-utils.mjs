@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 const moduleSource = fs.readFileSync("extension/monitor-control-utils.js", "utf8");
 const contentSource = fs.readFileSync("extension/content.js", "utf8");
 const detectionDispatchSource = fs.readFileSync("extension/detection-dispatch-utils.js", "utf8");
+const checkoutProgressSource = fs.readFileSync("extension/checkout-progress.js", "utf8");
 const sandbox = { setInterval, clearInterval };
 vm.runInNewContext(moduleSource, sandbox);
 const utils = sandbox.MellojoyMonitorControlUtils;
@@ -27,6 +28,10 @@ for (const status of ["idle", "completed", "failed", "stopped", "error", "queue-
   assert.equal(utils.isPurchaseInProgress({ status }), false, status + "は購入進行中ではない");
 }
 for (const status of ["checkout-arrived", "queue-waiting", "queue-passed", "checkout-ready"]) {
+  assert.equal(utils.isDiscoveryActive({ enabled: false }, "12:45:00"), false,
+    status + "では商品検知を延長しない");
+  assert.equal(utils.isCheckoutResultMonitoringActive({ status }), true,
+    status + "はCheckout到達後の結果監視を継続する");
   assert.equal(utils.isPurchaseInProgress({ status }), false,
     status + "はDOM商品検知を延長するmonitor-control進行状態ではない");
   assert.equal(utils.isMonitoringActive({
@@ -45,6 +50,14 @@ assert.equal(utils.isMonitoringActive({
 }, "12:45:00"), false, "手動停止後はセッション追跡を終了する");
 assert.equal(utils.isMonitoringActive({ enabled: false, purchaseSession: { status: "idle" } }, "12:30:00"),
   false, "無効・時間外・待機中は監視停止");
+assert.equal(utils.isDiscoveryActive(defaultState, "12:09:59"), true, "新商品検知は12:10直前まで");
+assert.equal(utils.isDiscoveryActive(defaultState, "12:10:00"), false, "12:10以降は新商品検知を停止");
+assert.equal(utils.isCheckoutResultMonitoringActive({ status: "checkout-ready" }), true,
+  "Checkout準備完了後も注文結果の分類まで監視を継続");
+assert.ok(!checkoutProgressSource.includes("12:10:00") &&
+  checkoutProgressSource.includes("AUTO_ORDER_OUTCOME_DETECTED") &&
+  checkoutProgressSource.includes("new MutationObserver"),
+  "Checkout結果監視は12:10の新商品検知カットオフから独立して動作");
 
 assert.equal(utils.isMonitorablePage("/", "idle"), true, "トップページは監視対象");
 assert.equal(utils.isMonitorablePage("/products/example", "opening-product"), true,

@@ -13,9 +13,20 @@ assert.ok(progressEntry, "Checkout専用スクリプトをmanifestへ登録す�
 assert.equal(progressEntry.run_at, "document_start", "Checkout専用スクリプトをdocument_startで起動する");
 assert.ok(progressEntry.js.indexOf("checkout-timing-utils.js") < progressEntry.js.indexOf("checkout-progress.js"), "Checkout計測ヘルパーを先に読み込む");
 assert.ok(!source.includes("setTimeout(inspect, 300)"), "固定300msの到着検知待機を設けない");
+assert.ok(source.includes("MAX_CHECKOUT_READY_DELIVERY_RETRIES") &&
+  source.includes("checkoutReadyDeliveryAttempts") &&
+  source.includes("MAX_ORDER_OUTCOME_DELIVERY_RETRIES") &&
+  source.includes("scheduleOrderOutcomeRetry"),
+  "Checkout準備完了と注文結果の通知失敗を回数制限付きで再送する");
+assert.ok(backgroundSource.includes('["checkout-opening", "checkout-arrived", "queue-waiting", "checkout-ready"]') &&
+  backgroundSource.includes('expectedStatuses: ["checkout-ready", "completed", "failed"]') &&
+  backgroundSource.includes("current.status === terminalStatus"),
+  "保存成功後に応答だけ失われたCheckout準備・注文結果通知を冪等に再受理する");
 
 const sent = [];
 const listeners = {};
+let failCheckoutReadyOnce = false;
+const scheduledTimers = [];
 let observerCallback = null;
 const observedAttributeTargets = [];
 let monotonicNow = 100;
@@ -54,7 +65,14 @@ const context = {
   document,
   sessionStorage: { getItem(key) { return key === "mellojoyPurchaseSessionIdentity" ? JSON.stringify({ startedAt: 123, sessionId: "e2e-session" }) : null; } },
   MutationObserver: FakeMutationObserver,
-  chrome: { storage: { local: { get() { return Promise.resolve({ purchaseSession: { startedAt: 123, sessionId: "e2e-session" } }); } } }, runtime: { sendMessage(message) { sent.push(message); return Promise.resolve({ ok: true }); } } },
+  chrome: { storage: { local: { get() { return Promise.resolve({ purchaseSession: { startedAt: 123, sessionId: "e2e-session" } }); } } }, runtime: { sendMessage(message) {
+    sent.push(message);
+    if (message.type === "CHECKOUT_PROGRESS" && message.state === "checkout-ready" && failCheckoutReadyOnce) {
+      failCheckoutReadyOnce = false;
+      return Promise.reject(new Error("temporary acknowledgement loss"));
+    }
+    return Promise.resolve({ ok: true });
+  } } },
   performance: {
     now() { return monotonicNow; },
     getEntriesByType() { return [{ redirectCount: 0, redirectStart: 0, redirectEnd: 0, requestStart: 2, responseStart: 90, responseStatus: 200, domInteractive: 180, domContentLoadedEventEnd: 210, loadEventEnd: 0 }]; },
@@ -62,6 +80,7 @@ const context = {
   },
   getComputedStyle() { return { display: "block", visibility: "visible" }; },
   queueMicrotask,
+  setTimeout(callback, delay) { scheduledTimers.push({ callback, delay }); return scheduledTimers.length; },
   Date, Number, Math, String, RegExp, URL
 };
 vm.runInNewContext(timingUtilsSource, context);
@@ -128,8 +147,13 @@ document.body.iframes = [
   { hidden: true, getAttribute() { return null; }, getBoundingClientRect() { return { width: 200, height: 100 }; } }
 ];
 monotonicNow = 2600;
+failCheckoutReadyOnce = true;
 observerCallback([{}, {}]);
-await waitForSent(() => sent.some(item => item.state === "checkout-ready"), "Checkout準備完了イベントの送信が完了する");
+await waitForSent(() => scheduledTimers.length === 1, "Checkout準備完了の応答喪失時に再送タイマーを設定する");
+assert.equal(scheduledTimers[0].delay, 250, "Checkout準備完了の再送は短い初回バックオフを使う");
+scheduledTimers.shift().callback();
+await waitForSent(() => sent.filter(item => item.type === "CHECKOUT_PROGRESS" && item.state === "checkout-ready").length === 2,
+  "Checkout準備完了の応答喪失後に同じ状態を再送する");
 assert.ok(sent.some(item => item.type === "CHECKOUT_PROGRESS" && item.state === "checkout-ready"),
   "Checkout入力欄の表示を検知する");
 assert.equal(sent.at(-1).sessionStartedAt, 123, "Checkout準備完了の結果に開始時刻を引き継ぐ");
@@ -157,12 +181,12 @@ observerCallback([{}]);
 await new Promise(resolve => setImmediate(resolve));
 assert.equal(bodyTextReadCount, bodyReadsAtReady,
   "Checkout準備完了後は注文結果ルート以外で本文全文の再走査を止める");
-assert.equal(bodyTextReadCount, 4,
-  "各inspectでdocument.body.innerTextを1回だけ読み、Checkout準備判定に同じ文字列を再利用する");
+assert.equal(bodyTextReadCount, 5,
+  "Checkout準備通知の再送inspectを含め、各inspectで本文を1回だけ読み同じ文字列を再利用する");
 context.location.pathname = "/orders/123";
 observerCallback([{}]);
 await new Promise(resolve => setImmediate(resolve));
-assert.equal(bodyTextReadCount, 5,
+assert.equal(bodyTextReadCount, 6,
   "同一documentが公式注文結果routeへ移った場合は既存の注文結果検知用inspectを再開する");
 assert.ok(source.includes("checkoutUiReadiness(pageText)"),
   "Checkout準備判定はinspect済みの本文文字列を再利用する");
@@ -172,8 +196,8 @@ assert.equal(checkoutReadyProgress.checkoutObserverCallbackCount, 4,
   "MutationObserverのcallback回数を累積して状態遷移時に送信する");
 assert.equal(checkoutReadyProgress.checkoutObserverRecordCount, 7,
   "MutationObserverが受け取ったrecord数を累積する");
-assert.equal(checkoutReadyProgress.checkoutObserverInspectCount, 4,
-  "DOMContentLoadedとObserver後のinspect回数を記録する");
+assert.equal(checkoutReadyProgress.checkoutObserverInspectCount, 5,
+  "応答喪失後の再送inspectも含むinspect回数を記録する");
 for (const field of [
   "checkoutObserverTextReadMs", "checkoutObserverInspectElapsedMs"
 ]) {

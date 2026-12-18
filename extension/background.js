@@ -563,8 +563,6 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
   if (!enabled || state.dailyConfirmedDate !== japanDate() || japanClock() < monitorStart || japanClock() >= "12:10:00" ||
       !isAllowedDetectionSender(sender.tab?.url, sender.tab?.id, state.monitorOwnerTabId, purchaseSession)) return;
 
-  if (detectionOnlyMode && purchaseSession.status !== "idle") return;
-
   const items = (Array.isArray(message.items) ? message.items : [])
     .filter(item => item && typeof item === "object" && !Array.isArray(item))
     .map(item => {
@@ -641,47 +639,23 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
       addCommunicationLog({ direction: "停止", message: "旧式単品購入セッションを安全停止（新しい一括購入経路への移行が必要）" }).catch(() => {});
       await notify("旧単品購入セッションを停止しました", "安全確認を通らない旧式の購入操作は実行しません。画面とカートを確認し、新しい監視セッションから再開してください。");
     }
-  } else if (decision.kind === "detection-only") {
-    const batchCandidates = decision.batchCandidates;
-    const testRun = {
-      at: Date.now(),
-      source: message.metrics?.source || "unknown",
-      sourcePages: Array.isArray(message.metrics?.sourcePages) ? message.metrics.sourcePages : [],
-      sourceSnapshotCount: Number(message.metrics?.sourceSnapshotCount) || 0,
-      sourceSnapshotAgeMs: Number.isFinite(message.metrics?.sourceSnapshotAgeMs) ? message.metrics.sourceSnapshotAgeMs : null,
-      mergeWindowMs: Number(message.metrics?.mergeWindowMs) || 0,
-      initialMergeFallback: message.metrics?.initialMergeFallback === true,
-      candidates: batchCandidates.map(item => ({
-        code: item.code, name: item.name, variantName: item.variantName || "",
-        url: item.url, variantId: item.variantId || null, detectedState: item.detectedState
-      }))
-    };
-    const { detectionTestRuns = [] } = await chrome.storage.local.get("detectionTestRuns");
-    await chrome.storage.local.set({
-      detectionTestRuns: [...detectionTestRuns, testRun].slice(-100),
-      status: "検知統合テスト：候補を記録（購入処理なし）"
-    });
-    addCommunicationLog({
-      direction: "検知テスト",
-      message: "統合候補 " + batchCandidates.length + "件：" +
-        (batchCandidates.map(item => item.code).join(" / ") || "希望商品との一致なし") +
-        " ／ source " + testRun.sourcePages.join("+")
-    }).catch(() => {});
-    addPerformanceMetric({
-      source: "detection-only-test",
-      candidateCount: batchCandidates.length,
-      candidateCodes: batchCandidates.map(item => item.code),
-      candidateVariantIds: batchCandidates.map(item => item.variantId || null),
-      sourcePages: testRun.sourcePages,
-      sourceSnapshotCount: testRun.sourceSnapshotCount,
-      sourceSnapshotAgeMs: testRun.sourceSnapshotAgeMs,
-      mergeWindowMs: testRun.mergeWindowMs,
-      initialMergeFallback: testRun.initialMergeFallback
-    }).catch(() => {});
   } else if (decision.kind === "batch-start") {
     const batchCandidates = decision.batchCandidates;
     const uniqueMatches = decision.matches;
     const candidateMatchingMs = decision.candidateMatchingMs;
+    let detectionOnlyTestRun = null;
+    if (detectionOnlyMode) {
+      detectionOnlyTestRun = {
+        at: Date.now(), source: message.metrics?.source || "unknown",
+        sourcePages: Array.isArray(message.metrics?.sourcePages) ? message.metrics.sourcePages : [],
+        sourceSnapshotCount: Number(message.metrics?.sourceSnapshotCount) || 0,
+        mergeWindowMs: Number(message.metrics?.mergeWindowMs) || 0,
+        candidates: batchCandidates.map(item => ({
+          code: item.code, name: item.name, variantName: item.variantName || "",
+          url: item.url, variantId: item.variantId || null, detectedState: item.detectedState
+        }))
+      };
+    }
     const detectionObservedAt = Math.min(...uniqueMatches.map(match => Number(match.page.inventoryDetectedAt) || Number(match.page.detectedAt) || Date.now()));
     const candidateMatchedAt = Date.now();
     const startedAt = candidateMatchedAt;
@@ -689,6 +663,7 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
       sessionId: crypto.randomUUID(),
       status: "adding-to-cart",
       mode: "batch",
+      detectionOnlyMode: detectionOnlyMode === true,
       code: batchCandidates[0].code,
       name: "一括購入（" + batchCandidates.length + "商品）",
       batchCandidates,
@@ -719,6 +694,12 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
       extraState: { status: "複数商品を一括確認中" }
     });
     if (!sessionSaved.ok) return;
+    // A full-catalog information task must yield immediately to the purchase path.
+    if (typeof productJsonCollectionRunning !== "undefined" && productJsonCollectionRunning &&
+        typeof productJsonCollectionController !== "undefined" && productJsonCollectionController) {
+      productJsonCollectionYieldToPurchase = true;
+      productJsonCollectionController.abort("purchase-priority");
+    }
     if (canReevaluatePreflight) {
       addCommunicationLog({
         direction: "再評価",
@@ -771,6 +752,21 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
         extraState: { status: "要確認" }
       });
       await notify("一括購入を開始できません", "公式トップページとの通信を確認してください。");
+    }
+    // Test telemetry is deliberately persisted only after the critical purchase-start handoff.
+    // Neither the storage read/write nor metric retention is awaited by the purchase path.
+    if (detectionOnlyTestRun) {
+      const testRun = detectionOnlyTestRun;
+      chrome.storage.local.get("detectionTestRuns").then(({ detectionTestRuns = [] }) =>
+        chrome.storage.local.set({ detectionTestRuns: [...detectionTestRuns, testRun].slice(-100) })
+      ).catch(() => {});
+      addPerformanceMetric({
+        source: "detection-only-test", candidateCount: batchCandidates.length,
+        candidateCodes: batchCandidates.map(item => item.code),
+        candidateVariantIds: batchCandidates.map(item => item.variantId || null),
+        sourcePages: testRun.sourcePages, sourceSnapshotCount: testRun.sourceSnapshotCount,
+        mergeWindowMs: testRun.mergeWindowMs
+      }).catch(() => {});
     }
   }
 
@@ -1387,7 +1383,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const { purchaseSession } = await chrome.storage.local.get("purchaseSession");
       if (!purchaseSession) return await recordDiagnostic("rejected", "purchase-session-missing");
       if (purchaseSession.tabId !== sender.tab?.id) return await recordDiagnostic("rejected", "sender-tab-mismatch");
-      if (!["checkout-opening", "checkout-arrived", "queue-waiting"].includes(purchaseSession.status)) {
+      const acceptedProgressStatuses = state === "checkout-ready"
+        ? ["checkout-opening", "checkout-arrived", "queue-waiting", "checkout-ready"]
+        : ["checkout-opening", "checkout-arrived", "queue-waiting"];
+      if (!acceptedProgressStatuses.includes(purchaseSession.status)) {
         return await recordDiagnostic("rejected", "session-status-" + String(purchaseSession.status || "missing"));
       }
       const sessionKey = purchaseSessionStore.getSessionKey(purchaseSession);
@@ -1550,7 +1549,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       };
       const saved = await purchaseSessionStore.update(() => next, {
         inQueue: true, expectedSessionKey: sessionKey, expectedTabId: sender.tab?.id,
-        expectedStatuses: ["checkout-opening", "checkout-arrived", "queue-waiting"],
+        expectedStatuses: acceptedProgressStatuses,
         extraState: { status: state === "checkout-diagnostics"
           ? (statusLabels[purchaseSession.status] || "Checkout進行中")
           : (statusLabels[state] || "Checkout進行状況を記録中") }
@@ -1838,9 +1837,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // 全商品Product JSON収集は購入処理・監視処理から独立した読み取り専用タスク。
 let productJsonCollectionRunning = false;
+let productJsonCollectionController = null;
+let productJsonCollectionYieldToPurchase = false;
+let productJsonCollectionTimedOut = false;
 const PRODUCT_JSON_COLLECTION_ALARM = "mellojoy-product-json-collection";
 const PRODUCT_JSON_COLLECTION_MAX_PAGES = 10;
 const PRODUCT_JSON_COLLECTION_PAGE_SIZE = 250;
+const PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS = 5000;
+const PRODUCT_JSON_COLLECTION_PURCHASE_ACTIVE_STATUSES = new Set([
+  "opening-product", "adding-to-cart", "checking-cart", "checkout-opening",
+  "checkout-arrived", "queue-waiting", "queue-passed", "checkout-ready"
+]);
+const isProductJsonCollectionBlockedByPurchase = session =>
+  PRODUCT_JSON_COLLECTION_PURCHASE_ACTIVE_STATUSES.has(session?.status || "idle");
+chrome.storage.onChanged?.addListener?.((changes, areaName) => {
+  if (areaName !== "local" || !changes.purchaseSession ||
+      !isProductJsonCollectionBlockedByPurchase(changes.purchaseSession.newValue) ||
+      !productJsonCollectionRunning || !productJsonCollectionController) return;
+  productJsonCollectionYieldToPurchase = true;
+  productJsonCollectionController.abort("purchase-priority");
+});
 const waitForCollectionPage = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function setProductJsonCollectionStatus(patch) {
   const current = (await chrome.storage.local.get("productJsonCollectionStatus")).productJsonCollectionStatus || {};
@@ -1848,35 +1864,74 @@ async function setProductJsonCollectionStatus(patch) {
 }
 async function runProductJsonCollection() {
   if (productJsonCollectionRunning) return { ok: false, reason: "全商品JSON収集はすでに実行中です" };
+  const { purchaseSession } = await chrome.storage.local.get("purchaseSession");
+  if (isProductJsonCollectionBlockedByPurchase(purchaseSession)) {
+    const reason = "購入処理を優先するため全商品Product JSON収集を開始しませんでした";
+    await setProductJsonCollectionStatus({
+      state: "partial", completedAt: Date.now(), complete: false,
+      stopReason: "purchase-priority", error: reason
+    });
+    await chrome.alarms.clear(PRODUCT_JSON_COLLECTION_ALARM);
+    return { ok: false, reason, stopReason: "purchase-priority" };
+  }
   const clock = japanClock();
   if (clock < "11:55:00" || clock >= "12:10:00") {
     return { ok: false, reason: "全商品JSON収集は日本時間11:55〜12:10の間だけ実行できます" };
   }
   productJsonCollectionRunning = true;
+  productJsonCollectionYieldToPurchase = false;
+  productJsonCollectionTimedOut = false;
+  productJsonCollectionController = new AbortController();
   const startedAt = Date.now();
   const seenHandles = new Set();
   let productsFetched = 0, snapshotsSaved = 0, pagesFetched = 0, failedProducts = 0;
   let catalogExhausted = false, globalCompletion = null;
   const allProducts = [];
-  await chrome.storage.local.set({ productJsonCatalogAudit: null });
-  await setProductJsonCollectionStatus({
-    state: "running", startedAt, completedAt: null, productsFetched: 0,
-    snapshotsSaved: 0, pagesFetched: 0, failedProducts: 0, collectedHandles: [], complete: false, error: ""
-  });
-  addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を開始（購入処理とは独立・読み取り専用）" }).catch(() => {});
   try {
-    const catalogResponse = await fetch(chrome.runtime.getURL("catalog.json"));
+    await chrome.storage.local.set({ productJsonCatalogAudit: null });
+    await setProductJsonCollectionStatus({
+      state: "running", startedAt, completedAt: null, productsFetched: 0,
+      snapshotsSaved: 0, pagesFetched: 0, failedProducts: 0, collectedHandles: [], complete: false, error: ""
+    });
+    addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を開始（購入処理より低優先・読み取り専用）" }).catch(() => {});
+    const { purchaseSession: currentPurchaseSession } = await chrome.storage.local.get("purchaseSession");
+    if (isProductJsonCollectionBlockedByPurchase(currentPurchaseSession)) {
+      productJsonCollectionYieldToPurchase = true;
+      throw new Error("purchase-priority");
+    }
+    const catalogTimeout = setTimeout(() => {
+      productJsonCollectionTimedOut = true;
+      productJsonCollectionController?.abort("timeout");
+    }, PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS);
+    let catalogResponse;
+    try {
+      catalogResponse = await fetch(chrome.runtime.getURL("catalog.json"), {
+        signal: productJsonCollectionController.signal
+      });
+    } finally {
+      clearTimeout(catalogTimeout);
+    }
     if (!catalogResponse.ok) throw new Error("正式カタログを読み込めませんでした");
     const auditCatalog = await catalogResponse.json();
     const { variantMappings = {} } = await chrome.storage.local.get("variantMappings");
     for (let page = 1; page <= PRODUCT_JSON_COLLECTION_MAX_PAGES; page += 1) {
-      if (japanClock() >= "12:10:00") break;
+      if (japanClock() >= "12:10:00" || productJsonCollectionYieldToPurchase) break;
       const requestUrl = "https://www.mellojoyjapan.com/products.json?limit=" +
         PRODUCT_JSON_COLLECTION_PAGE_SIZE + "&page=" + page;
-      const response = await fetch(requestUrl, {
-        method: "GET", credentials: "omit", cache: "no-store",
-        headers: { Accept: "application/json" }
-      });
+      const pageTimeout = setTimeout(() => {
+        productJsonCollectionTimedOut = true;
+        productJsonCollectionController?.abort("timeout");
+      }, PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS);
+      let response;
+      try {
+        response = await fetch(requestUrl, {
+          method: "GET", credentials: "omit", cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: productJsonCollectionController.signal
+        });
+      } finally {
+        clearTimeout(pageTimeout);
+      }
       if (!response.ok) {
         const reason = "Product JSON一覧の取得に失敗（HTTP " + response.status + "）。自動再試行は行いません。";
         await setProductJsonCollectionStatus({
@@ -1890,6 +1945,7 @@ async function runProductJsonCollection() {
       catch { throw new Error("Product JSON一覧の応答をJSONとして解析できませんでした"); }
       if (new URL(response.url || requestUrl).origin !== "https://www.mellojoyjapan.com" ||
           !Array.isArray(payload?.products)) throw new Error("公式Product JSON一覧の形式または取得元が不正です");
+      if (productJsonCollectionYieldToPurchase) break;
       const products = payload.products;
       allProducts.push(...products);
       pagesFetched += 1;
@@ -1946,9 +2002,12 @@ async function runProductJsonCollection() {
     const latestStatus = (await chrome.storage.local.get("productJsonCollectionStatus")).productJsonCollectionStatus || {};
     const completedAt = Date.now();
     const reachedWindowEnd = japanClock() >= "12:10:00";
-    const complete = latestStatus.state !== "partial" && globalCompletion?.complete === true && failedProducts === 0 && !reachedWindowEnd;
+    const yieldedToPurchase = productJsonCollectionYieldToPurchase;
+    const complete = latestStatus.state !== "partial" && globalCompletion?.complete === true &&
+      failedProducts === 0 && !reachedWindowEnd && !yieldedToPurchase;
     const state = complete ? "completed" : "partial";
     const stopReason = complete ? "collection-complete" :
+      yieldedToPurchase ? "purchase-priority" :
       reachedWindowEnd ? "collection-window-ended" :
       catalogExhausted ? "catalog-exhausted-with-unresolved-identities" : "collection-incomplete";
     await setProductJsonCollectionStatus({
@@ -1973,15 +2032,28 @@ async function runProductJsonCollection() {
       "件 / 保存 " + snapshotsSaved + "件 / 保存失敗 " + failedProducts + "件 / " + pagesFetched + "ページ" }).catch(() => {});
     return { ok: state === "completed", productsFetched, snapshotsSaved, pagesFetched, failedProducts };
   } catch (error) {
-    const reason = String(error?.message || error).slice(0, 220);
+    const interruptedByPurchase = productJsonCollectionYieldToPurchase;
+    const timedOut = productJsonCollectionTimedOut;
+    const reason = interruptedByPurchase
+      ? "購入処理を優先するため全商品Product JSON収集を中断しました"
+      : timedOut
+        ? "全商品Product JSON収集が5秒の通信タイムアウトに達したため中断しました"
+        : String(error?.message || error).slice(0, 220);
     await setProductJsonCollectionStatus({
-      state: "error", completedAt: Date.now(), productsFetched, snapshotsSaved,
-      pagesFetched, failedProducts, collectedHandles: [...seenHandles], complete: false, error: reason
+      state: interruptedByPurchase || timedOut ? "partial" : "error",
+      completedAt: Date.now(), productsFetched, snapshotsSaved,
+      pagesFetched, failedProducts, collectedHandles: [...seenHandles], complete: false,
+      stopReason: interruptedByPurchase ? "purchase-priority" : timedOut ? "request-timeout" : "collection-error",
+      error: reason
     });
-    addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集エラー: " + reason }).catch(() => {});
-    return { ok: false, reason };
+    await chrome.alarms.clear(PRODUCT_JSON_COLLECTION_ALARM);
+    addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を中断: " + reason }).catch(() => {});
+    return { ok: false, reason, stopReason: interruptedByPurchase ? "purchase-priority" : timedOut ? "request-timeout" : "collection-error" };
   } finally {
     productJsonCollectionRunning = false;
+    productJsonCollectionController = null;
+    productJsonCollectionYieldToPurchase = false;
+    productJsonCollectionTimedOut = false;
   }
 }
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -2155,18 +2227,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return { ok: false, reason: "購入セッション識別情報がありません。" };
       }
       const completed = outcome === "completed";
+      const terminalStatus = completed ? "completed" : "failed";
       const at = Date.now();
       const result = await purchaseSessionStore.update(current => {
-        if (current.status !== "checkout-ready" || Number(current.startedAt) !== expectedStartedAt) return null;
+        if (Number(current.startedAt) !== expectedStartedAt) return null;
+        if (current.status === terminalStatus) return current;
+        if (current.status !== "checkout-ready") return null;
         return {
-          ...current, status: completed ? "completed" : "failed",
+          ...current, status: terminalStatus,
           outcomeSource: "official-page-observer", outcomeEvidence: String(message.evidence || "").slice(0, 100),
           ...(completed ? { completedAt: at } : { failedAt: at, failureReason: "公式Checkoutで決済失敗表示を検出しました。" }),
           updatedAt: at
         };
       }, {
         expectedSessionKey: "id:" + expectedSessionId, expectedTabId: sender.tab.id,
-        expectedStatuses: ["checkout-ready"],
+        expectedStatuses: ["checkout-ready", "completed", "failed"],
         extraState: { status: completed ? "公式注文完了を自動確認" : "公式決済失敗を自動確認" }
       });
       if (!result.ok) return { ok: false, reason: "購入セッションがCheckout確認待ちではないため結果を反映しませんでした。" };
