@@ -2,7 +2,7 @@
 
 ## Scope and source
 
-- Source: canonical `extension/catalog.json` (blob pending PR catalog update; 117 records).
+- Source: canonical `extension/catalog.json` (blob `c9316690efa93da3948fdc7c47df5e6e03d17750`).
 - This is a static field-presence audit of the committed catalog only.
 - No live Mellojoy request, Product JSON request, inventory check, Cart, Checkout, order, or payment request was made.
 - Field presence does not prove that the value is current or independently revalidated against today's Product JSON.
