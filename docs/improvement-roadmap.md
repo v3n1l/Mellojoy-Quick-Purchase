@@ -28,19 +28,18 @@
 |---|---|---|---|
 | P0 | Checkout到達クリティカルパス高速化 | **PR #382 main反映・CI成功** | 404 retry短縮とA035 offline E2E完了。実サイトp50/p95/max・reuse・404 recoveryを許可監視窓で計測 |
 | P0 | 商品identity / Handle / exact Variant ID / fresh available=true / empty Cart / one Cart Add / full Cart read-back | **維持・回帰テスト済み** | いずれも緩和しない。結果不明POSTは再送しない |
-| P1 | Checkout arrival後のqueue / challenge / hydration / UI ready | **別KPI・未解決** | 同一sessionで到達後の各工程を計測。正規の待機列・アクセス制御を迂回しない |
-| P1 | 実サイトのprefetch reuse / 404 recovery / detection→Checkout latency | **許可監視窓で実測待ち** | 1/2/3商品を複数sample採取し、p50/p95/max/sample countと追加GET数を記録 |
-| P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Windows / CodeQLをrequiredにする |
-| P1 | Z085 catalog PR #357 | **Draft・Variant未確定・merge禁止** | 公式Product JSONでHandle / child Variantを独立確認。推測IDを登録しない |
+| P0 | 商品検知→Checkout画面到達の1,000ms挑戦目標 | **継続KPI・実サイト未達確認** | 外部通信・Shopify応答・queueと拡張機能内処理を分離し、同条件p50/p95/maxで評価。保証値にしない |
 | P0-G | purchase-session transition中のProduct JSON prefetch abort | **PR #384 main反映・CI成功** | 次回の許可時間帯にprefetch reuse / AbortError / handoffを実測 |
 | P0-H | empty-Cart preflightの発売前可視化 | **未完了** | 発売前Cart確認UIを実装。購入直前のempty-Cart gateは維持 |
 | P1-A | Homepage / Collection poll cadence・response待ち | **PR #385 main反映・CI成功** | completion-aware scheduler適用済み。実サイトstart-to-start gap p50/p95を許可窓で測定 |
 | P1-B | detection dispatch重複抑制 | **PR #386 main反映・CI成功（診断強化）** | reason telemetryで501件の変化理由を特定。ログ根拠なしに状態変化を抑制しない |
 | P1-C | Product JSON collection partial / unresolved | **PR #387 main反映・CI成功（理由別診断）** | 次の許可窓で公式Product JSONを収集し、未解決理由に基づきcatalogを補完。Variant IDを推測しない |
-| P1 | P0-G / detection→Checkout / Prefetch reuse実測 | **許可時間帯待ち** | prefetch hit/handoff、abort、scheduler gap、dispatch reason、同一session detection→Checkout p50/p95/maxを計測 |
-| P2-A | diagnostic privacy / causal telemetry | **部分実装・security follow-up pending** | raw URL/token/cookieを出力しない。GitHub Supportのorphan/cache purgeと発行元session更新を完了 |
+| P1 | prefetch reuse / detection→Checkout latency | **許可監視窓で実測待ち** | prefetch hit/handoff、abort、scheduler gap、dispatch reason、同一session detection→Checkout p50/p95/maxを計測 |
+| P1 | Checkout arrival後のqueue / challenge / hydration / UI ready | **別KPI・未解決** | 同一sessionで到達後の各工程を計測。正規の待機列・アクセス制御を迂回しない |
 | P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Package / Windows / CodeQLをrequiredにする |
 | P1 | Z085 catalog PR #357 | **Draft・Variant未確定・merge禁止** | 公式Product JSONでHandle / child Variantを独立確認。推測IDを登録しない |
+| P2-A | diagnostic privacy / causal telemetry | **部分実装・security follow-up pending** | raw URL/token/cookieを出力しない。GitHub Supportのorphan/cache purgeと発行元session更新を完了 |
+| P2 | GitHub内部PR refs / fork / clone / cacheに残る過去raw data | **repo branch/tag purgeの範囲外** | GitHub Supportへcached views / internal PR refs purge可否を相談。公開済みCheckout URLは発行元で失効 |
 
 ## 現行CIと安全ルール
 
