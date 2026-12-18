@@ -153,4 +153,21 @@ assert.deepEqual(
   }).unresolvedCodes),
   ["A041"], "曖昧な商品・Variant・在庫不明は未完了としてコードを記録する"
 );
-console.log("Product JSON collection audit, global completion gate and strict Variant ID mismatch tests passed.");
+const unresolvedAudit = api.assessGlobalCollectionCompletion({
+  summary: { candidateCount: 3 },
+  results: [
+    { code:"A040", productTitle:"", handle:"", variantId:null, matchMode:"", matchReason:"not-found",
+      variantReasonCode:"not-found", classification:"要確認", reason:"Product JSON収集が未完了のため未取得か未公開か確認できません" },
+    { code:"A041", productTitle:"", handle:"", variantId:null, matchMode:"", matchReason:"multiple-products",
+      variantReasonCode:"multiple-products", classification:"要確認", reason:"複数の商品JSONが候補に一致しました" },
+    { code:"A042", productTitle:"Official", handle:"official-a042", variantId:null, matchMode:"", matchReason:"registered-product-url",
+      variantReasonCode:"variant-id-mismatch", classification:"停止", reason:"登録Variant IDが商品JSONにありません" }
+  ]
+});
+assert.deepEqual({ ...unresolvedAudit.unresolvedReasonCounts }, {
+  "not-found":1, "multiple-products":1, "variant-id-mismatch":1
+}, "未解決商品を公式JSON不一致・候補曖昧・Variant ID不一致の理由別に集計する");
+assert.deepEqual(Array.from(unresolvedAudit.unresolvedDetails, item => item.code), ["A040","A041","A042"],
+  "未解決商品ごとのコードと理由を保持し、カタログやVariant IDを推測変更しない");
+assert.equal(unresolvedAudit.complete, false, "未解決が1件でも残る場合は収集完了にしない");
+console.log("Product JSON collection audit, unresolved reason breakdown, global completion gate and strict Variant ID mismatch tests passed.");

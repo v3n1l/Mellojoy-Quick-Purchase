@@ -280,9 +280,22 @@ async function refreshPopup() {
     cancelled: "予約キャンセル済み",
     expired: "本日の収集時間外"
   };
+  const unresolvedReasonLabels = {
+    "not-found": "公式JSON候補なし", "multiple-products": "複数候補", "variant-id-mismatch": "Variant ID不一致",
+    "product-title-mismatch": "商品名不一致", "product-code-mismatch": "商品コード不一致",
+    "product-code-unconfirmed": "商品コード未確認", "missing-variants": "Variant情報なし",
+    "variant-id-required": "Variant ID要確認", "multiple-sku-matches": "SKU重複",
+    "no-audit-result": "監査結果なし", "identity-incomplete": "識別情報不足",
+    "snapshot-stale": "snapshot期限切れ"
+  };
+  const unresolvedReasonText = Object.entries(collectionStatus.globalUnresolvedReasonCounts || {})
+    .map(([reason, count]) => (unresolvedReasonLabels[reason] || reason) + " " + count + "件")
+    .join("・");
   $("#productJsonCollectionStatus").textContent = (collectionLabels[collectionStatus.state] || "未予約") +
     (collectionStatus.productsFetched !== undefined ? " ／ 一覧 " + collectionStatus.productsFetched + "件" : "") +
     (collectionStatus.snapshotsSaved !== undefined ? " ／ 保存 " + collectionStatus.snapshotsSaved + "件" : "") +
+    (Number(collectionStatus.globalUnresolvedCount) > 0 ? " ／ 未解決 " + collectionStatus.globalUnresolvedCount + "件" : "") +
+    (unresolvedReasonText ? " ／ 内訳 " + unresolvedReasonText : "") +
     (collectionStatus.error ? " ／ " + collectionStatus.error : "");
   const scheduledForFuture = collectionStatus.state === "scheduled" && Number(collectionStatus.scheduledFor) > Date.now();
   $("#scheduleProductJsonCollection").disabled = collectionStatus.state === "running" || scheduledForFuture;
