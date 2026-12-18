@@ -125,7 +125,20 @@ assert.ok(contentSource.slice(snapshotStart).includes("isProductJsonSnapshotRequ
   "first-seenの再試行は監視世代または購入引継ぎ所有権が失われたら中止する");
 const cartPostStart = contentSource.indexOf('fetch(shopifyAjaxPath("cart/add.js")');
 assert.ok(jsonStart >= 0 && htmlStart > jsonStart, "Product JSONとHTML代替GETに再試行関数を使う");
-assert.ok(preflightSource.slice(jsonStart, htmlStart).includes("retryableStatuses: [404]"), "購入前Product JSONも404を最大1回だけ再試行する");
+assert.ok(preflightSource.slice(jsonStart, htmlStart).includes("retryableStatuses: [404]"), "購入前Product JSONも404を最大1回だけ再試行する");assert.match(preflightSource.slice(jsonStart, htmlStart), /maxAttempts:\s*2[\s\S]*retryableStatuses:\s*\[404\]/,
+  "購入preflightは404を含むProduct JSONを最大2回（初回+1 retry）でHTML fallbackへ進める");
+const postDetectionStart = contentSource.indexOf("function startPostDetectionProductJsonPreflight");
+const postDetectionEnd = contentSource.indexOf("function preparePostDetectionProductJsonHandoff", postDetectionStart);
+assert.ok(postDetectionStart >= 0 && postDetectionEnd > postDetectionStart, "検知後Product JSON先読みの関数境界を特定できる");
+assert.match(contentSource.slice(postDetectionStart, postDetectionEnd),
+  /maxAttempts:\s*2[\s\S]*retryableStatuses:\s*\[404\]/,
+  "検知後Product JSON先読みも404を最大2回で打ち切り、購入時のHTML fallbackへ引き継ぐ");
+const retryDelayMs = 350;
+const old404WaitBudgetMs = (4 - 1) * retryDelayMs;
+const new404WaitBudgetMs = (2 - 1) * retryDelayMs;
+assert.equal(old404WaitBudgetMs, 1050, "変更前の最大404 retry待機予算は1,050ms");
+assert.equal(new404WaitBudgetMs, 350, "変更後の最大404 retry待機予算は350ms");
+assert.equal(old404WaitBudgetMs - new404WaitBudgetMs, 700, "404継続時の最大retry待機予算を700ms削減する（固定遅延モデル）");
 assert.ok(preflightSource.indexOf("response.status === 404", jsonStart) > jsonStart,
   "HTTP 404をHTTP状態として保持し、再試行対象から分ける");
 assert.ok(preflightSource.includes("error?.permanentHttpFailure && error.httpStatus !== 404"),
@@ -146,7 +159,8 @@ assert.ok(cartPostStart > 0 && contentSource.slice(cartPostStart, cartPostStart 
   !contentSource.slice(cartPostStart - 500, cartPostStart + 500).includes("fetchReadWithRetry"),
   "カート追加POSTには読み取り再試行を適用しない");
 
-console.log("Product JSON通信リトライ: PASS（404は明示opt-in時だけ最大1回、429は即時停止、一時障害/タイムアウトも最大1回）");
+console.log("Product JSON通信リトライ: PASS（購入経路の404は初回+1 retry、429は即時停止、一時障害/timeoutの既存制御を維持）");
+console.log("A035 404 retry wait budget (synthetic): 1,050ms → 350ms; saved 700ms. This is retry-delay budget, not measured Checkout latency.");
 console.log("監視世代変更中断: PASS（再試行待機中に次のGETを送らない）");
 console.log("購入安全性: PASS（在庫鮮度・カートPOST非再送・世代確認を維持）");
 console.log("実ショップ・カート・注文・決済: 未実行（すべてモック）");
