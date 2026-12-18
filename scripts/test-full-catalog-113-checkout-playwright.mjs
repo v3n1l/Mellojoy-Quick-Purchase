@@ -236,7 +236,7 @@ try {
 
 assert.equal(rows.length, 123);
 assert.equal(rows.filter(row => row.recordType === "purchasable-leaf").length, 111);
-assert.equal(rows.filter(row => row.recordType === "parent-series").length, 11);
+assert.equal(rows.filter(row => row.recordType === "parent-series").length, 12);
 const identityMatchedCount = rows.filter(row => row.recordType === "purchasable-leaf" && row.identityStatus === "matched").length;
 assert.ok(rows.filter(row => row.recordType === "purchasable-leaf" && row.identityStatus === "matched").every(row =>
   row.cartAddStatus === "success" && row.cartValidationStatus === "success" && row.checkoutStatus === "ready"),
