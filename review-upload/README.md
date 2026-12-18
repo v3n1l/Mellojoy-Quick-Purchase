@@ -1,9 +1,37 @@
-# Review upload evidence
+# review-upload の保存ルール
 
-This directory intentionally contains no raw backups, browser/session exports, full request logs, or unredacted performance dumps.
+このフォルダーには、**商品・購入設定を置かず、監査に必要な最小限の説明だけを残します。**
+現在の公開ツリーでは、このREADME以外のファイルはありません。
 
-Keep originals only in an owner-controlled private location outside this public repository. Commit only minimal redacted reproductions or aggregate metrics required for maintenance.
+## 残すデータ（正本の場所）
 
-Remove Checkout/Cart URLs, cookies, authorization headers, tokens, customer/account identifiers, session IDs, and unrelated browser state before sharing diagnostics. Prefer synthetic fixtures for automated tests.
+以下は削除・移動・初期化しません。いずれも `review-upload/` ではなく、それぞれの正本またはChrome拡張機能の保存領域で管理します。
 
-Removing files from this repository cannot erase forks, existing clones, caches, or previously downloaded artifacts. Contact GitHub Support for cached views or pull-request references that remain after the history rewrite.
+| 保持対象 | 正本・保存先 | 取り扱い |
+|---|---|---|
+| 商品カタログ | `extension/catalog.json` | 商品コード・商品名・シリーズ・Variant IDを保持 |
+| 購入候補の設定 | `extension/catalog.json` とChrome拡張機能の保存領域 | 購入ON/OFF、希望商品・優先枠を保持 |
+| Botの監視設定 | Chrome拡張機能の保存領域 | 監視・起動確認の設定を保持。ログ削除時に初期化しない |
+| 拡張機能の設定・実装 | `extension/` | 今回のログ整理では変更しない |
+
+## 公開リポジトリに置かないデータ
+
+次の生ログ・バックアップ・計測エクスポートは、このフォルダーに追加しません。
+
+- 通信ログ、リクエスト／レスポンスの詳細ログ
+- 検知・処理時間・通信時間などのPerformance JSON / CSV
+- デバッグ用イベントログ、HAR、ブラウザーセッション情報
+- Full Backup、個人環境設定を含むバックアップ
+- 生のProduct JSONスナップショットや監査エクスポート
+
+これらは商品カタログや購入設定の正本ではありません。公開リポジトリには保存せず、必要な分析は匿名化した集計値または合成fixtureで行います。元データが必要な場合は、所有者が管理する非公開の保存先だけで保管してください。
+
+## これまでの整理
+
+- PR #372でraw export 34ファイルを削除済み。
+- 現在の `review-upload/` はREADMEのみ。今回の整理で追加削除するrawファイルはありません。
+- 過去のGit履歴・GitHub内部参照・fork・clone・cache・ダウンロード済みartifactまで完全消去されたことを意味しません。残存する過去データは別途GitHub Supportの対応範囲です。
+
+## 共有前の確認
+
+共有する診断情報からCart / Checkout URL、Cookie、Authorization header、token、顧客・アカウント識別子、session ID、不要なブラウザー状態を除外してください。テストには実データではなくsynthetic fixtureを優先してください。
