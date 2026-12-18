@@ -99,7 +99,7 @@ const identityMatchMs = performance.now() - identityStartedAt;
 assert.equal(verified.length, 106);
 
 // Reproduce the production three-item grouping, cart payload, read-back validation,
-// and Checkout destination for all 106 candidates (35 independent virtual carts).
+// and Checkout destination for all 106 candidates (36 independent virtual carts).
 const cartPayloadStartedAt = performance.now();
 const groups = [];
 for (let offset = 0; offset < verified.length; offset += BATCH_SIZE) {
@@ -110,7 +110,7 @@ for (let offset = 0; offset < verified.length; offset += BATCH_SIZE) {
   groups.push({ group, payload });
 }
 const cartPayloadBuildMs = performance.now() - cartPayloadStartedAt;
-assert.equal(groups.length, 35);
+assert.equal(groups.length, 36);
 assert.equal(groups.reduce((sum, item) => sum + item.payload.items.length, 0), 106);
 
 const cartValidationStartedAt = performance.now();
