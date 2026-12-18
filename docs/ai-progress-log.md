@@ -2372,3 +2372,27 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - Regression cases cover empty cart, multiple units on one line, multiple lines with different quantities, and inconsistent/missing quantities.
 - PR #391 final CI: Validate / Package Extension / Chromium E2E / CodeQL / Windows Chrome for Testing all success. First Chromium E2E attempt had a checkout-navigation timeout after the fixture recorded checkout-ready; the failed job was rerun and passed. Windows E2E passed on the first attempt.
 - No live Mellojoy requests. The check remains GET-only; existing purchase-time empty-Cart validation is unchanged.
+
+
+## 2026-12-18 — v0.1.22 / PR #394 main status reconciliation
+
+担当: ChatGPT  
+基準main: `394dedb2ea155a4f6b22529a5f98ac409c2f4c0d`  
+状態: mainの現行状態・CI・artifact・残作業をroadmap / handoffへ同期。
+
+### 実施内容
+- `docs/improvement-roadmap.md`: 現在状態をmain v0.1.22 / PR #394へ更新。P0-H (#393) の自動Cart preflight・明示承認付きclearの現状、PR #394のdocs-only範囲、最新CI、artifact、実サイト計測待ちを記載。
+- `docs/ai-handoff.md`: Current statusと次の作業順をv0.1.22へ同期。旧v0.1.18監査スナップショット以降の履歴セクションは削除せず保存。
+- `docs/ai-progress-log.md`: この作業記録を末尾へ追記。既存履歴は変更しない。
+- PR #394のCI: Validate / Chromium E2E / Package Extension success（run `50233854636`）、CodeQL success（run `50233854661`）、Windows Chrome for Testingはrerunでsuccess（run `50233854671`）。初回Windows failureはrerunで再現しなかったが、コード変更で修正したとは扱わない。Official Product JSON auditはskipであり成功扱いしない。
+- v0.1.22 artifact: `Mellojoy-Quick-Purchase-0.1.22` / artifact ID `17198373209` / 200,929 bytes / SHA-256 `6b36274b7c4ed11f20a7e40c12c15f53d5fe958f1704230c8cd099a5b0d3222f`。
+
+### 残作業・安全境界
+- Popup / Cart preflight UIの実機確認はユーザー操作待ち。実ショップへのGET/POSTをこちらから実行していない。
+- P0-G / P1-A / P1-B / P1-Cの実サイト効果、検知→Checkout速度、Checkout到達後のqueue/challenge/hydration/UI-readyは、次の明示許可時間帯での実測待ち。
+- PR #357 Z085 child Variantは公式根拠不足のためDraft / merge禁止。購入flagsは全件OFF。
+- branch protectionは過去監査で未保護と記録されているが、GitHub APIでの今回の再確認は権限エラーにより未実施。Owner設定待ち。
+- GitHub Supportによるorphan/cache purge、発行元での旧Cart / Checkout session更新は未完了。完全消去を主張しない。
+- runtime code、catalog、Variant IDs、purchase settings、Bot settings、実サイトアクセス、注文・決済処理は変更・実行していない。
+- 次はv0.1.22 UIのユーザー側確認、その後に次回許可窓での実測、最後に実測根拠に基づくruntime改善の順とする。
+
