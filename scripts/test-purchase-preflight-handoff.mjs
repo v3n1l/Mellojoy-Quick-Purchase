@@ -157,6 +157,8 @@ const abortedFailure = {
   result: { ok: false, failedAt: 1400, error: Object.assign(new Error("aborted"), { name: "AbortError" }) }
 };
 assert.equal(handoff.canHandoff(abortedFailure, 900, 1500, 5000), false);
+assert.equal(handoff.canHandoff(failed404, 900, 7000, 5000), false,
+  "stale failed results retain the 5-second fallback bound");
 
 
 const batchPreflightSource = fs.readFileSync(new URL("../extension/batch-purchase-preflight-utils.js", import.meta.url), "utf8");
