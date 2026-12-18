@@ -1,6 +1,6 @@
 {
   "name": "mellojoy-quick-purchase",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "private": true,
   "type": "module",
   "engines": {
@@ -56,7 +56,14 @@
     "test:product-json-collection": "node scripts/test-product-json-collection.mjs",
     "test:order-outcome": "node scripts/test-order-outcome-utils.mjs",
     "test:daily-metric-reset": "node scripts/test-daily-metric-reset.mjs",
-    "test:background-ui-message-auth": "node scripts/test-background-ui-message-authorization.mjs"
+    "test:background-ui-message-auth": "node scripts/test-background-ui-message-authorization.mjs",
+    "test:catalog-official-identity": "node scripts/test-z085-catalog-identity.mjs",
+    "test:catalog-sync": "node scripts/test-catalog-sync.mjs",
+    "test:full-catalog-checkout-117": "node scripts/test-full-catalog-113-checkout-playwright.mjs",
+    "test:catalog-z0729-identity": "node scripts/test-z0729-catalog-identity.mjs",
+    "test:full-catalog-checkout-118": "node scripts/test-full-catalog-113-checkout-playwright.mjs",
+    "test:catalog-z001-large-mousse": "node scripts/test-z001-large-mousse-identity.mjs",
+    "test:full-catalog-checkout-123": "node scripts/test-full-catalog-113-checkout-playwright.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"

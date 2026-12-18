@@ -170,9 +170,12 @@ for (const item of unresolved) {
   const reason = reasons.join("+") || "not-in-latest-snapshot";
   reasonCounts[reason] = (reasonCounts[reason] || 0) + 1;
 }
-assert.equal(leaves.length, 103);
-assert.equal(unresolved.length, 89);
+assert.equal(leaves.length, 111);
+assert.equal(unresolved.length, 97);
 assert.ok(unresolved.some(item => item.code === "Z072-13"), "historical snapshot audit identifies Z072-13 as a later catalog entry");
+assert.ok(unresolved.some(item => item.code === "Z085-1") && unresolved.some(item => item.code === "Z085-2"), "Z085 variants were added after the 2026-12-08 snapshot and remain unresolved in this historical-only test");
+assert.ok(unresolved.some(item => item.code === "Z072-9"), "Z072-9 was published after the 2026-12-08 snapshot and remains unresolved in this historical-only test");
+assert.ok(["Z001-10", "Z001-12", "Z001-13", "Z001-14", "Z001-15"].every(code => unresolved.some(item => item.code === code)), "large-size Z001 variants were added after the 2026-12-08 snapshot and remain unresolved in this historical-only test");
 
 console.log("Catalog snapshot checkout simulation: PASS");
 console.log(JSON.stringify({
