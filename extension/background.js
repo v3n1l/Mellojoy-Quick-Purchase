@@ -1370,7 +1370,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const { purchaseSession } = await chrome.storage.local.get("purchaseSession");
       if (!purchaseSession) return await recordDiagnostic("rejected", "purchase-session-missing");
       if (purchaseSession.tabId !== sender.tab?.id) return await recordDiagnostic("rejected", "sender-tab-mismatch");
-      if (!["checkout-opening", "checkout-arrived", "queue-waiting"].includes(purchaseSession.status)) {
+      const acceptedProgressStatuses = state === "checkout-ready"
+        ? ["checkout-opening", "checkout-arrived", "queue-waiting", "checkout-ready"]
+        : ["checkout-opening", "checkout-arrived", "queue-waiting"];
+      if (!acceptedProgressStatuses.includes(purchaseSession.status)) {
         return await recordDiagnostic("rejected", "session-status-" + String(purchaseSession.status || "missing"));
       }
       const sessionKey = purchaseSessionStore.getSessionKey(purchaseSession);
@@ -1533,7 +1536,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       };
       const saved = await purchaseSessionStore.update(() => next, {
         inQueue: true, expectedSessionKey: sessionKey, expectedTabId: sender.tab?.id,
-        expectedStatuses: ["checkout-opening", "checkout-arrived", "queue-waiting"],
+        expectedStatuses: acceptedProgressStatuses,
         extraState: { status: state === "checkout-diagnostics"
           ? (statusLabels[purchaseSession.status] || "Checkout進行中")
           : (statusLabels[state] || "Checkout進行状況を記録中") }
@@ -2138,18 +2141,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return { ok: false, reason: "購入セッション識別情報がありません。" };
       }
       const completed = outcome === "completed";
+      const terminalStatus = completed ? "completed" : "failed";
       const at = Date.now();
       const result = await purchaseSessionStore.update(current => {
-        if (current.status !== "checkout-ready" || Number(current.startedAt) !== expectedStartedAt) return null;
+        if (Number(current.startedAt) !== expectedStartedAt) return null;
+        if (current.status === terminalStatus) return current;
+        if (current.status !== "checkout-ready") return null;
         return {
-          ...current, status: completed ? "completed" : "failed",
+          ...current, status: terminalStatus,
           outcomeSource: "official-page-observer", outcomeEvidence: String(message.evidence || "").slice(0, 100),
           ...(completed ? { completedAt: at } : { failedAt: at, failureReason: "公式Checkoutで決済失敗表示を検出しました。" }),
           updatedAt: at
         };
       }, {
         expectedSessionKey: "id:" + expectedSessionId, expectedTabId: sender.tab.id,
-        expectedStatuses: ["checkout-ready"],
+        expectedStatuses: ["checkout-ready", "completed", "failed"],
         extraState: { status: completed ? "公式注文完了を自動確認" : "公式決済失敗を自動確認" }
       });
       if (!result.ok) return { ok: false, reason: "購入セッションがCheckout確認待ちではないため結果を反映しませんでした。" };

@@ -127,6 +127,12 @@
   let checkoutObserverTextReadMs = 0;
   const observedCheckoutAttributeTargets = new WeakSet();
   let automaticOrderOutcomeSent = false;
+  let automaticOrderOutcomeRetryAttempts = 0;
+  let automaticOrderOutcomeRetryTimer = null;
+  const MAX_ORDER_OUTCOME_DELIVERY_RETRIES = 3;
+  let checkoutReadyDeliveryAttempts = 0;
+  let checkoutReadyRetryTimer = null;
+  const MAX_CHECKOUT_READY_DELIVERY_RETRIES = 3;
   const isCheckoutRoute = () => /^\/checkouts?(?:\/|$)/.test(location.pathname);
   const isOrderOutcomeRoute = () => /\/thank[_-]?you(?:\/|$)/.test(location.pathname) ||
     /\/orders\/[^/]+/.test(location.pathname);
@@ -169,6 +175,7 @@
         eventId: message.eventId, state, delivered: true, saved: true
       });
       if (state === "checkout-ready") {
+        checkoutReadyDeliveryAttempts = 0;
         await chrome.runtime.sendMessage({ type: "PURCHASE_RESULT", status: "checkout-ready", sessionStartedAt: sessionSnapshot?.startedAt || null, sessionId: sessionSnapshot?.sessionId || null });
       }
     }).catch(error => {
@@ -177,6 +184,23 @@
         eventId: message.eventId, state, delivered: false, saved: false,
         reason: String(error?.message || error).slice(0, 100)
       });
+      if (state === "checkout-ready") {
+        if (lastProgressSignature === signature) lastProgressSignature = "";
+        if (checkoutReadyDeliveryAttempts < MAX_CHECKOUT_READY_DELIVERY_RETRIES) {
+          checkoutReadyDeliveryAttempts += 1;
+          checkoutReadySent = false;
+          const delay = 250 * (2 ** (checkoutReadyDeliveryAttempts - 1));
+          checkoutReadyRetryTimer = setTimeout(() => {
+            checkoutReadyRetryTimer = null;
+            scheduleInspect();
+          }, delay);
+        } else {
+          checkoutReadySent = true;
+          window.__mellojoyCheckoutProgressDiagnostics.push({
+            state, delivered: false, saved: false, reason: "checkout-ready-retry-exhausted"
+          });
+        }
+      }
     });
     return progressSendQueue;
   };
@@ -193,7 +217,7 @@
     const orderOutcome = globalThis.MellojoyOrderOutcomeUtils?.detectOrderOutcome({
       pathname: location.pathname, pageText, title: document.title
     }) || { outcome: "unknown" };
-    if (!automaticOrderOutcomeSent && orderOutcome.outcome !== "unknown") {
+    if (!automaticOrderOutcomeSent && automaticOrderOutcomeRetryTimer === null && orderOutcome.outcome !== "unknown") {
       automaticOrderOutcomeSent = true;
       progressSendQueue = progressSendQueue.then(async () => {
         const sessionSnapshot = await purchaseSessionSnapshotPromise;
@@ -203,8 +227,13 @@
           sessionStartedAt: sessionSnapshot?.startedAt || null,
           sessionId: sessionSnapshot?.sessionId || null
         });
-        if (acknowledgement?.ok === true && acknowledgement?.stopped === true) observer.disconnect();
-        else automaticOrderOutcomeSent = false;
+        if (acknowledgement?.ok === true && acknowledgement?.stopped === true) {
+          automaticOrderOutcomeRetryAttempts = 0;
+          observer.disconnect();
+        } else {
+          automaticOrderOutcomeSent = false;
+          scheduleOrderOutcomeRetry();
+        }
       }).catch(error => {
         window.__mellojoyCheckoutProgressDiagnostics ||= [];
         window.__mellojoyCheckoutProgressDiagnostics.push({
@@ -212,6 +241,7 @@
           reason: String(error?.message || error).slice(0, 100)
         });
         automaticOrderOutcomeSent = false;
+        scheduleOrderOutcomeRetry();
       });
       return;
     }
@@ -302,6 +332,23 @@
       });
       checkoutReadySent = true;
     }
+  };
+  const scheduleOrderOutcomeRetry = () => {
+    if (automaticOrderOutcomeRetryTimer !== null) return;
+    if (automaticOrderOutcomeRetryAttempts >= MAX_ORDER_OUTCOME_DELIVERY_RETRIES) {
+      automaticOrderOutcomeSent = true;
+      window.__mellojoyCheckoutProgressDiagnostics ||= [];
+      window.__mellojoyCheckoutProgressDiagnostics.push({
+        delivered: false, reason: "order-outcome-retry-exhausted"
+      });
+      return;
+    }
+    automaticOrderOutcomeRetryAttempts += 1;
+    automaticOrderOutcomeRetryTimer = setTimeout(() => {
+      automaticOrderOutcomeRetryTimer = null;
+      automaticOrderOutcomeSent = false;
+      scheduleInspect();
+    }, 250 * (2 ** (automaticOrderOutcomeRetryAttempts - 1)));
   };
   let inspectQueued = false;
   const scheduleInspect = () => {

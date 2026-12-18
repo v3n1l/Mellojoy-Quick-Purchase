@@ -13,6 +13,15 @@ assert.ok(progressEntry, "Checkout専用スクリプトをmanifestへ登録す�
 assert.equal(progressEntry.run_at, "document_start", "Checkout専用スクリプトをdocument_startで起動する");
 assert.ok(progressEntry.js.indexOf("checkout-timing-utils.js") < progressEntry.js.indexOf("checkout-progress.js"), "Checkout計測ヘルパーを先に読み込む");
 assert.ok(!source.includes("setTimeout(inspect, 300)"), "固定300msの到着検知待機を設けない");
+assert.ok(source.includes("MAX_CHECKOUT_READY_DELIVERY_RETRIES") &&
+  source.includes("checkoutReadyDeliveryAttempts") &&
+  source.includes("MAX_ORDER_OUTCOME_DELIVERY_RETRIES") &&
+  source.includes("scheduleOrderOutcomeRetry"),
+  "Checkout準備完了と注文結果の通知失敗を回数制限付きで再送する");
+assert.ok(backgroundSource.includes('["checkout-opening", "checkout-arrived", "queue-waiting", "checkout-ready"]') &&
+  backgroundSource.includes('expectedStatuses: ["checkout-ready", "completed", "failed"]') &&
+  backgroundSource.includes("current.status === terminalStatus"),
+  "保存成功後に応答だけ失われたCheckout準備・注文結果通知を冪等に再受理する");
 
 const sent = [];
 const listeners = {};
