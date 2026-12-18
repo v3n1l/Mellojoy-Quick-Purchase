@@ -1335,3 +1335,14 @@ The successful history rewrite changes commit hashes on all advertised branches.
 ### 追跡用PR
 - Docs tracking PR: 後続PRとして#379 headにstackし、この項目・handoff・progress logを同期する。
 - Runtime optimization PR: docs tracking PRを含む先行stackのCI / merge順を確認後、専用ブランチで作成。#378 / #379の変更と混ぜない。
+
+### P0 — Checkout critical-path optimization: bounded 404 fallback wait
+
+- [x] PR #382 implementation: reduce the Product JSON 404 retry window in both post-detection prefetch and batch preflight from 4 total attempts to 2 total attempts (initial request + one retry), retaining the 350ms backoff and the existing HTML fallback.
+- Rationale: 404 is intentionally retryable because official publication can lag at release time. Removing retries entirely would weaken that recovery path; retaining one retry preserves a bounded chance to recover while reducing the worst-case fixed retry-wait budget.
+- Synthetic retry-wait budget: `(4 - 1) × 350ms = 1,050ms` before; `(2 - 1) × 350ms = 350ms` after; theoretical reduction 700ms. This is not an observed latency improvement or guarantee.
+- Keep timeout / TypeError / 429 / other 4xx / 5xx behavior unchanged. 404 still proceeds to the same official product HTML fallback after the bounded retry. HTML identity, exact registered Variant ID, product and variant `available=true`, empty-cart baseline, one-shot Cart Add lock, full Cart read-back, and no-order/no-payment rules remain unchanged.
+- Acceptance: Validate, Product JSON retry unit tests, A035 404-to-HTML Chromium E2E, full Chromium E2E, Package Extension, and Windows Chrome for Testing E2E. Compare A035 request count and measured mock detection→Checkout arrival against the previous 4-attempt fixture; report the synthetic 700ms budget separately.
+- [x] Offline comparison: the same A035 404→HTML fallback Chromium fixture changed from 1,399ms on pre-optimization PR #379 to 628ms on PR #382 Linux E2E (771ms faster); Windows Chrome for Testing measured 651ms. Both optimized fixtures reached Checkout document arrival under 1,000ms. These are mock-only results, not live-store measurements.
+- [x] PR #382 CI: Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing all success. Official Product JSON audit was skipped by workflow policy. Live-site timing remains pending the user-approved release window.
+

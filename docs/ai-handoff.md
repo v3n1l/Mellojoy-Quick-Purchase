@@ -632,3 +632,19 @@
 
 ## Required report
 For each scenario: exact scenario definition, item count, repetitions, p50/p95/max, sample count, extension-local time, external/network wait, fallback/retry counts, and failures/unknown outcomes. Do not combine unlike fixtures or label synthetic values as live measurements. A 1-second pass claim must specify exactly which scenarios passed.
+
+## Checkout <1s critical-path optimization — 2026-12-18
+
+- Runtime audit identified a controllable fixed wait on the A035 / not-yet-published Product JSON path: both the post-detection prefetch and the batch preflight used four total `.js` attempts for HTTP 404, with a 350ms delay between attempts, before the existing HTML fallback.
+- Do not remove 404 retry entirely: official publication can lag at release time. The dedicated optimization changes both purchase-path call sites to two total attempts (initial + one retry), retaining 350ms backoff and the existing HTML fallback.
+- Synthetic retry-wait ceiling changes from 1,050ms to 350ms (700ms less). This is only the explicit backoff budget; it is not a measured Checkout latency or guarantee.
+- Preserve all purchase gates and the one-shot Cart Add uncertainty lock. Do not modify order/payment behavior.
+- Required CI: Validate, A035 404 HTML fallback Chromium E2E, full Chromium E2E, Package Extension, and Windows Chrome for Testing. Compare the same mocked A035 scenario before/after and keep mock timings separate from future authorized live measurements.
+- Dependency: this runtime PR is stacked on #380 → #379 → #378. Do not merge out of order.
+### PR #382 offline validation result
+
+- PR #382 clean main-based head `5b434b19179d2c2dd7529a8ef26e0cc011f2bd8f` passed Validate / Chromium E2E / Package Extension (Run `50207975937`), CodeQL (Run `50207975954`), and Windows Chrome for Testing (Run `50207975941`). Official Product JSON audit was skipped by workflow policy.
+- Same A035 404→HTML fallback fixture: pre-optimization PR #379 Linux E2E `1,399ms`; optimized PR #382 Linux E2E `628ms` (771ms faster); optimized Windows E2E `651ms`. The 1,000ms goal was met in these two offline A035 fixtures only; do not generalize to all network conditions or live releases.
+- Successful single-item fixture measured 91ms on Linux and 113ms on Windows for detection→Checkout document arrival. Queue wait remains a separate post-arrival metric (~1.50s).
+- All tests used mocked/offline requests. No live store, Cart, Checkout, order, or payment request was made.
+

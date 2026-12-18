@@ -466,3 +466,24 @@ The preflight duration is `max(cartBaselineMs, max(productJsonMs[0..uniqueHandle
 - Repeated 1-second HTML / DOM observations for the same selected Handle do not restart a pending, completed or failed speculative request. A successful response remains tied to its original post-detection fetch timestamp; failed or expired in-flight requests follow the bounded fallback path, and repeated observations cannot create a speculative retry loop.
 - Empty-Cart baseline still starts after the merged decision and runs in parallel with any remaining Product JSON wait. The strict Product JSON availability / registered Variant ID / product identity gate, empty-Cart check, uncertainty lock, one Cart Add POST and full same-tab Cart read-back remain mandatory.
 - These overlap metrics are included in performance CSV export. They measure extension scheduling and request overlap, not Shopify TTFB or live-store latency.
+
+## Checkout critical-path retry budget — Product JSON 404 / HTML fallback
+
+The purchase-specific Product JSON `.js` requests in post-detection prefetch and batch preflight retain HTTP 404 as an explicitly retryable status because release-time publication may lag. The bounded policy is now two total attempts (one retry) with the existing 350ms delay, followed by the existing official product-page HTML fallback.
+
+- Before: four total attempts → up to three 350ms retry delays = 1,050ms fixed retry-wait budget.
+- After: two total attempts → up to one 350ms retry delay = 350ms fixed retry-wait budget.
+- Theoretical fixed-wait reduction: 700ms per affected request path.
+- This budget excludes server/network response time, HTML fallback latency, Product/Variant validation, Cart baseline, Cart Add, read-back, Background queue, Checkout dispatch and navigation. It is not an end-to-end latency measurement or SLA.
+- The A035 mocked Chromium E2E asserts two `.js` requests maximum, one HTML fallback request, exact registered Variant ID validation and exactly one Cart Add. Future comparisons must report the actual mock E2E measurement separately from this fixed-delay budget and from authorized live-site measurements.
+### PR #382 observed offline before/after comparison
+
+| Fixture | Pre-optimization PR #379 | Optimized PR #382 | Difference |
+|---|---:|---:|---:|
+| A035 HTTP 404 → official HTML fallback → Checkout document arrival (Linux Playwright) | 1,399ms | 628ms | -771ms |
+| A035 HTTP 404 → official HTML fallback → Checkout document arrival (Windows Chrome for Testing) | — | 651ms | No pre-change Windows sample |
+| Successful single-item fixture, detection → Checkout document arrival (Linux) | 68ms | 91ms | +23ms |
+| Successful single-item fixture, detection → Checkout document arrival (Windows) | — | 113ms | No pre-change Windows sample |
+
+The A035 Linux comparison uses the same named offline fixture and test harness on the pre-optimization and optimized heads. The optimized Linux and Windows A035 fixtures both reached Checkout document arrival below 1,000ms. This does not establish an all-scenarios guarantee or live-store latency. The normal-success fixture is a separate case; its 23ms run-to-run difference is not evidence of a broad regression. Checkout queue wait was approximately 1.50s after document arrival and remains a separate KPI.
+
