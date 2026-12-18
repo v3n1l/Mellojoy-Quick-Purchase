@@ -18,9 +18,10 @@
       <p id="statusDetail" class="muted">商品設定は保存されますが、Botは毎日あらためて起動確定が必要です。</p>
       <button id="toggleMonitor" class="primary">本日のBot作動を確定して監視予約</button>
       <div class="cart-preflight-panel"><strong>発売前カート確認</strong>
-      <p id="cartPreflightStatus" class="hint" aria-live="polite">未確認。公式ショップのトップまたはカートを開いて確認してください。</p>
-      <button id="checkCartPreflight" type="button" class="small-button">公式カートが空か確認する</button>
-      <p class="hint">読み取り専用のCart確認です。空の状態を確認してから本日のBotを起動できます。購入直前にも最新のCartを再確認します。</p></div>
+      <p id="cartPreflightStatus" class="hint" aria-live="polite">公式ショップのトップまたはカートを開いて拡張機能を起動すると、自動で空か確認します。</p>
+      <button id="checkCartPreflight" type="button" class="small-button">今すぐ再確認する</button>
+      <button id="clearCartPreflight" type="button" class="small-button cart-clear-button" hidden>公式カートを空にして再確認</button>
+      <p class="hint">起動時は読み取り専用で確認します。商品が入っている場合、内容を確認したうえで必要なときだけ削除操作を選べます。削除前に確認画面を表示し、削除後は公式カートを再取得します。確認できた空状態は10分間有効です。購入直前にも最新のCartを再確認します。</p></div>
       <div class="purchase-session">
         <strong>購入処理：</strong><span id="purchaseStatus">待機中</span>
         <p id="purchaseReason" class="purchase-reason" hidden></p>
