@@ -175,3 +175,6 @@
 .cart-preflight-panel>strong{font-size:11px;color:#444}.cart-preflight-panel .hint{margin:0;line-height:1.45}
 .cart-preflight-panel .small-button{padding:8px;font-size:10px}.cart-preflight-status-success{color:#286341}
 .cart-preflight-status-warning{color:#8a342c}.cart-preflight-panel button:disabled{opacity:.5;cursor:wait}
+
+.cart-preflight-panel .cart-clear-button{border-color:#d9b8b4;color:#8a342c;background:#fffafa}
+.cart-preflight-panel .cart-clear-button[hidden]{display:none}
