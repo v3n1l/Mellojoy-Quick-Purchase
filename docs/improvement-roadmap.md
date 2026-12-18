@@ -1,47 +1,45 @@
 # Mellojoy Quick Purchase — 統合改善ロードマップ
 
-更新日: 2026-12-17  
-正本: このファイルを唯一の実装優先順位・進行管理の正本とする。個別監査レポートやフェーズ別資料は根拠・詳細仕様として参照し、優先順位が異なる場合は本書を優先する。
+更新日: 2026-12-18  
+正本: このファイルを唯一の実装優先順位・進行管理の正本とする。個別監査レポートや日付付き監査資料は証拠・履歴として参照し、現在状態は本書冒頭と `docs/ai-handoff.md` を優先する。
 
-## 2026-12-17 リポジトリ全体再監査 — 最新状態
+## 2026-12-18 現在状態 — main v0.1.18
 
-- 再監査開始時main SHA: `25eb2706c6c2e546c8908e4199dacf95dc3cd72f`、tree 296 entries、extension/package version 0.1.17。
-- 修正ブランチ: `audit/repo-wide-hardening-current-20261217`。sender boundary、Product URL / image URL allowlist、Actions checkout credential無効化、Actions SHA pinning、Playwright cache key整合、ドキュメント更新を実装中。Manifest / package / lock versionは0.1.18。
-- P0-D / P0-E / P0-Fはmain反映済み。商品identity / exact Variant ID / fresh availability / empty Cart / one Cart Add / uncertainty lock / full Cart read-backは維持。
-- 監査詳細: [repository-audit-2026-12-17.md](repository-audit-2026-12-17.md)。公開データ棚卸し: [review-upload-inventory-2026-12-17.md](review-upload-inventory-2026-12-17.md)。
+- main SHA: `8f5df87d0f1d4dc7c9f6ef555a74b6e84b26853e`。recursive Git tree: 266 entries、truncated=false。
+- `extension/manifest.json` / `package.json` / `package-lock.json`: すべて `0.1.18`。Node.js `>=24 <25`、Playwright `1.66.0`。
+- canonical catalog: 114 records（103 leaf + 11 parent）、`enabledForPurchase: true` は0件。catalog JSONと生成Markdownの同期はCIで検証。
+- PR #378 / #379 / #380は依存順にmainへ統合済み。PR #382の専用高速化実装・E2E・計測資料もmainへSquash Merge済み。PR #381は重複stackを避けるため未mergeでclose。
+- PR #382: Product JSON 404 retryを4 total attemptsから2 total attempts（初回＋350ms後の1 retry）へ短縮し、HTML fallbackを維持。Cart Add/identity/availability/Cart read-backの安全条件は変更なし。
+- Offline同一A035 404→HTML fallback fixture: PR #379 1,399ms → PR #382 Linux 628ms（-771ms）。Windows Chrome for Testing 651ms。通常成功fixtureはLinux 91ms / Windows 113ms。Checkout到達後queue待ちは約1.5秒で別KPI。mock結果であり実サイトの性能保証ではない。
+- main push CI: Validate / Chromium E2E / Package Extension Run `50209024571` success、Windows Chrome for Testing Run `50209024531` success、CodeQL Run `50209024508` success。Official Product JSON auditはworkflow条件によりskip（成功扱いしない）。
+- main Package Extension artifact: `Mellojoy-Quick-Purchase-0.1.18`、195,308 bytes、artifact ID `17188135978`。114-record Checkout report artifact ID `17188265795`。GitHub Releaseは未作成。ArtifactはActions runから取得する。
+- Public treeの `review-upload/` は `README.md` のみ。raw export削除PR #372、history purge / branch-tag verification、one-time workflow retirement PR #376は完了。GitHub内部PR refs・既存fork/clone/cache/download済みコピーは別範囲。過去backupに含まれたCheckout URLは実値を再掲せず、発行元での失効確認が未確認である点を維持する。
+- `main` branch protectionはGitHub metadataで `protected=false`。PR必須化・required checksは未設定。現在のGitHub連携ツールでは設定変更できず、OwnerがGitHub Settingsで行う必要がある。
+- Open PRは#357のみ（Draft / mergeable=false）。Z085 child Variant IDは未確定で、購入OFFのまま保留。#257・#259はclose済み（未merge）。#357は最新mainへrebaseし、公式根拠とCIを再確認するまでmergeしない。
+- 実サイトのprefetch reuse率・404回復率・検知→Checkout p50/p95/maxは未測定。実サイト監視・Product JSON・Cart/Checkout通信はユーザーが明示許可した時間帯のみ。注文確定・決済は自動化しない。
 
-## 統合優先順位（2026-12-17再監査）
+## 現在の統合優先順位
 
 | 優先 | 項目 | 状態 | 次の対応 |
 |---|---|---|---|
-| P0 | Public repository内のreview-uploadユーザーデータ / Checkout URL露出 | **Owner判断待ち** | 35 tracked files / 52,570,311 bytes。12/10 Full BackupにCheckout URL 2件。URL失効確認、Private化または履歴scrubの方針を決める。承認前に削除・履歴rewriteしない |
-| P1 | Background特権message sender authorization | **PR #370 CI全件成功・Squash Merge待ち** | 特権messageを正確なPopup URLに限定し、別extension / website / content script / tab senderを拒否 |
-| P1 | Product URL / image URL trust boundary | **PR #370 CI全件成功** | 全Popup表示sink、Discovery登録、Thumbnail collectorでHTTPS・公式host・pathを検証 |
-| P1 | GitHub Actions token / checkout credential / SHA pinning | **修正ブランチ実装済み・CI待ち** | least privilege、persist-credentials:false、commit SHA pinning、Dependabotで更新追跡 |
-| P1 | main branch protection / required checks | **Owner設定待ち** | mainはprotected=false。PR必須、Validate / Chromium / Windows / CodeQLをrequiredにする |
-| P1 | 実サイトのprefetch reuse / 404 recovery / detection→Checkout latency | **許可監視窓で実測待ち** | 実サイトアクセスは明示許可された時間だけ。1,000ms達成を未検証のまま主張しない |
-| P2 | Playwright cache key 1.57.0 → 1.66.0 | **修正ブランチで同期済み・CI待ち** | lockfileのPlaywright 1.66.0とCI cache keyを一致させる |
-| P2 | README / handoff / roadmap / test-plan整合性 | **修正ブランチで同期中** | current SHA・version・114-record test・security境界を統一 |
-| P2 | review-uploadの重複CSV | **確認待ち** | 2ファイルは同一blob SHA。ユーザー元データ保全のため削除しない |
-| P2 | 古いPR #357 / #257 / #259 | **再検証待ち** | #357はZ085 child Variant未確定、#257はstale UI差分、#259はold baseline。最新mainで再検証するまでmergeしない |
-| P3 | 旧互換script alias / 歴史資料 | **維持** | 113→114移行の履歴・互換aliasは利用影響を確認するまで保持 |
+| P0 | Checkout到達クリティカルパス高速化 | **PR #382 main反映・CI成功** | 404 retry短縮とA035 offline E2E完了。実サイトp50/p95/max・reuse・404 recoveryを許可監視窓で計測 |
+| P0 | 商品identity / Handle / exact Variant ID / fresh available=true / empty Cart / one Cart Add / full Cart read-back | **維持・回帰テスト済み** | いずれも緩和しない。結果不明POSTは再送しない |
+| P1 | Checkout arrival後のqueue / challenge / hydration / UI ready | **別KPI・未解決** | 同一sessionで到達後の各工程を計測。正規の待機列・アクセス制御を迂回しない |
+| P1 | 実サイトのprefetch reuse / 404 recovery / detection→Checkout latency | **許可監視窓で実測待ち** | 1/2/3商品を複数sample採取し、p50/p95/max/sample countと追加GET数を記録 |
+| P1 | main branch protection / required checks | **Owner設定待ち** | GitHub SettingsでPR必須化、Validate / Chromium / Windows / CodeQLをrequiredにする |
+| P1 | Z085 catalog PR #357 | **Draft・Variant未確定・merge禁止** | 公式Product JSONでHandle / child Variantを独立確認。推測IDを登録しない |
+| P2 | README / handoff / roadmap / test-plan / audit同期 | **本PRで同期** | main反映後のSHA・CIを再確認 |
+| P2 | GitHub内部PR refs / fork / clone / cacheに残る過去raw data | **repo branch/tag purgeの範囲外** | 必要時にGitHub Supportの対象可否を確認。公開済みCheckout URLは発行元で失効 |
+| P3 | 旧113-record report・互換script alias | **履歴として維持** | 現行114-record CIと混同しない |
 
-## 監査時点のCI証拠（main 0.1.17）
+## 現行CIと安全ルール
 
-- Validate / Chromium E2E / Package Extension Run ID `49987922201`: success。
-- Windows Chrome for Testing Run ID `49987922174`: success。
-- CodeQL Run ID `49987922156`: success。
-- `npm audit --audit-level=high`: Validate内success。
-- Official Product JSON audit: skipped。skipは成功扱いではない。
-- PR #370 runtime code commit `aac985a171a7a85d8b4feb2bca5d035cb5ef46c8`、docs-only follow-up head `59c7a3dc1071c080deca56e953d3aa56560e0580`。最終docs headでValidate / Chromium / Package Run ID `49994375595`、Windows Run ID `49994375576`、CodeQL Run ID `49994375613`すべてsuccess。Official Product JSON auditはskip。Squash Merge可能。
-
-## 統合ルール
-
-- 商品コード・Handle・商品名・exact Variant ID・available=true・空Cart baseline・Cart全体read-backの安全条件を緩和しない。
-- Cart Addは一回のみ。結果不明時に再POSTしない。
-- 実サイトの監視・Product JSON・Cart / Checkout通信は、ユーザーが明示的に許可した時間帯だけ実施する。
-- 注文確定・決済は自動化しない。
-- review-upload、商品カタログ、画像、Variant ID、バックアップはユーザー承認なしに削除・上書きしない。
+- Validate内の `npm audit --audit-level=high`、manifest/catalog/doc sync、retry・prefetch・cart・Service Worker recovery・privacy testsを維持。
+- Validate / Chromium E2E / Package Extension / Windows Chrome for Testing / CodeQLのmain push成功を上記Run IDで記録。Official Product JSON auditのskipは成功と扱わない。
+- 商品コード・Handle・商品名・exact Variant ID・最新の検知後Product JSON・product/variant available=true・empty Cart baseline・uncertainty lock・Cart Add一回・full Cart read-backを維持。
+- HTTP 404 Product JSONは初回＋1回再試行後、公式商品ページHTML fallbackへ進む。404を商品不存在や在庫なしと断定しない。候補単位でunresolvedを扱う。
+- Cart Add POSTの結果不明時は再送せず、公式Cartを読み直して分類する。注文確定・決済は自動化しない。
+- 実サイト通信はユーザーが明示許可した時間帯だけ実施。mock/fixture値を実サイト実測として扱わない。
 
 ---
 
@@ -1287,62 +1285,43 @@ The successful history rewrite changes commit hashes on all advertised branches.
 
 ---
 
-## 2026-12-18 — P0: Checkout到達1秒未満に向けた専用高速化トラック
+## 2026-12-18 — P0 Checkout critical-path optimization（main反映済み）
 
-**目的:** 商品検知からCheckout document arrivalまでの拡張機能内遅延を極小化し、外部ネットワーク・Shopify側処理が許す範囲で全シナリオ1,000ms未満を目指す。これはストレッチ目標であり、外部依存を含む全ケースの保証/SLAではない。
+### 依存PR・統合記録
+- PR #378 `fix/post-detection-success-json-reuse-window`: mainへSquash Merge済み。
+- PR #379 `fix/detection-only-checkout-lifecycle`: #378後にmainへSquash Merge済み。
+- PR #380 `docs: track checkout-under-1s optimization roadmap`: #379後にmainへSquash Merge済み。
+- PR #381: stacked diff重複を避けるためclose（未merge）。実装はclean main-based PR #382へ移植。
+- PR #382 `perf: shorten Product JSON 404 fallback critical path`: mainへSquash Merge済み。main commit `8f5df87d0f1d4dc7c9f6ef555a74b6e84b26853e`。
 
-### 依存関係・現在地
-- 先行PR #378: `fix/post-detection-success-json-reuse-window`。base=main、head=`3cba9239aaa6e8dbaebf7aef07b2570fbe4497c8`。未マージ。
-- 先行PR #379: `fix/detection-only-checkout-lifecycle`。base=#378 head branch、head=`2e9f9707afcfe58ff4a48de69d5669735815e19c`。#378依存、未マージ。
-- この追跡更新ブランチは#379 headを起点とする。速度改善runtime PRは#378 → #379 → 本追跡PR（docs）を基準にした後続stackとして分離する。先行PRの変更をmainへ先取りしない。
-- #378 / #379のmerge・CI状態は各PRの最新GitHub状態を再確認してから進める。PR #379のCheckout lifecycle / detection-only変更と速度改善差分を混在させない。
+### 実装
+- post-detection prefetch / batch preflightのProduct JSON HTTP 404 retryを4 total attemptsから2 total attempts（initial + one retry）へ短縮。
+- 350ms retry delayと既存の公式product-page HTML fallbackを維持。公開反映遅延の回復機会を残しつつ、retry固定待機予算を1,050msから350msへ短縮（理論差700ms）。
+- timeout / TypeError / 429 / other 4xx / 5xxの挙動は変更しない。
+- A035 Chromium E2Eのrequest countとProduct JSON retry regression testsを更新。
+- 商品identity / exact registered Variant ID / product・variant available=true / empty Cart baseline / uncertainty lock / Cart Add一回 / full Cart read-backは変更なし。
 
-### 最新ベンチマーク基準（2026-12-18、すべて非実サイト）
-| 計測 | 結果 | 解釈 |
-|---|---:|---|
-| Offline E2E: detection→Checkout arrival | 68ms | ローカルmock経路のみ |
-| Offline E2E: A035 404→HTML fallback→Checkout | 1,399ms | 404代替経路の重点改善対象 |
-| 合成network-wait benchmark: Checkout arrival p50 | 1,252ms | 実店舗通信ではない |
-| 同 p95 | 3,145ms | 実店舗通信ではない |
-| 同 1秒以内 | 1/5 cases | 全ケース1秒未満は未達 |
+### オフライン改善前後
+| Fixture | 変更前 | 変更後 | 差分 |
+|---|---:|---:|---:|
+| A035 404→HTML fallback→Checkout document arrival（Linux Playwright） | 1,399ms（#379） | 628ms（#382） | -771ms |
+| A035 404→HTML fallback→Checkout document arrival（Windows Chrome for Testing） | — | 651ms | 変更前Windows値なし |
+| 通常single-item成功fixture（Linux） | 68ms | 91ms | 別fixture条件のため単純な性能回帰比較に使わない |
+| 通常single-item成功fixture（Windows） | — | 113ms | 変更前Windows値なし |
 
-上記は過去の異なるfixture / benchmark条件の値と混ぜず、今回の専用トラックのbaselineとして扱う。各比較でscenario、商品数、遅延注入、sample countを固定して記録する。
+A035の同一Linux fixtureでは約55.1%短縮。最適化後のA035 fixtureはLinux / Windows双方で1,000ms未満。これは固定offline fixtureの結果であり、全ケース・実サイトの保証ではない。Checkout到達後のqueue wait約1.5秒は別KPI。
 
-### 実施フェーズ
-1. **P0-A / クリティカルパス監査** — main・#378・#379の差分を別々に追い、検知→候補統合→Product JSON/HTML→空Cart baseline→uncertainty lock→Cart Add→Cart read-back→Background queue/Storage/validation→Checkout dispatch→document arrivalをコード実測点と対応づける。直列await、message roundtrip、Storage read/write、重複parse、固定待機、queue待ちを分類。
-2. **P0-B / 基準計測の再現性** — 1/2/3商品、fresh JSON reuse、404/HTML fallback、同時候補、遅延/失敗/abort、Background応答遅延をfixture化。各ケースを十分な回数反復しp50/p95/max/sample countを出す。network waitとextension internal timeを別集計。
-3. **P0-C / 安全な並列化・先行準備** — independentなGET/準備だけを並列化。既存post-detection prefetch reuseとunique Handle dedupeを活用し、商品照合・payload構築等の純粋処理を待ち時間へ重ねる。不要なStorage/message往復・重複JSON/HTML parseを削減。
-4. **P0-D / Cart Add～Checkout短縮** — Cart Add response、同一tab cart.js read-back、Background handoff/queue、full cart validation、Checkout dispatchの各境界を計測し、直列化が必要な箇所と不要な待ちを分離。read-backや検証を省略して速度を作らない。
-5. **P0-E / A035 404 fallback** — 404判定、HTML request start/response/body parse、必要情報抽出、fallback後preflightの時間を分解。retry条件・回数は根拠なく緩めず、不要な再取得・重複parseだけを削る。
-6. **P1 / Checkout readiness別KPI** — Checkout document arrivalを主KPIとし、Shopify queue / access challenge / hydration / UI readyは別計測。正規のqueueやアクセス確認を迂回しない。
-7. **P1 / Windows Chrome実機相当** — Windows Chrome for Testing E2Eを後続PRの必須gateにし、Linux Chromiumとの差を確認。
-8. **P1 / 実サイト計測** — 明示的に許可された監視時間帯に限り、監視ログからnetwork/Shopify側待ちと拡張内部処理を比較。許可時間外のlive accessはしない。
+### CI証拠
+- PR #382 final head Validate / Chromium E2E / Package Extension Run `50208511013` success。
+- CodeQL Run `50208511012` success。
+- Windows Chrome for Testing E2E Run `50208511005` success（MV3 Service Worker stop/restart・Storage recoveryを含む）。
+- main push後 Validate / Chromium E2E / Package Extension Run `50209024571` success、Windows Run `50209024531` success、CodeQL Run `50209024508` success。
+- Official Product JSON auditはworkflow条件によりskip。実サイトのProduct JSON網羅監査を実行した意味ではない。
+- main Package Extension artifact: `Mellojoy-Quick-Purchase-0.1.18` / 195,308 bytes / artifact ID `17188135978`。
 
-### 合格・報告基準
-- 主KPI: detection→Checkout document arrival。p50 / p95 / max / sample countをシナリオ別に報告。
-- 拡張機能内処理時間と外部通信・Shopify応答時間を別々に示す。合成遅延を実サイト実測として扱わない。
-- 「全ケース1秒未満」は固定fixtureの全ケースで再現できた場合のみfixture範囲で達成と記載。実サイトの全ケース保証とは表現しない。
-- 1秒未満に届かないケースは、外部待ち・内部処理・安全検証のどれが支配的か分類し、無理なタイムアウト短縮や検証省略をしない。
-- 速度改善前後の同一fixture・同一環境・同一商品数・同一遅延条件で比較し、最大値と失敗率も隠さない。
-
-### 不変条件
-- 最新の検知後Product JSON、商品identity / official Handle / exact registered Variant ID / product & variant available=trueを検証。
-- 空Cart baseline、Cart Add uncertainty lock、Cart Add POST一回のみ、full Cart read-backと全商品・数量・件数照合を維持。
-- 不明なPOST結果は不確実状態として停止し、POST再送しない。成功・失敗・結果不明を区別する。
-- 優先登録商品・最大3枠・既定の監視時間帯・既存監視負荷制限を維持。新商品情報収集停止と希望商品在庫監視を独立制御する。
-- 注文確定・決済・実購入を自動化しない。実サイトのCart / Checkout endpointへベンチマーク通信を送らず、オフラインfixtureで検証する。
-
-### 追跡用PR
-- Docs tracking PR: 後続PRとして#379 headにstackし、この項目・handoff・progress logを同期する。
-- Runtime optimization PR: docs tracking PRを含む先行stackのCI / merge順を確認後、専用ブランチで作成。#378 / #379の変更と混ぜない。
-
-### P0 — Checkout critical-path optimization: bounded 404 fallback wait
-
-- [x] PR #382 implementation: reduce the Product JSON 404 retry window in both post-detection prefetch and batch preflight from 4 total attempts to 2 total attempts (initial request + one retry), retaining the 350ms backoff and the existing HTML fallback.
-- Rationale: 404 is intentionally retryable because official publication can lag at release time. Removing retries entirely would weaken that recovery path; retaining one retry preserves a bounded chance to recover while reducing the worst-case fixed retry-wait budget.
-- Synthetic retry-wait budget: `(4 - 1) × 350ms = 1,050ms` before; `(2 - 1) × 350ms = 350ms` after; theoretical reduction 700ms. This is not an observed latency improvement or guarantee.
-- Keep timeout / TypeError / 429 / other 4xx / 5xx behavior unchanged. 404 still proceeds to the same official product HTML fallback after the bounded retry. HTML identity, exact registered Variant ID, product and variant `available=true`, empty-cart baseline, one-shot Cart Add lock, full Cart read-back, and no-order/no-payment rules remain unchanged.
-- Acceptance: Validate, Product JSON retry unit tests, A035 404-to-HTML Chromium E2E, full Chromium E2E, Package Extension, and Windows Chrome for Testing E2E. Compare A035 request count and measured mock detection→Checkout arrival against the previous 4-attempt fixture; report the synthetic 700ms budget separately.
-- [x] Offline comparison: the same A035 404→HTML fallback Chromium fixture changed from 1,399ms on pre-optimization PR #379 to 628ms on PR #382 Linux E2E (771ms faster); Windows Chrome for Testing measured 651ms. Both optimized fixtures reached Checkout document arrival under 1,000ms. These are mock-only results, not live-store measurements.
-- [x] PR #382 CI: Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing all success. Official Product JSON audit was skipped by workflow policy. Live-site timing remains pending the user-approved release window.
-
+### 残タスク
+1. ユーザーが明示許可した発売時間帯に限り、実サイトの1/2/3商品・複数sampleで検知→Checkout document arrival、prefetch reuse、404 recovery、追加GET数を計測。
+2. detection→Checkout p50 / p95 / max / sample countを報告し、network / Shopify waitとextension internal workを分離。
+3. Checkout arrival後のqueue / access challenge / hydration / UI readyを別KPIで測定。正規の待機・制限は迂回しない。
+4. main branch protectionをOwnerがGitHub Settingsで設定する。
+5. PR #357はZ085 child Variant IDが未確定のためDraft・購入OFFを維持し、最新main基準の再検証までmergeしない。

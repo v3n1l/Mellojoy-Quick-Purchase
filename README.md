@@ -33,7 +33,7 @@ Mellojoy日本公式ショップ向けの商品出現検知・購入手続き補
 - HTML代替取得はProduct JSON取得失敗時だけ行う。HTMLからVariant IDを確認できない場合はカートへ進まない。
 - 商品識別に成功しても購入可否は別判定とする。在庫ありを検知した商品だけ、検知後に新規取得した公式Product JSONで選択Variantの`available === true`を確認し、商品名・Variant ID照合も成功した場合だけカートへ進む。先読みcacheや検知前のin-flight応答は購入判断に再利用しない。
 
-## 現在の実装状況（2026-12-17時点）
+## 現在の実装状況（2026-12-18時点）
 
 拡張機能の現在版は **v0.1.18**。Manifest V3、商品候補の検知・統合、公式Product JSON／HTMLによる厳格な商品・Variant照合、在庫確認、カート追加後の公式カート全体照合、Checkout画面への遷移、バックアップ・復元、商品画像管理、性能ログ出力を実装している。
 
@@ -46,14 +46,16 @@ Mellojoy日本公式ショップ向けの商品出現検知・購入手続き補
 - GitHub Actionsのcheckout credentials永続化を無効化し、Playwright cache keyを依存バージョン1.66.0へ同期。
 - CodeQL JavaScript/TypeScript、npm audit（high threshold）、週次DependabotをCIへ追加。Validate / Chromium E2E / Package Extension / Windows E2E / CodeQLはmain反映後も成功。
 - 2026-12-17の実機ログ監査で特定したP0-D（検知後Product JSON handoffのセッション遷移競合）、P0-E（公開直後404の限定再取得・候補別失敗分離）、P0-F（Cart Add前の後続優先候補再評価）はmainへ統合済み。
+- Product JSON 404の再試行を購入経路の2回（初回＋350ms後の1回）に限定し、既存の公式商品ページHTML fallbackを維持。A035 mock E2EでHTML fallback・厳格照合・Cart Add一回を検証。
 - 商品コード・公式Handle・商品名・登録Variant ID・最新Product JSON・選択Variantのavailable=true、空Cart baseline、Cart Add一回、Cart全体read-backの安全条件は維持している。
 - main CIではValidate / Chromium E2E / Package ExtensionとWindows Chrome for Testing E2Eを確認済み。Official Product JSON auditは条件によりskipされており、実サイトでの効果確認とは別。
-- 仮想カタログCheckout検証はmock / fixture上の結果であり、実店舗の在庫・購入成立・応答速度を示すものではない。
-- 実サイトでのpost-detection prefetch再利用率、404回復率、検知→Checkout到達p50/p95/maxは未測定。1,000ms目標の達成は確認されていない。
+- 114レコード（103 leaf + 11 parent）の仮想カタログCheckout検証はmock / fixture上の結果であり、実店舗の在庫・購入成立を示すものではない。
+- PR #382の同一A035 404→HTML fallback fixtureでは、検知→Checkout document arrivalが変更前1,399msから変更後628ms（Linux、-771ms）。Windows Chrome for Testingは651ms。いずれもオフラインmockの結果で、実サイトの速度を示さない。
+- 1,000ms未満はA035の該当fixtureで確認した範囲に限る。全シナリオの達成・実サイトでの達成は未確認。Checkout到達後のqueue / hydration待ちは別KPI。
 
 ### 実PCで残る確認
 
-- Chromeでv0.1.17を読み込み、実機での拡張機能ロードと次回販売時の監視・ログ取得を確認する。
+- Chromeでv0.1.18を読み込み、実機での拡張機能ロードと次回販売時の監視・ログ取得を確認する。
 - 実サイトの監視はユーザーが明示的に許可した時間帯だけ実施する。商品数1・2・3件の同条件セッションを複数回採取し、中央値・p95・最大値を比較する。
 - Product JSON先行取得の再利用・404回復・追加GET数と、検知→Checkout画面到達を同一sessionで計測する。
 - Discord通知の実Webhook到達と、注文結果の手動記録はmock検証と分けて確認する。
@@ -120,9 +122,9 @@ EdgeはChromium版を対象とする。CIのブラウザーE2EはChromiumで実�
 - [ドキュメント案内](docs/README.md)
 - [Mellojoy Japan公式サイト構造・技術調査](docs/mellojoy-japan-site-architecture.md)
 - [Security Policy](SECURITY.md)
-- [リポジトリ全体監査](docs/repository-audit-2026-12-17.md)
+- [リポジトリ全体監査（2026-12-18）](docs/repository-audit-2026-12-18.md)
 - [review-uploadデータ棚卸し](docs/review-upload-inventory-2026-12-17.md)
 
 ## リポジトリ総合監査
 
-2026-12-17時点の全リポジトリ監査・セキュリティ境界・公開データ棚卸しは[リポジトリ総合監査](docs/repository-audit-2026-12-17.md)と[review-upload棚卸し](docs/review-upload-inventory-2026-12-17.md)を参照してください。セキュリティ報告とデータ取扱いは[SECURITY.md](SECURITY.md)に記載しています。過去の監査記録は履歴として保持します。
+2026-12-18時点のmain・v0.1.18・CI・PR・公開データの現状は[リポジトリ総合監査](docs/repository-audit-2026-12-18.md)を参照してください。review-uploadの履歴・削除状況は[review-upload棚卸し](docs/review-upload-inventory-2026-12-17.md)を参照してください。セキュリティ報告とデータ取扱いは[SECURITY.md](SECURITY.md)に記載しています。過去の監査記録は履歴として保持します。
