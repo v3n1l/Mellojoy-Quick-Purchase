@@ -25,6 +25,9 @@ assert.ok(source.includes("const canReevaluatePreflight = globalThis.MellojoyBac
   detectionDecisionSource.includes("Number(purchaseSession.preflightRetryCount || 0) < Math.max(0, Number(maxRetries) || 0)") &&
   source.includes('expectedStatuses: canReevaluatePreflight ? ["stopped"] : ["idle"]'),
   "late candidate retry requires stopped same-tab session, no uncertainty lock, and bounded retry count");
+assert.ok(handlerSource.indexOf('type: "START_BATCH_PURCHASE"') <
+  handlerSource.indexOf('chrome.storage.local.get("detectionTestRuns")'),
+  "検知専用モードの履歴Storage I/Oは購入開始メッセージの後に行う");
 assert.ok(contentSource.includes("if (!monitorControl.getState().detectionOnlyMode) void probeAjaxProduct(items, request.generation);"),
   "検知専用モードでは購入preflightと重複する非必須Ajax診断probeを省略し、通信負荷を抑える");
 assert.ok(!contentSource.includes("!state.detectionOnlyMode && purchaseBusy"),
@@ -114,6 +117,7 @@ const message = {
 };
 const detectionOnly = harness(true);
 await detectionOnly.run(message, { tab: { id: 7, url: "https://www.mellojoyjapan.com/" } });
+await new Promise(resolve => setImmediate(resolve));
 assert.equal(detectionOnly.sent.length, 1, "検知専用モードでも一括購入preflight開始を送信する");
 assert.equal(detectionOnly.sent[0].message.type, "START_BATCH_PURCHASE");
 assert.equal(detectionOnly.state.purchaseSession.status, "adding-to-cart", "Product JSON・在庫・Variant確認へ進む購入セッションを開始する");

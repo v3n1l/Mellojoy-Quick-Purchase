@@ -643,8 +643,9 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
     const batchCandidates = decision.batchCandidates;
     const uniqueMatches = decision.matches;
     const candidateMatchingMs = decision.candidateMatchingMs;
+    let detectionOnlyTestRun = null;
     if (detectionOnlyMode) {
-      const testRun = {
+      detectionOnlyTestRun = {
         at: Date.now(), source: message.metrics?.source || "unknown",
         sourcePages: Array.isArray(message.metrics?.sourcePages) ? message.metrics.sourcePages : [],
         sourceSnapshotCount: Number(message.metrics?.sourceSnapshotCount) || 0,
@@ -654,15 +655,6 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
           url: item.url, variantId: item.variantId || null, detectedState: item.detectedState
         }))
       };
-      const { detectionTestRuns = [] } = await chrome.storage.local.get("detectionTestRuns");
-      await chrome.storage.local.set({ detectionTestRuns: [...detectionTestRuns, testRun].slice(-100) });
-      addPerformanceMetric({
-        source: "detection-only-test", candidateCount: batchCandidates.length,
-        candidateCodes: batchCandidates.map(item => item.code),
-        candidateVariantIds: batchCandidates.map(item => item.variantId || null),
-        sourcePages: testRun.sourcePages, sourceSnapshotCount: testRun.sourceSnapshotCount,
-        mergeWindowMs: testRun.mergeWindowMs
-      }).catch(() => {});
     }
     const detectionObservedAt = Math.min(...uniqueMatches.map(match => Number(match.page.inventoryDetectedAt) || Number(match.page.detectedAt) || Date.now()));
     const candidateMatchedAt = Date.now();
@@ -754,6 +746,21 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
         extraState: { status: "要確認" }
       });
       await notify("一括購入を開始できません", "公式トップページとの通信を確認してください。");
+    }
+    // Test telemetry is deliberately persisted only after the critical purchase-start handoff.
+    // Neither the storage read/write nor metric retention is awaited by the purchase path.
+    if (detectionOnlyTestRun) {
+      const testRun = detectionOnlyTestRun;
+      chrome.storage.local.get("detectionTestRuns").then(({ detectionTestRuns = [] }) =>
+        chrome.storage.local.set({ detectionTestRuns: [...detectionTestRuns, testRun].slice(-100) })
+      ).catch(() => {});
+      addPerformanceMetric({
+        source: "detection-only-test", candidateCount: batchCandidates.length,
+        candidateCodes: batchCandidates.map(item => item.code),
+        candidateVariantIds: batchCandidates.map(item => item.variantId || null),
+        sourcePages: testRun.sourcePages, sourceSnapshotCount: testRun.sourceSnapshotCount,
+        mergeWindowMs: testRun.mergeWindowMs
+      }).catch(() => {});
     }
   }
 
