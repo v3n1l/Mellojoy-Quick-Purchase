@@ -21,6 +21,7 @@ const manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
 const catalog = JSON.parse(fs.readFileSync("extension/catalog.json", "utf8"));
 execFileSync(process.execPath, ["scripts/test-z085-catalog-identity.mjs"], { stdio: "inherit" });
 execFileSync(process.execPath, ["scripts/test-z0729-catalog-identity.mjs"], { stdio: "inherit" });
+execFileSync(process.execPath, ["scripts/test-z001-large-mousse-identity.mjs"], { stdio: "inherit" });
 const productCatalogDoc = fs.readFileSync("docs/product-catalog.md", "utf8");
 const background = fs.readFileSync("extension/background.js", "utf8");
 const backgroundMonitorOwnershipUtils = fs.readFileSync("extension/background-monitor-ownership-utils.js", "utf8");
