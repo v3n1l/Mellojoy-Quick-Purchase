@@ -17,6 +17,10 @@
       <div class="status-line"><span id="statusDot" class="dot"></span><strong id="statusText">停止中</strong></div>
       <p id="statusDetail" class="muted">商品設定は保存されますが、Botは毎日あらためて起動確定が必要です。</p>
       <button id="toggleMonitor" class="primary">本日のBot作動を確定して監視予約</button>
+      <div class="cart-preflight-panel"><strong>発売前カート確認</strong>
+      <p id="cartPreflightStatus" class="hint" aria-live="polite">未確認。公式ショップのトップまたはカートを開いて確認してください。</p>
+      <button id="checkCartPreflight" type="button" class="small-button">公式カートが空か確認する</button>
+      <p class="hint">読み取り専用のCart確認です。空の状態を確認してから本日のBotを起動できます。購入直前にも最新のCartを再確認します。</p></div>
       <div class="purchase-session">
         <strong>購入処理：</strong><span id="purchaseStatus">待機中</span>
         <p id="purchaseReason" class="purchase-reason" hidden></p>
@@ -165,6 +169,7 @@
   <script src="catalog-migration-utils.js"></script>
   <script src="product-json-collection-utils.js"></script>
   <script src="popup-state-utils.js"></script>
+  <script src="cart-preflight-ui-utils.js"></script>
   <script src="popup-export-utils.js"></script>
   <script src="popup-communication-ui.js"></script>
   <script src="popup-series-ui.js"></script>

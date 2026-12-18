@@ -1069,7 +1069,16 @@
     }
   }
   let stopProductInfoCollectionPolling = () => {};
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
+    if(message?.type==="CHECK_CART_PREFLIGHT"){
+      if(sender?.id!==chrome.runtime.id||location.origin!=="https://www.mellojoyjapan.com"||!["/","/cart","/cart/"].includes(location.pathname)||purchaseBusy){sendResponse?.({ok:false,reason:"公式ショップのトップまたはカートで、購入処理が待機中の状態にしてから確認してください。"});return false;}
+      (async()=>{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),4000);try{
+        const response=await fetch(shopifyAjaxPath("cart.js"),{method:"GET",credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+        if(!response.ok||new URL(response.url).origin!==location.origin)throw new Error("公式Cartの応答を確認できませんでした（HTTP "+response.status+"）。");
+        const cart=await response.json();if(!cart||!Number.isInteger(Number(cart.item_count))||!Array.isArray(cart.items)||Number(cart.item_count)!==cart.items.length)throw new Error("公式Cartの内容が不完全なため、空かどうか判定できません。");
+        sendResponse?.({ok:true,status:cart.item_count===0?"empty":"non-empty",itemCount:cart.item_count,checkedAt:Date.now()});
+      }catch(error){sendResponse?.({ok:false,reason:error?.name==="AbortError"?"Cart確認がタイムアウトしました。":String(error?.message||"Cart確認に失敗しました。").slice(0,180)});}finally{clearTimeout(timeout);}})();return true;
+    }
     if (message?.type === "CANCEL_PURCHASE") {
       sendResponse?.({ ok: cancelActiveBatchPurchase(message) });
       return true;

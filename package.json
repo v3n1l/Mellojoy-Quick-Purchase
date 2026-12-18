@@ -21,6 +21,7 @@
     "check:syntax": "node scripts/check-js-syntax.mjs",
     "test:manifest": "node scripts/test-manifest-dependencies.mjs",
     "test:popup-state": "node scripts/test-popup-state-utils.mjs",
+    "test:cart-preflight-ui": "node scripts/test-cart-preflight-ui.mjs",
     "test:popup-export": "node scripts/test-popup-export-utils.mjs",
     "test:checkout-timing": "node scripts/test-checkout-timing.mjs",
     "test:checkout-privacy": "node scripts/test-checkout-privacy.mjs",

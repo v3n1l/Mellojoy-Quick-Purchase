@@ -76,6 +76,7 @@
         "cart-add-attempt-guard-utils.js",
         "cart-add-uncertainty-utils.js",
         "polling-http-cache-utils.js",
+        "cart-preflight-ui-utils.js",
         "content.js"
       ],
       "run_at": "document_idle"
