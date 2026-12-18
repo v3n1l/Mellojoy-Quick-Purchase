@@ -52,7 +52,7 @@
 - main SHA: `0515a1844c43370aa2715fb4df25b73d81aeb7e1`（handoff更新前）。拡張機能 / package versionは `0.1.16`。
 - PR #355 Squash Merge: `f9930405980734d988c0212340665ea843b3d8e9`。selected priority候補のraw detection後に専用 `cache: no-store` Product JSON GETを開始し、最大3 unique Handlesで同一Handleをdedupe。検知後に開始・完了したfresh requestだけをpurchase sessionへhandoff。
 - PR #356 Squash Merge: `7dfdf661fdf853222e9aba7bc36f69b75355b432`。同一Handleの1秒poll繰り返し観測でpending / completed / failed speculative GETを再起動しない。stale requestはhandoffで拒否し、通常purchase preflightが新しいGETを行う。aborted entryのみ再試行可能。
-- Product JSONのfirst-seen monitor snapshotや検知前in-flight requestは購入根拠にしない。requestStartedAt / fetchedAt / failedAt、既存freshness window、official origin、Handle、商品identity、exact Variant ID、available=trueを維持。
+- Product JSONのfirst-seen monitor snapshotや検知前in-flight requestは購入根拠にしない。成功済みpost-detection JSONはrequestStartedAt / fetchedAtが検知時刻以降かつ未来時刻でない場合に5秒超でも再利用可能。pending handoffとfailed fallbackには従来の期限を維持し、official origin、Handle、商品identity、exact Variant ID、available=trueを維持。
 - Empty-Cart baselineとの並列処理、Cart Add uncertainty lock、単一Cart Add POST、同一タブCart全体read-back、Checkout到達までの自動処理、注文確定・決済の非自動化は維持。
 - PR #355 Run #49738845644: Validate / Chromium E2E / Package Extension success。main Run #49740268349: Validate / Chromium E2E / Package Extension success。Windows Chrome for Testing Run #49740113196: success。
 - PR #356 Run #49740452210: Validate / Chromium E2E / Package Extension success。main post-merge Run #49740723531およびWindows Chrome for Testing Run #49740723307の完了結果・artifactは確認待ち。
