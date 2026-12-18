@@ -1849,7 +1849,7 @@ const PRODUCT_JSON_COLLECTION_PURCHASE_ACTIVE_STATUSES = new Set([
 ]);
 const isProductJsonCollectionBlockedByPurchase = session =>
   PRODUCT_JSON_COLLECTION_PURCHASE_ACTIVE_STATUSES.has(session?.status || "idle");
-chrome.storage.onChanged.addListener((changes, areaName) => {
+chrome.storage.onChanged?.addListener?.((changes, areaName) => {
   if (areaName !== "local" || !changes.purchaseSession ||
       !isProductJsonCollectionBlockedByPurchase(changes.purchaseSession.newValue) ||
       !productJsonCollectionRunning || !productJsonCollectionController) return;
