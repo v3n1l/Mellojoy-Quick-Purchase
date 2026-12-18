@@ -136,7 +136,7 @@ const validatedGroups = groups.map(({ group, payload }) => {
   return { codes: group.map(item => item.code), payload, validation };
 });
 const cartValidationMs = performance.now() - cartValidationStartedAt;
-assert.equal(validatedGroups.length, 35);
+assert.equal(validatedGroups.length, 37);
 
 // The simulated browser navigation is represented by the exact next route after a
 // successful cart validation. No browser, live store, real cart, or order endpoint is used.
