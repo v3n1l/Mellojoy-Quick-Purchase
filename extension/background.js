@@ -694,6 +694,11 @@ async function handleDetections(message, sender, backgroundReceivedAt = Date.now
       extraState: { status: "複数商品を一括確認中" }
     });
     if (!sessionSaved.ok) return;
+    // A full-catalog information task must yield immediately to the purchase path.
+    if (productJsonCollectionRunning && productJsonCollectionController) {
+      productJsonCollectionYieldToPurchase = true;
+      productJsonCollectionController.abort("purchase-priority");
+    }
     if (canReevaluatePreflight) {
       addCommunicationLog({
         direction: "再評価",
@@ -1831,9 +1836,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // 全商品Product JSON収集は購入処理・監視処理から独立した読み取り専用タスク。
 let productJsonCollectionRunning = false;
+let productJsonCollectionController = null;
+let productJsonCollectionYieldToPurchase = false;
+let productJsonCollectionTimedOut = false;
 const PRODUCT_JSON_COLLECTION_ALARM = "mellojoy-product-json-collection";
 const PRODUCT_JSON_COLLECTION_MAX_PAGES = 10;
 const PRODUCT_JSON_COLLECTION_PAGE_SIZE = 250;
+const PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS = 5000;
+const PRODUCT_JSON_COLLECTION_PURCHASE_ACTIVE_STATUSES = new Set([
+  "opening-product", "adding-to-cart", "checking-cart", "checkout-opening",
+  "checkout-arrived", "queue-waiting", "queue-passed", "checkout-ready"
+]);
+const isProductJsonCollectionBlockedByPurchase = session =>
+  PRODUCT_JSON_COLLECTION_PURCHASE_ACTIVE_STATUSES.has(session?.status || "idle");
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local" || !changes.purchaseSession ||
+      !isProductJsonCollectionBlockedByPurchase(changes.purchaseSession.newValue) ||
+      !productJsonCollectionRunning || !productJsonCollectionController) return;
+  productJsonCollectionYieldToPurchase = true;
+  productJsonCollectionController.abort("purchase-priority");
+});
 const waitForCollectionPage = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function setProductJsonCollectionStatus(patch) {
   const current = (await chrome.storage.local.get("productJsonCollectionStatus")).productJsonCollectionStatus || {};
@@ -1841,11 +1863,24 @@ async function setProductJsonCollectionStatus(patch) {
 }
 async function runProductJsonCollection() {
   if (productJsonCollectionRunning) return { ok: false, reason: "全商品JSON収集はすでに実行中です" };
+  const { purchaseSession } = await chrome.storage.local.get("purchaseSession");
+  if (isProductJsonCollectionBlockedByPurchase(purchaseSession)) {
+    const reason = "購入処理を優先するため全商品Product JSON収集を開始しませんでした";
+    await setProductJsonCollectionStatus({
+      state: "partial", completedAt: Date.now(), complete: false,
+      stopReason: "purchase-priority", error: reason
+    });
+    await chrome.alarms.clear(PRODUCT_JSON_COLLECTION_ALARM);
+    return { ok: false, reason, stopReason: "purchase-priority" };
+  }
   const clock = japanClock();
   if (clock < "11:55:00" || clock >= "12:10:00") {
     return { ok: false, reason: "全商品JSON収集は日本時間11:55〜12:10の間だけ実行できます" };
   }
   productJsonCollectionRunning = true;
+  productJsonCollectionYieldToPurchase = false;
+  productJsonCollectionTimedOut = false;
+  productJsonCollectionController = new AbortController();
   const startedAt = Date.now();
   const seenHandles = new Set();
   let productsFetched = 0, snapshotsSaved = 0, pagesFetched = 0, failedProducts = 0;
@@ -1858,18 +1893,39 @@ async function runProductJsonCollection() {
   });
   addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を開始（購入処理とは独立・読み取り専用）" }).catch(() => {});
   try {
-    const catalogResponse = await fetch(chrome.runtime.getURL("catalog.json"));
+    const catalogTimeout = setTimeout(() => {
+      productJsonCollectionTimedOut = true;
+      productJsonCollectionController?.abort("timeout");
+    }, PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS);
+    let catalogResponse;
+    try {
+      catalogResponse = await fetch(chrome.runtime.getURL("catalog.json"), {
+        signal: productJsonCollectionController.signal
+      });
+    } finally {
+      clearTimeout(catalogTimeout);
+    }
     if (!catalogResponse.ok) throw new Error("正式カタログを読み込めませんでした");
     const auditCatalog = await catalogResponse.json();
     const { variantMappings = {} } = await chrome.storage.local.get("variantMappings");
     for (let page = 1; page <= PRODUCT_JSON_COLLECTION_MAX_PAGES; page += 1) {
-      if (japanClock() >= "12:10:00") break;
+      if (japanClock() >= "12:10:00" || productJsonCollectionYieldToPurchase) break;
       const requestUrl = "https://www.mellojoyjapan.com/products.json?limit=" +
         PRODUCT_JSON_COLLECTION_PAGE_SIZE + "&page=" + page;
-      const response = await fetch(requestUrl, {
-        method: "GET", credentials: "omit", cache: "no-store",
-        headers: { Accept: "application/json" }
-      });
+      const pageTimeout = setTimeout(() => {
+        productJsonCollectionTimedOut = true;
+        productJsonCollectionController?.abort("timeout");
+      }, PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS);
+      let response;
+      try {
+        response = await fetch(requestUrl, {
+          method: "GET", credentials: "omit", cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: productJsonCollectionController.signal
+        });
+      } finally {
+        clearTimeout(pageTimeout);
+      }
       if (!response.ok) {
         const reason = "Product JSON一覧の取得に失敗（HTTP " + response.status + "）。自動再試行は行いません。";
         await setProductJsonCollectionStatus({
@@ -1939,9 +1995,12 @@ async function runProductJsonCollection() {
     const latestStatus = (await chrome.storage.local.get("productJsonCollectionStatus")).productJsonCollectionStatus || {};
     const completedAt = Date.now();
     const reachedWindowEnd = japanClock() >= "12:10:00";
-    const complete = latestStatus.state !== "partial" && globalCompletion?.complete === true && failedProducts === 0 && !reachedWindowEnd;
+    const yieldedToPurchase = productJsonCollectionYieldToPurchase;
+    const complete = latestStatus.state !== "partial" && globalCompletion?.complete === true &&
+      failedProducts === 0 && !reachedWindowEnd && !yieldedToPurchase;
     const state = complete ? "completed" : "partial";
     const stopReason = complete ? "collection-complete" :
+      yieldedToPurchase ? "purchase-priority" :
       reachedWindowEnd ? "collection-window-ended" :
       catalogExhausted ? "catalog-exhausted-with-unresolved-identities" : "collection-incomplete";
     await setProductJsonCollectionStatus({
@@ -1966,15 +2025,27 @@ async function runProductJsonCollection() {
       "件 / 保存 " + snapshotsSaved + "件 / 保存失敗 " + failedProducts + "件 / " + pagesFetched + "ページ" }).catch(() => {});
     return { ok: state === "completed", productsFetched, snapshotsSaved, pagesFetched, failedProducts };
   } catch (error) {
-    const reason = String(error?.message || error).slice(0, 220);
+    const interruptedByPurchase = productJsonCollectionYieldToPurchase;
+    const timedOut = productJsonCollectionTimedOut;
+    const reason = interruptedByPurchase
+      ? "購入処理を優先するため全商品Product JSON収集を中断しました"
+      : timedOut
+        ? "全商品Product JSON収集が5秒の通信タイムアウトに達したため中断しました"
+        : String(error?.message || error).slice(0, 220);
     await setProductJsonCollectionStatus({
-      state: "error", completedAt: Date.now(), productsFetched, snapshotsSaved,
-      pagesFetched, failedProducts, collectedHandles: [...seenHandles], complete: false, error: reason
+      state: "partial", completedAt: Date.now(), productsFetched, snapshotsSaved,
+      pagesFetched, failedProducts, collectedHandles: [...seenHandles], complete: false,
+      stopReason: interruptedByPurchase ? "purchase-priority" : timedOut ? "request-timeout" : "collection-error",
+      error: reason
     });
-    addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集エラー: " + reason }).catch(() => {});
-    return { ok: false, reason };
+    await chrome.alarms.clear(PRODUCT_JSON_COLLECTION_ALARM);
+    addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を中断: " + reason }).catch(() => {});
+    return { ok: false, reason, stopReason: interruptedByPurchase ? "purchase-priority" : timedOut ? "request-timeout" : "collection-error" };
   } finally {
     productJsonCollectionRunning = false;
+    productJsonCollectionController = null;
+    productJsonCollectionYieldToPurchase = false;
+    productJsonCollectionTimedOut = false;
   }
 }
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

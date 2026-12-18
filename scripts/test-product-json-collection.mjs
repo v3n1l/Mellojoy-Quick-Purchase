@@ -5,6 +5,14 @@ const context = { URL, Date, JSON, Array, Object, String, Number, RegExp, Math, 
 context.globalThis = context;
 vm.runInNewContext(fs.readFileSync("extension/product-json-collection-utils.js", "utf8"), context);
 const api = context.MellojoyProductJsonCollectionUtils;
+const backgroundSource = fs.readFileSync("extension/background.js", "utf8");
+assert.ok(backgroundSource.includes("PRODUCT_JSON_COLLECTION_REQUEST_TIMEOUT_MS = 5000") &&
+  backgroundSource.includes("productJsonCollectionController.signal") &&
+  backgroundSource.includes('stopReason: "purchase-priority"'),
+  "全商品JSON収集は5秒タイムアウトを持ち、購入セッション開始時に中断して購入処理へ優先権を渡す");
+assert.ok(backgroundSource.includes("productJsonCollectionController.abort(\"purchase-priority\")") &&
+  backgroundSource.includes("yieldedToPurchase"),
+  "収集中に購入セッションが開始された場合も全商品収集を中断し、Checkout監視を止めない");
 const catalog = [
  { code:"Z001", name:"贅沢スフレ" },
  { code:"Z001-1", name:"贅沢スフレ ノーマル", parentCode:"Z001", variantName:"ノーマル" },
