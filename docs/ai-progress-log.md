@@ -2400,7 +2400,7 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 
 ## 2026-12-18 — PR #396 saved official Product JSON catalog reconciliation merged
 
-基準main: `004040dbf7a675f2f5cb17484446e78a1b61de62`  
+PR #396 merge commit: `004040dbf7a675f2f5cb17484446e78a1b61de62`  
 PR: [#396](https://github.com/v3n1l/Mellojoy-Quick-Purchase/pull/396)  
 状態: Squash Merge済み。release v0.1.23。
 
