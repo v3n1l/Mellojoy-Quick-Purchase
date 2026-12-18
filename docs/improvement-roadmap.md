@@ -1283,3 +1283,55 @@ The successful history rewrite changes commit hashes on all advertised branches.
 - Main closeout CI passed: Validate / Chromium E2E / Package Extension, Windows Chrome E2E, CodeQL.
 - Remaining owner actions: main branch protection; assess/revoke any still-live exposed Checkout URL; optionally submit GitHub Support request if the remaining PR refs meet GitHub's sensitive-data criteria.
 - PR #357 remains Draft and not mergeable until official Z085 child Variant evidence is available.
+
+
+---
+
+## 2026-12-18 — P0: Checkout到達1秒未満に向けた専用高速化トラック
+
+**目的:** 商品検知からCheckout document arrivalまでの拡張機能内遅延を極小化し、外部ネットワーク・Shopify側処理が許す範囲で全シナリオ1,000ms未満を目指す。これはストレッチ目標であり、外部依存を含む全ケースの保証/SLAではない。
+
+### 依存関係・現在地
+- 先行PR #378: `fix/post-detection-success-json-reuse-window`。base=main、head=`3cba9239aaa6e8dbaebf7aef07b2570fbe4497c8`。未マージ。
+- 先行PR #379: `fix/detection-only-checkout-lifecycle`。base=#378 head branch、head=`2e9f9707afcfe58ff4a48de69d5669735815e19c`。#378依存、未マージ。
+- この追跡更新ブランチは#379 headを起点とする。速度改善runtime PRは#378 → #379 → 本追跡PR（docs）を基準にした後続stackとして分離する。先行PRの変更をmainへ先取りしない。
+- #378 / #379のmerge・CI状態は各PRの最新GitHub状態を再確認してから進める。PR #379のCheckout lifecycle / detection-only変更と速度改善差分を混在させない。
+
+### 最新ベンチマーク基準（2026-12-18、すべて非実サイト）
+| 計測 | 結果 | 解釈 |
+|---|---:|---|
+| Offline E2E: detection→Checkout arrival | 68ms | ローカルmock経路のみ |
+| Offline E2E: A035 404→HTML fallback→Checkout | 1,399ms | 404代替経路の重点改善対象 |
+| 合成network-wait benchmark: Checkout arrival p50 | 1,252ms | 実店舗通信ではない |
+| 同 p95 | 3,145ms | 実店舗通信ではない |
+| 同 1秒以内 | 1/5 cases | 全ケース1秒未満は未達 |
+
+上記は過去の異なるfixture / benchmark条件の値と混ぜず、今回の専用トラックのbaselineとして扱う。各比較でscenario、商品数、遅延注入、sample countを固定して記録する。
+
+### 実施フェーズ
+1. **P0-A / クリティカルパス監査** — main・#378・#379の差分を別々に追い、検知→候補統合→Product JSON/HTML→空Cart baseline→uncertainty lock→Cart Add→Cart read-back→Background queue/Storage/validation→Checkout dispatch→document arrivalをコード実測点と対応づける。直列await、message roundtrip、Storage read/write、重複parse、固定待機、queue待ちを分類。
+2. **P0-B / 基準計測の再現性** — 1/2/3商品、fresh JSON reuse、404/HTML fallback、同時候補、遅延/失敗/abort、Background応答遅延をfixture化。各ケースを十分な回数反復しp50/p95/max/sample countを出す。network waitとextension internal timeを別集計。
+3. **P0-C / 安全な並列化・先行準備** — independentなGET/準備だけを並列化。既存post-detection prefetch reuseとunique Handle dedupeを活用し、商品照合・payload構築等の純粋処理を待ち時間へ重ねる。不要なStorage/message往復・重複JSON/HTML parseを削減。
+4. **P0-D / Cart Add～Checkout短縮** — Cart Add response、同一tab cart.js read-back、Background handoff/queue、full cart validation、Checkout dispatchの各境界を計測し、直列化が必要な箇所と不要な待ちを分離。read-backや検証を省略して速度を作らない。
+5. **P0-E / A035 404 fallback** — 404判定、HTML request start/response/body parse、必要情報抽出、fallback後preflightの時間を分解。retry条件・回数は根拠なく緩めず、不要な再取得・重複parseだけを削る。
+6. **P1 / Checkout readiness別KPI** — Checkout document arrivalを主KPIとし、Shopify queue / access challenge / hydration / UI readyは別計測。正規のqueueやアクセス確認を迂回しない。
+7. **P1 / Windows Chrome実機相当** — Windows Chrome for Testing E2Eを後続PRの必須gateにし、Linux Chromiumとの差を確認。
+8. **P1 / 実サイト計測** — 明示的に許可された監視時間帯に限り、監視ログからnetwork/Shopify側待ちと拡張内部処理を比較。許可時間外のlive accessはしない。
+
+### 合格・報告基準
+- 主KPI: detection→Checkout document arrival。p50 / p95 / max / sample countをシナリオ別に報告。
+- 拡張機能内処理時間と外部通信・Shopify応答時間を別々に示す。合成遅延を実サイト実測として扱わない。
+- 「全ケース1秒未満」は固定fixtureの全ケースで再現できた場合のみfixture範囲で達成と記載。実サイトの全ケース保証とは表現しない。
+- 1秒未満に届かないケースは、外部待ち・内部処理・安全検証のどれが支配的か分類し、無理なタイムアウト短縮や検証省略をしない。
+- 速度改善前後の同一fixture・同一環境・同一商品数・同一遅延条件で比較し、最大値と失敗率も隠さない。
+
+### 不変条件
+- 最新の検知後Product JSON、商品identity / official Handle / exact registered Variant ID / product & variant available=trueを検証。
+- 空Cart baseline、Cart Add uncertainty lock、Cart Add POST一回のみ、full Cart read-backと全商品・数量・件数照合を維持。
+- 不明なPOST結果は不確実状態として停止し、POST再送しない。成功・失敗・結果不明を区別する。
+- 優先登録商品・最大3枠・既定の監視時間帯・既存監視負荷制限を維持。新商品情報収集停止と希望商品在庫監視を独立制御する。
+- 注文確定・決済・実購入を自動化しない。実サイトのCart / Checkout endpointへベンチマーク通信を送らず、オフラインfixtureで検証する。
+
+### 追跡用PR
+- Docs tracking PR: 後続PRとして#379 headにstackし、この項目・handoff・progress logを同期する。
+- Runtime optimization PR: docs tracking PRを含む先行stackのCI / merge順を確認後、専用ブランチで作成。#378 / #379の変更と混ぜない。

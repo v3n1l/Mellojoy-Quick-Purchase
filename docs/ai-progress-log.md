@@ -2208,3 +2208,24 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - Final main closeout commit `39b685b9813eaf6acf104bbd42a5411f3d26391f` passed Validate / Chromium E2E / Package Extension, Windows Chrome E2E, and CodeQL.
 - PR #357 base refreshed to current main; remains Draft and not mergeable until official Z085 child Variant mapping is verified.
 - GitHub Support follow-up is conditional: official guidance says Support only assists with sensitive data when risk cannot be mitigated by revocation/rotation. Invalidate any still-live Checkout URL first. Affected PR count and git-filter-repo first-changed commit IDs still need to be gathered before any Support ticket; no values guessed.
+
+
+
+
+## 2026-12-18 — Checkout到達1秒未満専用高速化トラックの追加
+
+担当: ChatGPT  
+状態: ロードマップ・引き継ぎへ追加。runtime高速化は未着手。
+
+### 追加した目標・基準
+- 商品検知→Checkout document arrivalを主KPIとして、ネットワーク・Shopify側待ちが許す範囲で全オフラインfixture 1,000ms未満を目指す。外部依存を含む実サイト全ケースの保証とはしない。
+- ユーザー提示のmock / synthetic baseline: offline detection→Checkout 68ms、A035 404→HTML fallback 1,399ms、合成network-wait benchmark p50 1,252ms / p95 3,145ms / 1秒以内1/5。いずれも実サイト計測ではない。
+- #378はmain基準の未マージPR、#379は#378にstackした未マージPR。専用runtime最適化は両PRの差分と依存関係を保ち、別PRとして進める。
+- 正式ロードマップ `docs/improvement-roadmap.md` にP0/P1作業フェーズ、KPI、合格条件、安全不変条件を追加。 `docs/ai-handoff.md` に次回の具体的監査・実装・検証手順を追加。
+- 次工程はcritical-path audit。runtime code、catalog、Variant ID、監視設定、実サイト通信はこの文書更新では変更していない。
+
+### 未完了
+- main / #378 / #379の完全なcritical-path比較とawait / queue / Storageの定量内訳。
+- 反復offline baseline（1/2/3商品、fresh JSON reuse、A035 fallback、遅延・失敗条件）の再現。
+- ボトルネック実装、before/after E2E、Windows Chrome for Testing E2E。
+- 許可監視窓での実サイト観測。実サイト値は未取得。
