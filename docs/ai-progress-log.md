@@ -2340,3 +2340,14 @@ GitHub main / PR状態を再取得し、12/13にmainへ反映された変更をh
 - Chromium logs explicitly reported PASS for the 1-product, 2-product, and 3-product flows, followed by `Chromium extension E2E: PASS`. Each flow used one Cart Add POST, exact Variant IDs, full Cart read-back, and stopped at Checkout; order/payment submission count remained zero.
 - A flaky E2E dispatch after Checkout→home navigation was stabilized by waiting for the MAIN-world page-state bridge before sending the next batch message.
 - Remaining security actions are still user-side: clear the existing official-shop cart and use a new Cart / Checkout session; ask GitHub Support to purge cached/orphan raw files without including token values. No claim of raw-object purge is made.
+
+
+## 2026-12-18 — P1-A / P1-B / P1-C implementation and merge
+
+- PR #385 merged: `8ba4ae39c02219d56b88291edc696018bbd7f813`. The monitor loop now uses a completion-aware one-shot scheduler. The Homepage / Collection async poll tasks are awaited together; the next tick uses the remaining portion of the 1,000ms start-to-start target and does not overlap an active tick. PR-head Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing passed; main push checks passed. Live cadence remains unmeasured.
+- PR #386 merged: `89a7d70b4dc4399608221c4401230463c06ae8a0`. Detection signatures now use JSON encoding to avoid delimiter ambiguity. Dispatch metrics identify new items, forced dispatches, and changed signature fields. Existing suppression behavior was intentionally preserved pending real evidence. PR-head Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing passed.
+- PR #387 merged: `264997f56ba63dd8560b3fd753a2ed2f11f114d5`. Product JSON global completion records unresolved codes, bounded per-code details, and reason counts; Popup displays reason counts. Tests cover not-found, multiple candidates, Variant ID mismatch, Handle mismatch, and unknown availability. PR-head Validate / Chromium E2E / Package Extension / CodeQL / Windows Chrome for Testing passed. Official Product JSON audit skipped by workflow policy.
+- Static catalog field coverage report added: 114 records / 103 leaf / 11 parents; 35 leaf records have all three identity fields (official URL, Variant ID, officialTitle), 4 are partial, 64 lack all three, and 13 children lack parent records. This report does not assert current availability or product publication.
+- No catalog IDs, Handle mappings, or purchase flags were inferred or changed. No live Mellojoy requests, Cart Add, Checkout, order, or payment requests were performed.
+- Extension/package version is bumped from 0.1.19 to 0.1.20 in the follow-up release metadata PR.
+- P0-G live prefetch validation, P1-A live cadence, P1-B real dispatch reason analysis, P1-C fresh official Product JSON collection, and P0-H pre-release empty-Cart UI remain outstanding.
