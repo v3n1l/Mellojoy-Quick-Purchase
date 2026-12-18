@@ -361,7 +361,7 @@ const md = [
   "# Official Product JSON coverage audit",
   "",
   "- Generated: " + summary.generatedAt,
-  "- Catalog: 114 records / 103 purchasable leaf records",
+  "- Catalog: 117 records / 105 purchasable leaf records",
   "- Official Product JSON: " + products.length + " products / " + snapshot.summary.variants + " variants",
   "- Public listing pagination complete: " + collection.complete + " (" + collection.requests.length + " read-only GET requests)",
   "- Catalog URL / discovered-handle GET successes: " + collection.supplementResults.filter(item => item.status === 200).length + "/" + collection.supplementResults.length,
