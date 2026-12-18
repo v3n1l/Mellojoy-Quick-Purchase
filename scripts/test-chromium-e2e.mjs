@@ -137,6 +137,12 @@ try {
   assert.notEqual(initialState.enabled, true, "A fresh E2E profile must not start monitoring automatically");
   assert.ok(!initialState.purchaseSession || initialState.purchaseSession.status === "idle",
     "A fresh E2E profile must have no active purchase session");
+  await popup.evaluate(() => new Promise(resolve =>
+    chrome.storage.local.set({ detectionOnlyMode: true }, resolve)
+  ));
+  assert.equal(await popup.evaluate(() => new Promise(resolve =>
+    chrome.storage.local.get("detectionOnlyMode", state => resolve(state.detectionOnlyMode))
+  )), true, "The E2E fixture enables detection-only mode before any purchase tab or session starts");
 
   // Purchase progress shows only selected wishlist items, in priority order,
   // and immediately removes rows when a slot is cleared.
@@ -342,7 +348,6 @@ try {
   };
   await popup.evaluate(({ tabId, expectedCandidate }) => new Promise(resolve => {
     chrome.storage.local.set({
-      detectionOnlyMode: true,
       purchaseSession: {
         status: "adding-to-cart",
         mode: "batch",
