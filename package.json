@@ -61,7 +61,8 @@
     "test:catalog-sync": "node scripts/test-catalog-sync.mjs",
     "test:full-catalog-checkout-117": "node scripts/test-full-catalog-113-checkout-playwright.mjs",
     "test:catalog-z0729-identity": "node scripts/test-z0729-catalog-identity.mjs",
-    "test:full-catalog-checkout-118": "node scripts/test-full-catalog-113-checkout-playwright.mjs"
+    "test:full-catalog-checkout-118": "node scripts/test-full-catalog-113-checkout-playwright.mjs",
+    "test:catalog-z001-large-mousse": "node scripts/test-z001-large-mousse-identity.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"
