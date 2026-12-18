@@ -135,8 +135,10 @@ assert.equal(handoff.canHandoff(completed, 900, 1500, 5000), true);
 assert.equal(handoff.canUseCompletedResult(completed, 900, 1500, 5000), true);
 assert.equal(handoff.canHandoff(completed, 1450, 1500, 5000), false,
   "fetch completed before the candidate's detection timestamp cannot authorize it");
-assert.equal(handoff.canHandoff(completed, 900, 7000, 5000), false,
-  "expired post-detection result cannot be reused");
+assert.equal(handoff.canHandoff(completed, 900, 7000, 5000), true,
+  "successful post-detection result remains reusable after the former 5-second expiry");
+assert.equal(handoff.canUseCompletedResult(completed, 900, 7000, 5000), true,
+  "completed-result eligibility uses the same post-detection timestamp guard");
 
 const failed404 = {
   purchasePreflight: true,
