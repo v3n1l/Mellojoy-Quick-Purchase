@@ -1893,6 +1893,11 @@ async function runProductJsonCollection() {
   });
   addCommunicationLog({ direction: "収集", message: "全商品Product JSON収集を開始（購入処理とは独立・読み取り専用）" }).catch(() => {});
   try {
+    const { purchaseSession: currentPurchaseSession } = await chrome.storage.local.get("purchaseSession");
+    if (isProductJsonCollectionBlockedByPurchase(currentPurchaseSession)) {
+      productJsonCollectionYieldToPurchase = true;
+      throw new Error("purchase-priority");
+    }
     const catalogTimeout = setTimeout(() => {
       productJsonCollectionTimedOut = true;
       productJsonCollectionController?.abort("timeout");
@@ -1939,6 +1944,7 @@ async function runProductJsonCollection() {
       catch { throw new Error("Product JSON一覧の応答をJSONとして解析できませんでした"); }
       if (new URL(response.url || requestUrl).origin !== "https://www.mellojoyjapan.com" ||
           !Array.isArray(payload?.products)) throw new Error("公式Product JSON一覧の形式または取得元が不正です");
+      if (productJsonCollectionYieldToPurchase) break;
       const products = payload.products;
       allProducts.push(...products);
       pagesFetched += 1;
