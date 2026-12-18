@@ -342,6 +342,7 @@ try {
   };
   await popup.evaluate(({ tabId, expectedCandidate }) => new Promise(resolve => {
     chrome.storage.local.set({
+      detectionOnlyMode: true,
       purchaseSession: {
         status: "adding-to-cart",
         mode: "batch",
@@ -355,6 +356,9 @@ try {
       variantMappings: {}
     }, resolve);
   }), { tabId, expectedCandidate });
+  assert.equal(await popup.evaluate(() => new Promise(resolve =>
+    chrome.storage.local.get("detectionOnlyMode", state => resolve(state.detectionOnlyMode))
+  )), true, "The end-to-end Product JSON, Cart, and Checkout flow must run with detection-only mode enabled");
   checkoutQueueScenario = "queue";
   const detectionObservedAt = Date.now();
   await popup.evaluate(({ tabId, expectedCandidate, detectionObservedAt }) =>
