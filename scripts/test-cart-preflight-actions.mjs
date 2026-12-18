@@ -17,6 +17,7 @@ assert.ok(clearHandler.includes('shopifyAjaxPath("cart.js")')&&clearHandler.incl
 assert.equal((clearHandler.match(/method:"POST"/g)||[]).length,1,"clear action must issue at most one Cart clear POST");
 assert.ok(clearHandler.includes('method:"POST",redirect:"error"')&&clearHandler.includes("response.redirected"),"clear POST must reject redirects");
 assert.ok(clearHandler.includes("const after=await readCart()")&&clearHandler.includes("after.item_count!==0"),"a successful empty state requires a fresh Cart read-back");
+assert.ok(clearHandler.includes("message.expectedItemCount")&&clearHandler.includes("before.item_count!==message.expectedItemCount")&&popup.includes("expectedItemCount:count"),"clear must be blocked if Cart quantity changed after the user confirmation");
 assert.ok(clearHandler.includes("purchaseBusy")&&clearHandler.includes('location.origin!=="https://www.mellojoyjapan.com"'),"clear action must be blocked outside the official shop or during purchase work");
 assert.ok(clearHandler.includes("削除を再送せず"),"an uncertain clear result must not be retried automatically");
 assert.ok(!clearHandler.includes("cart/add.js"),"preflight clear must not call Cart Add");
