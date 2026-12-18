@@ -5,7 +5,7 @@
 
 ## 2026-12-18 現在状態 — main v0.1.23
 
-- main基準: `004040dbf7a675f2f5cb17484446e78a1b61de62`（PR #396 squash merge）。PR #396で保存済み日本公式Product JSON（2026-12-15）を照合し、Z001-10／12／13／14／15、Z072-9、Z085親＋子2件を登録。古いDraft PR #357は#396に置き換えてclose済み。
+- PR #396 merge commit: `004040dbf7a675f2f5cb17484446e78a1b61de62`（mainへのsquash merge）。PR #396で保存済み日本公式Product JSON（2026-12-15）を照合し、Z001-10／12／13／14／15、Z072-9、Z085親＋子2件を登録。古いDraft PR #357は#396に置き換えてclose済み。
 - `extension/manifest.json` / `package.json` / `package-lock.json`: v0.1.23。canonical catalogは123 records（111 leaf + 12 parent）、`enabledForPurchase: true` は0件。
 - 新規9レコード（8 leaf candidates + Z085 parent）はすべて購入OFF。既存114レコードはコード単位で全JSON値が一致し、削除・上書きなし。既存画像URL・manual/auto image・購入設定・Chrome local storageは変更せず、新規画像も割り当てていない。
 - 根拠: 保存済み `mellojoy-product-json-snapshots-2026-12-15.json`（exportedAt `2026-12-15T03:08:41.697Z`、11 Product JSON entries）。新規leafのVariant IDは Z001-10=51268935155952 / Z001-12=51332797595888 / Z001-13=51268935188720 / Z001-14=51268935221488 / Z001-15=51332796514544 / Z072-9=50481458151664 / Z085-1=51398893568240 / Z085-2=51398893601008。正式タイトル・Handle・Variant名はcatalog notesとproduct memosに記録。
