@@ -59,7 +59,7 @@ assert.ok(batchStart >= 0 && checkoutStart > batchStart &&
   "一括購入開始時はfirst-seen cacheを無効化し、専用post-detection requestだけを引き継ぐ");
 assert.ok(preflight.includes("postDetectionProductJsonByHandle?.get(handle)") &&
   preflight.includes("requestStartedWallAt >= detectedAt") &&
-  preflight.includes("fetchedAt >= detectedAt") &&
+  preflight.includes("MellojoyPurchasePreflightHandoffUtils.isPostDetectionSuccessUsable") &&
   !preflight.includes("recentProductJsonByHandle.get(handle)") &&
   !preflight.includes("inFlightProductJsonByHandle?.get(handle)") &&
   preflight.includes("loadProductJson(handle, code, inventoryDetectedAt)"),
