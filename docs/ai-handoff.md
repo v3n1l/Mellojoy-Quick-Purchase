@@ -604,3 +604,31 @@
 - GitHub internal PR refs/cached views remain a Support follow-up. Support may decline if the content is not considered sensitive or the risk can be mitigated by invalidating a URL. Do not send actual URL values in a ticket.
 - PR #357 refreshed to current main and remains Draft / not mergeable pending authoritative Z085 child Variant evidence.
 - Main branch protection remains disabled; owner action required.
+
+
+---
+
+# Current handoff — 2026-12-18 Checkout-under-1s optimization
+
+## Current PR stack
+- PR #378 `fix/post-detection-success-json-reuse-window`: base main, head `3cba9239aaa6e8dbaebf7aef07b2570fbe4497c8`, currently open / unmerged.
+- PR #379 `fix/detection-only-checkout-lifecycle`: stacked on #378, head `2e9f9707afcfe58ff4a48de69d5669735815e19c`, currently open / unmerged.
+- Documentation tracking branch `docs/checkout-under-1s-roadmap-20261218` is based on #379 head. Keep the later runtime optimization in its own PR; do not fold it into #378 or #379.
+- Re-check actual PR CI and mergeability before each integration step. Do not treat a branch head or a previous run as current validation evidence.
+
+## Goal and baseline
+- Stretch goal: detection → Checkout document arrival under 1,000ms in every repeatable offline scenario, while minimizing extension-local work. External Shopify/network latency cannot be guaranteed or controlled.
+- 2026-12-18 supplied baseline (mock/synthetic only): offline E2E 68ms for ordinary detection→Checkout arrival; A035 404→HTML fallback→Checkout 1,399ms; synthetic network-wait benchmark Checkout arrival p50 1,252ms / p95 3,145ms / 1-of-5 within 1s. No live-store timing is represented.
+- Keep Checkout document arrival as primary KPI. Checkout arrival→queue pass / hydration / UI ready is a separate KPI and must not be added to arrival latency.
+
+## Next execution sequence
+1. Audit current main, then compare #378 and #379 diffs independently. Trace all awaited work and timestamps from detection through document arrival.
+2. Produce a critical-path table for detection merge, Product JSON reuse/GET, 404→HTML fallback, empty-Cart baseline, uncertainty-lock handshake, Cart Add, cart.js read-back, Background message/queue, Storage, full Cart validation, Checkout dispatch, and navigation/document arrival.
+3. Re-run a stable offline baseline with repeated 1/2/3-item, fresh JSON reuse, A035 404/HTML fallback, concurrent candidates, delayed/failed requests, and Background/Storage delay fixtures. Report p50/p95/max/n and split network wait from extension-internal time.
+4. Optimize only measured bottlenecks: overlap independent work, use existing post-detection prefetch handoff and unique-Handle dedupe, avoid duplicate parsing and unnecessary Storage/message roundtrips, and reduce avoidable serial awaits.
+5. Preserve all purchase safeguards. Never remove fresh Product JSON/Variant/availability checks, empty-Cart baseline, one-shot Cart Add uncertainty lock, full Cart read-back, or full cart validation to improve timing.
+6. Add/extend offline E2E and regression assertions. Require Validate, Chromium E2E, Package Extension, and Windows Chrome for Testing E2E on the final PR head.
+7. Only use live monitoring during a specifically authorized window. No live Cart/Checkout benchmark requests, order confirmation, or payment automation.
+
+## Required report
+For each scenario: exact scenario definition, item count, repetitions, p50/p95/max, sample count, extension-local time, external/network wait, fallback/retry counts, and failures/unknown outcomes. Do not combine unlike fixtures or label synthetic values as live measurements. A 1-second pass claim must specify exactly which scenarios passed.
